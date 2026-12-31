@@ -20,7 +20,7 @@ end $$;
 insert into public.notes (id, owner_id, title, edit_id, revision, updated_at) values (:N, :A, 'A note', gen_random_uuid(), 1, now());
 insert into public.note_tombstones values (gen_random_uuid(), :A, 2);
 insert into public.note_versions (owner_id, note_id, edit_id, content, edited_at) values (:A, :N, gen_random_uuid(), '{}', now());
-insert into public.note_chunks (owner_id, note_id, position, text) values (:A, :N, 0, 'chunk');
+-- Saving the note made its passage.
 insert into public.topics (id, owner_id, name, colour) values (:X, :A, 'Garden', 'leaf');
 insert into public.note_topics values (:N, :X, :A);
 insert into public.attachments (owner_id, note_id, storage_path, bytes, mime) values (:A, :N, :A || '/f', 1, 'image/png');

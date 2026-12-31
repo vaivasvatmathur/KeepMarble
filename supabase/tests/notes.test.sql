@@ -36,14 +36,14 @@ select is((select count(*) from private.shareable_notes where id = :N), 0::bigin
 update public.notes set is_private = false where id = :N;
 insert into public.citations (owner_id, message_id, number, source, note_id) values (:A, :E1, 1, 'note', :N);
 update public.notes set is_private = true where id = :N;
-select is((select content from public.messages), '', 'hiding a note clears answers that used it');
-select is((select count(*) from public.citations), 0::bigint, 'and its citations');
+select is((select content from public.messages where owner_id = :A), '', 'hiding a note clears answers that used it');
+select is((select count(*) from public.citations where owner_id = :A), 0::bigint, 'and its citations');
 
 -- Permanent deletion leaves no copy of the words anywhere in the database.
 update public.notes set is_private = false where id = :N;
 update public.messages set content = 'walnut again' where id = :E1;
 insert into public.citations (owner_id, message_id, number, source, note_id, quote) values (:A, :E1, 1, 'note', :N, 'walnut');
-insert into public.note_chunks (owner_id, note_id, position, text) values (:A, :N, 0, 'walnut chunk');
+insert into public.note_chunks (owner_id, note_id, position, text) values (:A, :N, 1, 'walnut chunk');
 set local role authenticated;
 select lives_ok(format('select public.purge_note(%L)', :N), 'purges');
 set local role postgres;
@@ -70,7 +70,9 @@ select throws_ok($$ select public.push_note(gen_random_uuid(), gen_random_uuid()
 select throws_ok(format('select public.consume_usage(%L, ''ai_answers'')', :A), '42501', null, 'the browser cannot touch usage');
 set local role postgres;
 select is((select count(*) from generate_series(1, 15) where public.consume_usage(:A, 'ai_answers')), 10::bigint, 'ten answers a day');
-update private.settings set value = 2 where key = 'app_web_lookups_per_day';
+-- Two more than anyone has used today, so other rows in the database do not matter.
+update private.settings set value = 2 + (select coalesce(sum(count), 0) from public.usage_daily where kind = 'web_lookups' and day = (now() at time zone 'UTC')::date)
+ where key = 'app_web_lookups_per_day';
 select is((select count(*) from generate_series(1, 5) where public.consume_usage(:A, 'web_lookups')), 2::bigint, 'the app-wide cap holds too');
 select * from finish();
 rollback;
