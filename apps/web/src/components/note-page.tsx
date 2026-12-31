@@ -1,0 +1,146 @@
+"use client";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
+import { EditorContent, useEditor, type Editor, type JSONContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import { useLiveQuery } from "dexie-react-hooks";
+import { Bold, List, ListChecks } from "lucide-react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { supabaseBrowser } from "@/lib/supabase-browser";
+import type { LocalNote } from "@/local/db";
+import { editNote, type NotePatch } from "@/local/notes";
+import { useStore } from "./store";
+
+const docFromText = (text: string): JSONContent => ({
+  type: "doc",
+  content: text.split("\n").map((line) => ({ type: "paragraph", ...(line ? { content: [{ type: "text", text: line }] } : {}) })),
+});
+
+export function NotePage() {
+  const id = useSearchParams().get("id") ?? "";
+  const { db } = useStore();
+  const note = useLiveQuery(async () => (await db.notes.get(id)) ?? null, [db, id]);
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-4">
+      <Link href="/app" className="self-start underline">Back to the tray</Link>
+      {note === null && <p>This note is not on this device. It may have been deleted.</p>}
+      {note && <NoteEditor key={note.id} note={note} />}
+      {note && <OtherVersions noteId={note.id} />}
+    </div>
+  );
+}
+
+function NoteEditor({ note }: { note: LocalNote }) {
+  const { db } = useStore();
+  const [title, setTitle] = useState(note.title);
+  const waiting = useRef<NotePatch>({});
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const ownEdit = useRef(note.edit_id);
+
+  const flush = useCallback(async () => {
+    clearTimeout(timer.current);
+    const patch = waiting.current;
+    if (!Object.keys(patch).length) return;
+    waiting.current = {};
+    await editNote(db, note.id, patch);
+    ownEdit.current = (await db.notes.get(note.id))?.edit_id ?? "";
+  }, [db, note.id]);
+  const change = useCallback((patch: NotePatch) => {
+    Object.assign(waiting.current, patch);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => void flush(), 500);
+  }, [flush]);
+
+  const editor = useEditor({
+    immediatelyRender: false,
+    extensions: [
+      StarterKit.configure({ link: { openOnClick: false, protocols: ["http", "https"], defaultProtocol: "https" } }),
+      TaskList,
+      TaskItem.configure({ nested: true }),
+    ],
+    content: (note.body_json as JSONContent | null) ?? docFromText(note.body_text),
+    editorProps: { attributes: { role: "textbox", "aria-multiline": "true", "aria-label": "Note text" } },
+    onUpdate: ({ editor: e }) => {
+      const body = { body_json: e.getJSON(), body_text: e.getText({ blockSeparator: "\n" }) };
+      if (note.kind === "link") return change(body);
+      change({ ...body, kind: JSON.stringify(body.body_json).includes('"taskItem"') ? "checklist" : "text" });
+    },
+  });
+
+  // Another device changed the note: show it, unless this person is typing.
+  useEffect(() => {
+    if (!editor || note.edit_id === ownEdit.current || Object.keys(waiting.current).length) return;
+    void db.outbox.where("noteId").equals(note.id).count().then((unsent) => {
+      if (unsent || Object.keys(waiting.current).length) return;
+      ownEdit.current = note.edit_id;
+      setTitle(note.title);
+      editor.commands.setContent((note.body_json as JSONContent | null) ?? docFromText(note.body_text), { emitUpdate: false });
+    });
+  }, [db, editor, note]);
+
+  useEffect(() => {
+    const save = () => void flush();
+    addEventListener("pagehide", save);
+    return () => {
+      removeEventListener("pagehide", save);
+      save();
+    };
+  }, [flush]);
+
+  return (
+    <article className="panel flex flex-col gap-4 p-4 md:p-6">
+      <h1 className="sr-only">{note.title || "Untitled note"}</h1>
+      <label htmlFor="title" className="sr-only">Title</label>
+      <input id="title" value={title} maxLength={500} placeholder="Title" onChange={(e) => { setTitle(e.target.value); change({ title: e.target.value }); }}
+        className="w-full bg-transparent font-display text-2xl font-semibold" />
+      {note.url && <a href={note.url} target="_blank" rel="noopener noreferrer" className="break-all underline">{note.url}</a>}
+      {note.summary && <p className="text-quiet">{note.summary}</p>}
+      {editor && <Toolbar editor={editor} />}
+      <EditorContent editor={editor} className="editor" />
+    </article>
+  );
+}
+
+function Toolbar({ editor }: { editor: Editor }) {
+  const tools = [
+    { label: "Bold", icon: Bold, mark: "bold", run: () => editor.chain().focus().toggleBold().run() },
+    { label: "Bullet list", icon: List, mark: "bulletList", run: () => editor.chain().focus().toggleBulletList().run() },
+    { label: "Checklist", icon: ListChecks, mark: "taskList", run: () => editor.chain().focus().toggleTaskList().run() },
+  ];
+  return (
+    <div role="group" aria-label="Formatting" className="flex gap-1 border-y border-line py-1">
+      {tools.map(({ label, icon: Icon, mark, run }) => (
+        <button key={label} className="icon-btn" aria-label={label} aria-pressed={editor.isActive(mark)} onClick={run}><Icon size={18} aria-hidden /></button>
+      ))}
+    </div>
+  );
+}
+
+interface Version { id: string; edited_at: string; content: { title: string; body_text: string; body_json: unknown } }
+
+function OtherVersions({ noteId }: { noteId: string }) {
+  const { db, sync } = useStore();
+  const [versions, setVersions] = useState<Version[]>([]);
+  useEffect(() => {
+    if (sync !== "saved") return;
+    let live = true;
+    void supabaseBrowser().from("note_versions").select("id, edited_at, content").eq("note_id", noteId).order("edited_at", { ascending: false })
+      .then(({ data }) => { if (live && data) setVersions(data as Version[]); });
+    return () => { live = false; };
+  }, [noteId, sync]);
+  if (!versions.length) return null;
+  return (
+    <section aria-labelledby="versions" className="flex flex-col gap-2">
+      <h2 id="versions" className="text-lg font-semibold">Other versions</h2>
+      <p className="text-quiet">This note was edited in two places. These versions are kept for 30 days.</p>
+      {versions.map((v) => (
+        <details key={v.id} className="panel p-4">
+          <summary>{v.content.title || "Untitled note"}, edited {new Date(v.edited_at).toLocaleString()}</summary>
+          <p className="my-3 wrap-anywhere whitespace-pre-wrap">{v.content.body_text}</p>
+          <button className="btn" onClick={() => void editNote(db, noteId, { title: v.content.title, body_text: v.content.body_text, body_json: v.content.body_json ?? null })}>Use this version</button>
+        </details>
+      ))}
+    </section>
+  );
+}

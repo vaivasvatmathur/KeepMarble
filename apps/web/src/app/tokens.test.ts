@@ -1,0 +1,28 @@
+import { readFileSync } from "node:fs";
+import { contrast, glass, surfaces } from "@keepmarble/ui";
+import { describe, expect, it } from "vitest";
+
+const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8").toUpperCase();
+const block = (selector: string) => {
+  const at = css.indexOf(`${selector.toUpperCase()} {`);
+  return css.slice(at, css.indexOf("}", at));
+};
+const value = (text: string, name: string) => new RegExp(`--${name}: (#[0-9A-F]{6})`, "i").exec(text)![1]!;
+
+describe.each([
+  [":root", surfaces.light],
+  ['[data-theme="dark"]', surfaces.dark],
+  [':root:not([data-theme="light"])', surfaces.dark],
+])("globals.css %s", (selector, theme) => {
+  const text = block(selector);
+  it("uses the design tokens", () => {
+    for (const [name, colour] of Object.entries(theme)) expect(value(text, name)).toBe(colour);
+  });
+  it("keeps alert text at 4.5:1 and focus rings at 3:1", () => {
+    for (const back of [theme.surface, theme.raised]) {
+      expect(contrast(value(text, "alert"), back)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(value(text, "focus"), back)).toBeGreaterThanOrEqual(3);
+    }
+  });
+});
+it("uses cobalt for the main action", () => expect(value(block(":root"), "accent")).toBe(glass.cobalt));

@@ -11,7 +11,13 @@
     "lint": "eslint . --max-warnings 0",
     "test": "pnpm -r --parallel --aggregate-output run test",
     "build": "pnpm -r run build",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "dev": "pnpm --filter @keepmarble/web dev",
+    "db:start": "supabase start -x imgproxy,studio,logflare,vector,supavisor,postgres-meta",
+    "db:stop": "supabase stop",
+    "db:test": "supabase test db",
+    "env:local": "node scripts/local-env.mjs",
+    "e2e": "pnpm --filter @keepmarble/web e2e"
   },
   "devDependencies": {
     "eslint": "10.17.0",

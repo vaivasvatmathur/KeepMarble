@@ -1,0 +1,115 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { newEmail, note, save, signIn, synced } from "./helpers";
+
+test("signed-out visitors are sent to sign in", async ({ page }) => {
+  await page.goto("/app");
+  await expect(page).toHaveURL(/\/sign-in$/);
+});
+
+test("pin, make private, search and restore", async ({ page }) => {
+  await signIn(page, newEmail());
+  await save(page, "First\napples");
+  await save(page, "Second\npears");
+  await page.getByRole("button", { name: "Pin First" }).click();
+  await expect(page.getByRole("list", { name: "Notes" }).getByRole("listitem").first()).toContainText("First");
+  await page.getByRole("button", { name: "Make Second private" }).click();
+  await expect(note(page, "Second")).toContainText("Private");
+  await page.getByRole("searchbox").fill("pears");
+  await expect(note(page, "Second")).toBeVisible();
+  await expect(note(page, "First")).toHaveCount(0);
+  await page.getByRole("searchbox").fill("");
+  await page.getByRole("button", { name: "Move First to the bin" }).click();
+  await page.getByRole("button", { name: "Open the bin" }).click();
+  await page.getByRole("button", { name: "Restore First" }).click();
+  await page.getByRole("button", { name: "Back to the tray" }).click();
+  await expect(note(page, "First")).toContainText("Pinned");
+});
+
+test("keyboard alone: save, open, write a checklist, go back", async ({ page }) => {
+  await signIn(page, newEmail());
+  const tabTo = async (name: string | RegExp, role: "textbox" | "button" | "link") => {
+    const target = page.getByRole(role, { name, exact: true });
+    for (let i = 0; i < 40; i++) {
+      if (await target.evaluate((el) => el === document.activeElement).catch(() => false)) return;
+      await page.keyboard.press("Tab");
+    }
+    throw new Error(`Tab never reached ${String(name)}`);
+  };
+  await tabTo("Save a thought or a link", "textbox");
+  await page.keyboard.type("Packing");
+  await page.keyboard.press("Control+Enter");
+  await expect(note(page, "Packing")).toBeVisible();
+  await tabTo("Packing", "link");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Checklist" })).toBeVisible();
+  await tabTo("Checklist", "button");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Passport");
+  await expect(page.getByRole("checkbox")).toHaveCount(1);
+  await page.waitForTimeout(700);
+  await page.goto("/app");
+  await expect(note(page, "Packing")).toContainText("Passport");
+});
+
+test("the capture API repeats safely and refuses other sites", async ({ page }) => {
+  await signIn(page, newEmail());
+  const data = { idempotencyKey: crypto.randomUUID(), text: "From the API" };
+  const origin = { origin: "http://localhost:3000" };
+  const first = await page.request.post("/api/capture", { data, headers: origin });
+  const second = await page.request.post("/api/capture", { data, headers: origin });
+  expect([first.status(), second.status()]).toEqual([201, 200]);
+  expect((await second.json()).note.id).toBe((await first.json()).note.id);
+  const other = await page.request.post("/api/capture", { data, headers: { origin: "https://evil.test" } });
+  expect(other.status()).toBe(403);
+});
+
+test("a saved link to a private address is kept but not visited", async ({ page }) => {
+  await signIn(page, newEmail());
+  const reply = page.waitForResponse("**/api/enrich");
+  await save(page, "http://169.254.169.254/latest/meta-data/");
+  expect(await (await reply).json()).toEqual({ status: "unreadable", reason: "blocked_address" });
+  await expect(note(page, "http://169.254.169.254/latest/meta-data/")).toBeVisible();
+});
+
+async function check(page: Page, label: string) {
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map((v) => `${label}: ${v.id} ${v.nodes[0]?.html}`)).toEqual([]);
+}
+const widths = [360, 768, 1024, 1440];
+async function fits(page: Page, label: string) {
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 800 });
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over, `${label} at ${width}px`).toBeLessThanOrEqual(0);
+  }
+}
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`every page passes axe and fits, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    for (const path of ["/", "/sign-in"]) {
+      await page.goto(path);
+      await check(page, path);
+      await fits(page, path);
+    }
+    await signIn(page, newEmail());
+    await save(page, `Averylongwordwithoutanyspaces${"x".repeat(80)}`);
+    await save(page, "Short\nbody");
+    await synced(page);
+    await check(page, "tray");
+    await fits(page, "tray");
+    // 200% text size
+    await page.addStyleTag({ content: "html { font-size: 200% }" });
+    await fits(page, "tray at 200% text");
+    await page.goto("/app/settings");
+    await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+    await check(page, "settings");
+    await fits(page, "settings");
+    await page.goto("/app");
+    await page.getByRole("link", { name: "Short" }).click();
+    await expect(page.getByRole("textbox", { name: "Note text" })).toBeVisible();
+    await check(page, "note");
+    await fits(page, "note");
+  });
+}

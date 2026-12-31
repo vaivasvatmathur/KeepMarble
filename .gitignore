@@ -9,3 +9,7 @@ target/
 **/supabase/.branches/
 *.log
 trials/widget/src-tauri/gen/
+next-env.d.ts
+test-results/
+playwright-report/
+*.tsbuildinfo
