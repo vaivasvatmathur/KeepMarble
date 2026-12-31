@@ -1,0 +1,22 @@
+{
+  "name": "keepmarble",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --parallel --aggregate-output run typecheck",
+    "lint": "eslint . --max-warnings 0",
+    "test": "pnpm -r --parallel --aggregate-output run test",
+    "build": "pnpm -r run build",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "eslint": "10.17.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0"
+  }
+}

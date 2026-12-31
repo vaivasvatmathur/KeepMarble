@@ -1,0 +1,58 @@
+# Plan
+
+Phases run in order. A phase is done only when every gate box is ticked, with results in `PROGRESS.md`, a commit and a tag. Details: `BRIEF.md`.
+
+## Phase 0: Prove the risky parts
+- [ ] Transparent Tauri widget survives closing the main window (Windows 11)
+- [ ] Web Push from a Supabase Edge Function
+- [ ] `gte-small` embeddings with exact search over 1,500 chunks
+- [ ] **Gate:** results in `docs/decisions/`, with a fallback for any failure
+
+## Phase 1: Foundation
+- [ ] Monorepo, CI, design tokens with computed contrast
+- [ ] Schema, access rules, pgTAP tests
+- [ ] Sign-in with Google and email link
+- [ ] Capture, link fetcher, editor, list and grid, pin, private, bin, search
+- [ ] Offline sync, installable app
+- [ ] **Gate:** note saved offline reaches a second browser after reconnecting
+- [ ] **Gate:** pgTAP proves user A cannot read or change user B's rows in any table
+- [ ] **Gate:** link fetcher passes the blocked address and redirect list
+
+## Phase 2: Marbles, demo and tour
+- [ ] Solver, renderer, list equivalent, command palette, landing page, demo, tour
+- [ ] **Gate:** solver tests pass
+- [ ] **Gate:** profile shows 60 marbles at 60 fps on a laptop
+- [ ] **Gate:** Playwright completes the tour by keyboard alone
+- [ ] **Gate:** no serious axe issues
+
+## Phase 3: Ask
+- [ ] Topics, related notes, router, answers, citations, web section, usage page, evals
+- [ ] **Gate:** `pnpm eval`, 120 notes and 40 questions: top-five retrieval >= 85%, all citations valid
+- [ ] **Gate:** no private text in any outgoing request, no hidden instruction followed
+- [ ] **Gate:** with all keys removed, Ask still returns passages
+
+## Phase 4: Time
+- [ ] Reminders, push, inbox, snooze, quiet hours, deletion rules
+- [ ] **Gate:** date tests pass
+- [ ] **Gate:** killing the dispatcher midway loses no reminder and shows no duplicate
+- [ ] **Gate:** >= 95% of 200 test pushes sent within 90 s
+- [ ] **Gate:** deletion proof passes
+
+## Phase 5: Desktop
+- [ ] Widget, tray, pairing, local reminders, shortcuts, installers, download page
+- [ ] **Gate:** Windows 11 manual test written and passed
+
+## Phase 6: Brief
+- [ ] Feeds, ranking, brief, controls, resurfacing, weekly review
+- [ ] **Gate:** every item names an existing note and a working source
+- [ ] **Gate:** switching off stops a queued brief; no matching news sends nothing
+
+## Phase 7: Reach
+- [ ] Extension, share target, iPhone Shortcut, imports, exports, topic links, voice notes, image text, own key, time capsule, dead-link check, read-only MCP server
+- [ ] **Gate:** each works from a clean install using only written steps
+- [ ] **Gate:** export and re-import loses nothing
+
+## Phase 8: Release
+- [ ] Security review, performance, privacy page, backup script, uptime check, README
+- [ ] **Gate:** production Lighthouse mobile: performance >= 90, others >= 95
+- [ ] **Gate:** main journeys pass in Chromium, Firefox and WebKit at three sizes

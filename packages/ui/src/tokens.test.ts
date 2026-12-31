@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { contrast, glass, inkOn, surfaces, type GlassColour } from "./tokens";
+
+describe("contrast", () => {
+  it("matches the WCAG reference values", () => {
+    expect(contrast("#000000", "#FFFFFF")).toBeCloseTo(21, 5);
+    expect(contrast("#777777", "#FFFFFF")).toBeCloseTo(4.48, 2);
+  });
+
+  for (const [theme, s] of Object.entries(surfaces)) {
+    for (const text of ["text", "quiet"] as const) {
+      for (const back of ["surface", "raised"] as const) {
+        it(`${theme}: ${text} on ${back} is at least 4.5:1`, () => {
+          expect(contrast(s[text], s[back])).toBeGreaterThanOrEqual(4.5);
+        });
+      }
+    }
+  }
+
+  for (const colour of Object.keys(glass) as GlassColour[]) {
+    it(`button text on ${colour} is at least 4.5:1`, () => {
+      expect(contrast(inkOn(colour), glass[colour])).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+});

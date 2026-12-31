@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>widget</title>
+<style>html,body{margin:0;background:transparent;font:15px system-ui}main{margin:24px;padding:16px;border:1px solid #cbd6d3;border-radius:6px;background:#fafcfb;color:#12352f}</style>
+<main><b>Keepmarble widget trial</b><p id="o">waiting</p></main>
+<script>window.__TAURI_INTERNALS__.invoke("ping",{from:"widget"}).then(r=>o.textContent=r,e=>o.textContent="denied: "+e)</script>

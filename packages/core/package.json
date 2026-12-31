@@ -1,0 +1,18 @@
+{
+  "name": "@keepmarble/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@keepmarble/config": "workspace:*",
+    "fast-check": "5.0.1",
+    "vitest": "5.1.2"
+  }
+}

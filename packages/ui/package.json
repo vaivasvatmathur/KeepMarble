@@ -1,0 +1,17 @@
+{
+  "name": "@keepmarble/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@keepmarble/config": "workspace:*",
+    "vitest": "5.1.2"
+  }
+}

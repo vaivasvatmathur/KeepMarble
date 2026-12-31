@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "widget-trial",
+  "version": "0.0.0",
+  "identifier": "test.keepmarble.trial",
+  "build": { "frontendDist": "../ui" },
+  "app": {
+    "security": { "csp": null },
+    "windows": [{
+      "label": "widget", "title": "Keepmarble trial widget", "url": "index.html",
+      "width": 320, "height": 200, "x": 60, "y": 60,
+      "transparent": true, "decorations": false, "shadow": false,
+      "skipTaskbar": true, "alwaysOnBottom": true, "resizable": false, "focus": false
+    }]
+  },
+  "bundle": { "active": false, "icon": ["icons/icon.png", "icons/icon.ico"] }
+}
