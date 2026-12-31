@@ -1,6 +1,3 @@
-/** Topic icons. Shown beside the note, not on the glass. */
-export type IconName = "home" | "book" | "leaf" | "work" | "play" | "spark";
-
 export type Rgb = readonly [number, number, number];
 export const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as unknown as Rgb;
 

@@ -8,11 +8,14 @@ export interface MarbleTrayHandle {
   shatter(id: string): void;
   roll(ids: readonly string[]): void;
 }
+const none: readonly string[] = [];
 type Zone = "pin" | "bin";
 
 interface Props {
   marbles: readonly Marble[];
   focused?: string | null;
+  /** Joined to the focused marble by a thread. */
+  related?: readonly string[];
   onOpen: (id: string) => void;
   /** Without this, marbles can be moved but not dropped on an action. */
   onZone?: (id: string, zone: Zone) => void;
@@ -24,7 +27,7 @@ interface Props {
 type OrientationWithPermission = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> };
 
 /** The picture. Everything in it is also in the list beside it, so it is hidden from screen readers. */
-export function MarbleTray({ marbles, focused = null, onOpen, onZone, largest = 27, className = "", ref }: Props) {
+export function MarbleTray({ marbles, focused = null, related = none, onOpen, onZone, largest = 27, className = "", ref }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const zones = useRef<Partial<Record<Zone, HTMLElement | null>>>({});
@@ -78,7 +81,7 @@ export function MarbleTray({ marbles, focused = null, onOpen, onZone, largest = 
   }, [stillness, largest]);
 
   useEffect(() => tray.current?.setMarbles(marbles), [marbles]);
-  useEffect(() => tray.current?.focus(focused), [focused]);
+  useEffect(() => tray.current?.focus(focused, related), [focused, related]);
   useImperativeHandle(ref, () => ({
     shatter: (id) => tray.current?.shatter(id),
     roll: (ids) => tray.current?.roll(ids),

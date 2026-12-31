@@ -10,11 +10,13 @@ import { bagName, isDue, marbleOf, marbleOfBag, nameOf, wordsFor } from "@/lib/m
 import { useNow } from "@/lib/preferences";
 import type { LocalNote } from "@/local/db";
 import { deleteForGood, editNote, moveToBin, restore, searchLocal } from "@/local/notes";
+import { notesWithTopics } from "@/local/topics";
 import { TopicDot } from "./brand";
 import { Capture } from "./capture";
 import { Confirm } from "./confirm";
 import { MarbleTray, type MarbleTrayHandle } from "./marble-tray";
 import { NoteImage } from "./note-image";
+import { useRelated } from "./related";
 import { useStore } from "./store";
 
 export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
@@ -31,7 +33,8 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
   const [focused, setFocused] = useState<string | null>(null);
   const [said, setSaid] = useState("");
   const [deleting, setDeleting] = useState<LocalNote | null>(null);
-  const all = useLiveQuery(() => db.notes.toArray(), [db]);
+  const all = useLiveQuery(() => notesWithTopics(db), [db]);
+  const related = useRelated(focused);
 
   const { notes, shown, bag, bags, topics } = useMemo(() => {
     const found = searchLocal((all ?? []).filter((n) => Boolean(n.deleted_at) === inBin), query);
@@ -80,7 +83,7 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
       <h1 className="text-2xl">{inBin ? "Bin" : "Tray"}</h1>
       {!inBin && <Capture onSaved={setSaid} />}
       {shown.length > 0 && (
-        <MarbleTray ref={picture} marbles={shown} focused={focused} onOpen={open} className={`rounded-panel ${shown.length > 12 ? "h-56 md:h-60" : "h-40"}`}
+        <MarbleTray ref={picture} marbles={shown} focused={focused} related={related} onOpen={open} className={`rounded-panel ${shown.length > 12 ? "h-56 md:h-60" : "h-40"}`}
           {...(inBin ? {} : { onZone: (id: string, zone: "pin" | "bin") => {
             const n = notes.find((o) => o.id === id);
             if (!n) return;

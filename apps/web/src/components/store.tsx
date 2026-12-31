@@ -7,6 +7,7 @@ import { supabaseTransport } from "@/lib/transport";
 import { LocalDb } from "@/local/db";
 import { uploadFiles } from "@/local/files";
 import { syncOnce } from "@/local/sync";
+import { organise } from "@/local/topics";
 
 /** "device": the demo, which never sends anything. */
 export type SyncState = "saved" | "saving" | "offline" | "problem" | "device";
@@ -35,6 +36,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const db = useMemo(() => (person ? new LocalDb(person.id) : null), [person]);
   const running = useRef(false);
   const again = useRef(false);
+  const organised = useRef(-1);
   const tried = useRef(new Set<string>());
 
   useEffect(() => {
@@ -65,6 +67,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         } catch (error) {
           console.warn("Sync did not finish", error);
           return setSync(navigator.onLine ? "problem" : "offline");
+        }
+        // New words need passages embedded and perhaps a topic. A failure only delays that.
+        const revision = (await db.meta.get("revision"))?.value ?? 0;
+        if (organised.current !== revision) {
+          organised.current = revision;
+          await organise(db, supabaseBrowser()).catch((error: unknown) => {
+            organised.current = -1;
+            console.warn("Topics were not updated", error);
+          });
         }
         // Each link is read once per visit; a page that failed is not asked again and again.
         // A link saved during this sync waits for the next one, once the server has it.

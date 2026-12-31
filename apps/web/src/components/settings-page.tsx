@@ -4,6 +4,7 @@ import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Confirm } from "./confirm";
 import { useStore } from "./store";
 import { setTourStep } from "./tour";
+import { Usage } from "./usage";
 
 const themes = [["system", "Same as this device"], ["light", "Light"], ["dark", "Dark"]] as const;
 const onTheme = (done: () => void) => {
@@ -37,6 +38,7 @@ export function SettingsPage() {
             ))}
           </div>
         </fieldset>
+        <Usage />
         <Row title="Tour" text="Learn the basics by doing them."><button className="btn" onClick={() => void setTourStep(db, 1)}>Start the tour</button></Row>
         <Row title="Account" text={email}><button className="btn" onClick={() => (unsent ? setAsking(true) : void signOut())}>Sign out</button></Row>
       </div>

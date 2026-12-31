@@ -35,6 +35,7 @@ export interface TrayOptions {
 }
 
 const CLEAR: Rgb = rgb("#9FB8B2");
+const SVG = "http://www.w3.org/2000/svg";
 const DRAG_AFTER = 6;
 const REACH = 120;
 /** The front of the shelf, below the marbles, where their light falls. */
@@ -68,6 +69,8 @@ export class Tray {
   private onScreen = true;
   private hovered: string | null = null;
   private focused: string | null = null;
+  private related: readonly string[] = [];
+  private readonly threads = document.createElementNS(SVG, "svg");
   private pointerTimer: ReturnType<typeof setTimeout> | undefined;
   private rolls: { body: Body; x: number; y: number; toX: number; age: number }[] = [];
   private press: { id: string; x: number; y: number; dragging: boolean; vx: number; vy: number; at: number } | null = null;
@@ -82,7 +85,8 @@ export class Tray {
     this.kind = this.painter?.kind ?? "none";
     this.label.className = "marble-title";
     this.label.hidden = true;
-    options.overlay.append(this.label);
+    this.threads.setAttribute("class", "marble-threads");
+    options.overlay.append(this.threads, this.label);
 
     const { canvas } = options;
     const signal = this.stop.signal;
@@ -177,9 +181,10 @@ export class Tray {
     this.start();
   }
 
-  /** Shows the title of the note that has focus in the list. */
-  focus(id: string | null): void {
+  /** Shows the title of the note that has focus in the list, and threads to related ones. */
+  focus(id: string | null, related: readonly string[] = []): void {
     this.focused = id;
+    this.related = related;
     this.start(true);
   }
 
@@ -380,6 +385,7 @@ export class Tray {
       el.style.width = el.style.height = `${b.r * 2}px`;
       el.style.translate = `${b.x - b.r}px ${b.y - b.r}px`;
     }
+    this.drawThreads();
     const id = this.press?.dragging ? this.press.id : (this.hovered ?? this.focused);
     const b = id ? this.find(id) : undefined, m = id ? this.marbles.get(id) : undefined;
     this.label.hidden = !b || !m;
@@ -390,6 +396,18 @@ export class Tray {
     const x = Math.min(Math.max(b.x, half + 4), Math.max(half + 4, this.world.width - half - 4));
     const above = b.y - b.r - 6 - tall;
     this.label.style.translate = `${x - half}px ${above > 2 ? above : b.y + b.r + 6}px`;
+  }
+
+  private drawThreads(): void {
+    const from = this.focused ? this.find(this.focused) : undefined;
+    const to = from ? this.related.flatMap((id) => this.find(id) ?? []) : [];
+    while (this.threads.childElementCount > to.length) this.threads.lastElementChild!.remove();
+    to.forEach((b, i) => {
+      const path = this.threads.children[i] ?? this.threads.appendChild(document.createElementNS(SVG, "path"));
+      // Hangs a little, like a real thread, but stays above the shelf.
+      const high = Math.min(from!.y, b.y) - 44 - Math.abs(b.x - from!.x) * 0.2;
+      path.setAttribute("d", `M${from!.x} ${from!.y}Q${(from!.x + b.x) / 2} ${Math.max(4, high)} ${b.x} ${b.y}`);
+    });
   }
 
   private at(e: PointerEvent): { x: number; y: number } {

@@ -17,7 +17,7 @@ describe("marble meaning", () => {
     expect([100, 72, 36, 0, -5].map((h) => fadingOf(note({ deleteAt: at(h) }), now))).toEqual([0, 0, 0.5, 1, 1]);
   });
   it("says in words everything the marble shows", () => {
-    const n = note({ dueAt: at(1), deleteAt: at(24), topic: { name: "Garden", colour: "leaf", icon: "leaf" } }, { is_pinned: true, is_private: true });
+    const n = note({ dueAt: at(1), deleteAt: at(24), topic: { name: "Garden", colour: "leaf" } }, { is_pinned: true, is_private: true });
     expect(wordsFor(n, now)).toEqual(["Due today", "Pinned", "Private", "Garden", "Will be deleted in 24 hours"]);
   });
   it("is clear glass without a topic", () => expect(marbleOf(note({}), now)).toMatchObject({ colour: null }));

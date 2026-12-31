@@ -3,12 +3,12 @@ import type { LocalNote, Marks } from "@/local/db";
 
 const HOUR = 3_600_000;
 const topics = {
-  Kitchen: { name: "Kitchen", colour: "tangerine", icon: "home" },
-  Garden: { name: "Garden", colour: "leaf", icon: "leaf" },
-  Reading: { name: "Reading", colour: "plum", icon: "book" },
-  Work: { name: "Work", colour: "cobalt", icon: "work" },
-  Music: { name: "Music", colour: "cherry", icon: "play" },
-  Ideas: { name: "Ideas", colour: "amber", icon: "spark" },
+  Kitchen: { name: "Kitchen", colour: "tangerine" },
+  Garden: { name: "Garden", colour: "leaf" },
+  Reading: { name: "Reading", colour: "plum" },
+  Work: { name: "Work", colour: "cobalt" },
+  Music: { name: "Music", colour: "cherry" },
+  Ideas: { name: "Ideas", colour: "amber" },
 } satisfies Record<string, NonNullable<Marks["topic"]>>;
 
 interface Sample { id: string; topic?: keyof typeof topics; title: string; text: string; pinned?: true; private?: true; dueIn?: number; deleteIn?: number; url?: string }

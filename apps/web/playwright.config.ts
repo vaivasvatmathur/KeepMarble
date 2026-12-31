@@ -17,5 +17,10 @@ export default defineConfig({
     // It also uses the graphics card, as people's browsers do. CI has none and gets the 2D painter.
     ...(ci ? {} : { channel: "msedge", launchOptions: { args: ["--enable-gpu", "--use-angle=d3d11", "--ignore-gpu-blocklist"] } }),
   },
-  webServer: { command: "pnpm start", url: "http://localhost:3000", reuseExistingServer: !ci, timeout: 30_000 },
+  webServer: [
+    { command: "pnpm start", url: "http://localhost:3000", reuseExistingServer: !ci, env: { AI_FAKE: "on" }, timeout: 30_000 },
+    // The same build with every AI key missing, whatever .env.local holds.
+    { command: "pnpm start --port 3001", url: "http://localhost:3001", reuseExistingServer: !ci, timeout: 30_000,
+      env: { AI_FAKE: "off", GROQ_API_KEY: "", CLOUDFLARE_ACCOUNT_ID: "", CLOUDFLARE_API_TOKEN: "", TAVILY_API_KEY: "" } },
+  ],
 });

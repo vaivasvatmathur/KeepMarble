@@ -1,11 +1,10 @@
 import type { NoteContent } from "@keepmarble/core";
-import type { IconName } from "@keepmarble/marbles";
 import type { GlassColour } from "@keepmarble/ui";
 import Dexie, { type EntityTable } from "dexie";
 
-/** What a marble can show beyond the note itself. Only the demo sets these until topics and reminders exist. */
+/** What a marble can show beyond the note itself. Only the demo stores these; real topics live in their own tables. */
 export interface Marks {
-  topic?: { name: string; colour: GlassColour; icon: IconName };
+  topic?: { name: string; colour: GlassColour };
   dueAt?: string;
   deleteAt?: string;
 }
@@ -49,11 +48,17 @@ export interface LocalFile {
   refused: 0 | 1;
 }
 
+/** Copies of the server's topics. Changed there first, then copied here. */
+export interface LocalTopic { id: string; name: string; colour: GlassColour }
+export interface LocalNoteTopic { noteId: string; topicId: string }
+
 export class LocalDb extends Dexie {
   notes!: EntityTable<LocalNote, "id">;
   outbox!: EntityTable<OutboxEntry, "seq">;
   notices!: EntityTable<Notice, "seq">;
   files!: EntityTable<LocalFile, "id">;
+  topics!: EntityTable<LocalTopic, "id">;
+  noteTopics!: EntityTable<LocalNoteTopic, "noteId">;
   meta!: EntityTable<{ key: string; value: number }, "key">;
 
   /** One database per person, so two accounts in one browser never mix. */
@@ -66,5 +71,6 @@ export class LocalDb extends Dexie {
       meta: "key",
     });
     this.version(2).stores({ files: "id, noteId" });
+    this.version(3).stores({ topics: "id", noteTopics: "noteId, topicId" });
   }
 }

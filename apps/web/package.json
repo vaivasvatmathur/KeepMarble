@@ -12,6 +12,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@keepmarble/ai": "workspace:*",
     "@keepmarble/core": "workspace:*",
     "@keepmarble/marbles": "workspace:*",
     "@keepmarble/ui": "workspace:*",

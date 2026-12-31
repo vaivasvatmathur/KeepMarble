@@ -1,6 +1,5 @@
-import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
-import { keyboard, newEmail, note, save, signIn, synced } from "./helpers";
+import { expect, test } from "@playwright/test";
+import { check, fits, keyboard, newEmail, note, save, signIn, synced } from "./helpers";
 
 test("signed-out visitors are sent to sign in", async ({ page }) => {
   await page.goto("/app");
@@ -65,19 +64,6 @@ test("a saved link to a private address is kept but not visited", async ({ page 
   await expect(note(page, "http://169.254.169.254/latest/meta-data/")).toBeVisible();
 });
 
-async function check(page: Page, label: string) {
-  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
-  expect(violations.map((v) => `${label}: ${v.id} ${v.nodes[0]?.html}`)).toEqual([]);
-}
-const widths = [360, 768, 1024, 1440];
-async function fits(page: Page, label: string) {
-  for (const width of widths) {
-    await page.setViewportSize({ width, height: 800 });
-    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(over, `${label} at ${width}px`).toBeLessThanOrEqual(0);
-  }
-}
-
 for (const colorScheme of ["light", "dark"] as const) {
   test(`public pages pass axe and fit, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
@@ -103,7 +89,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.goto("/app/ask");
     await page.getByLabel("Ask your notes").fill("short");
     await page.getByRole("button", { name: "Ask", exact: true }).click();
-    await expect(page.getByText("1 note matches")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Short", exact: true })).toBeVisible();
     await check(page, "ask");
     await fits(page, "ask");
     await page.keyboard.press("Control+k");

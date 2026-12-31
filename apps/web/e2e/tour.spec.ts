@@ -24,7 +24,7 @@ test("the tour, by keyboard alone", async ({ page }) => {
   await expect(page.getByLabel("Ask your notes")).toBeFocused();
   await page.keyboard.type("lemon");
   await page.keyboard.press("Enter");
-  await expect(page.getByText("1 note matches")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Lemon cake", exact: true })).toBeVisible();
 
   await expect(tour).toContainText("That is the tour");
   await tabTo("Close", "button");

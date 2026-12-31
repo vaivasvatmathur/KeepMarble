@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Browser, type Page } from "@playwright/test";
 
 const MAIL = "http://127.0.0.1:54324/api/v1";
@@ -52,3 +53,16 @@ export const keyboard = (page: Page) => async (name: string, role: "textbox" | "
   }
   throw new Error(`Tab never reached ${name}`);
 };
+
+export async function check(page: Page, label: string) {
+  const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(violations.map((v) => `${label}: ${v.id} ${v.nodes[0]?.html}`)).toEqual([]);
+}
+const widths = [360, 768, 1024, 1440];
+export async function fits(page: Page, label: string) {
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 800 });
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over, `${label} at ${width}px`).toBeLessThanOrEqual(0);
+  }
+}

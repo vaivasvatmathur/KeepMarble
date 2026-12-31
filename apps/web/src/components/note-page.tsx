@@ -10,6 +10,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import type { LocalNote } from "@/local/db";
 import { editNote, type NotePatch } from "@/local/notes";
+import { Related } from "./related";
+import { TopicPicker } from "./topic-picker";
 import { NoteImage } from "./note-image";
 import { useStore } from "./store";
 
@@ -27,13 +29,14 @@ export function NotePage() {
       <Link href={base} className="btn self-start"><ArrowLeft size={16} aria-hidden />Back to the tray</Link>
       {note === null && <p>This note is not on this device. It may have been deleted.</p>}
       {note && <NoteEditor key={note.id} note={note} />}
-      {note && <OtherVersions noteId={note.id} />}
+      {note && base === "/app" && <Related noteId={note.id} />}
+      {note && base === "/app" && <OtherVersions noteId={note.id} />}
     </div>
   );
 }
 
 function NoteEditor({ note }: { note: LocalNote }) {
-  const { db } = useStore();
+  const { db, base } = useStore();
   const [title, setTitle] = useState(note.title);
   const waiting = useRef<NotePatch>({});
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -95,6 +98,7 @@ function NoteEditor({ note }: { note: LocalNote }) {
       <label htmlFor="title" className="sr-only">Title</label>
       <input id="title" value={title} maxLength={500} placeholder="Title" onChange={(e) => { setTitle(e.target.value); change({ title: e.target.value }); }}
         className="w-full bg-transparent text-[1.75rem] leading-tight font-semibold tracking-tight" />
+      {base === "/app" && <TopicPicker noteId={note.id} />}
       {note.url && <a href={note.url} target="_blank" rel="noopener noreferrer" className="break-all underline">{note.url}</a>}
       {note.kind === "image" && <NoteImage noteId={note.id} alt={note.title || "Saved picture"} className="max-h-[70vh] self-start rounded-panel" />}
       {note.summary && <p className="text-quiet">{note.summary}</p>}
