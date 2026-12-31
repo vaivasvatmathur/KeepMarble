@@ -1,6 +1,6 @@
 // Trial: can the Edge runtime encrypt (aes128gcm) and sign (VAPID) a Web Push?
 // Keys arrive in the request because this is a local, throwaway trial.
-import webpush from "npm:web-push@4.0.0";
+import * as webpush from "npm:web-push@4.0.0";
 
 Deno.serve(async (req) => {
   const { subscription, vapid, payload, topic } = await req.json();

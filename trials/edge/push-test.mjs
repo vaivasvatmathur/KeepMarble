@@ -1,8 +1,8 @@
 // Acts as the push service: decrypts the body and verifies the VAPID signature.
 import http from "node:http";
 import crypto from "node:crypto";
-import ece from "http_ece";
-import webpush from "web-push";
+import * as ece from "http_ece";
+import * as webpush from "web-push";
 
 const FN = "http://127.0.0.1:54321/functions/v1/push";
 const PORT = 8099;

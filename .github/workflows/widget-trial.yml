@@ -1,0 +1,18 @@
+name: Widget trial
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  run:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        working-directory: trials/widget/src-tauri
+        run: |
+          cargo build --release --features tauri/custom-protocol
+          New-Item -ItemType Directory -Force ../dist
+          Copy-Item target/release/widget-trial.exe ../dist/
+      - name: Close the main window, check the widget
+        shell: powershell
+        run: ./trials/widget/run.ps1
