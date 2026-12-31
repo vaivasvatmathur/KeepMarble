@@ -109,7 +109,7 @@ test("a picture saved offline reaches a second browser, without its location dat
   await one.context().setOffline(false);
   await synced(one);
   const two = await device(browser, email);
-  await two.getByRole("link", { name: "Marble" }).click();
+  await two.getByRole("link", { name: "Marble", exact: true }).click();
   const image = two.getByRole("img", { name: "Marble" });
   await expect(image).toBeVisible();
   expect(await image.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBe(512);

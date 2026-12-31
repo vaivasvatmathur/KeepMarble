@@ -3,7 +3,7 @@ import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { EditorContent, useEditor, type Editor, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Bold, List, ListChecks } from "lucide-react";
+import { ArrowLeft, Bold, List, ListChecks } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -24,7 +24,7 @@ export function NotePage() {
   const note = useLiveQuery(async () => (await db.notes.get(id)) ?? null, [db, id]);
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
-      <Link href={base} className="self-start underline">Back to the tray</Link>
+      <Link href={base} className="btn self-start"><ArrowLeft size={16} aria-hidden />Back to the tray</Link>
       {note === null && <p>This note is not on this device. It may have been deleted.</p>}
       {note && <NoteEditor key={note.id} note={note} />}
       {note && <OtherVersions noteId={note.id} />}
@@ -90,11 +90,11 @@ function NoteEditor({ note }: { note: LocalNote }) {
   }, [flush]);
 
   return (
-    <article className="panel flex flex-col gap-4 p-4 md:p-6">
+    <article className="panel flex flex-col gap-4 px-5 py-6 md:px-10 md:py-9">
       <h1 className="sr-only">{note.title || "Untitled note"}</h1>
       <label htmlFor="title" className="sr-only">Title</label>
       <input id="title" value={title} maxLength={500} placeholder="Title" onChange={(e) => { setTitle(e.target.value); change({ title: e.target.value }); }}
-        className="w-full bg-transparent font-display text-2xl font-semibold" />
+        className="w-full bg-transparent text-[1.75rem] leading-tight font-semibold tracking-tight" />
       {note.url && <a href={note.url} target="_blank" rel="noopener noreferrer" className="break-all underline">{note.url}</a>}
       {note.kind === "image" && <NoteImage noteId={note.id} alt={note.title || "Saved picture"} className="max-h-[70vh] self-start rounded-panel" />}
       {note.summary && <p className="text-quiet">{note.summary}</p>}

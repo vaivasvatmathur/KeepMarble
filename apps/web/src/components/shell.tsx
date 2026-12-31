@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import type { Notice } from "@/local/db";
+import { Brand } from "./brand";
 import { Palette } from "./palette";
 import { useStore, type SyncState } from "./store";
 import { Tour } from "./tour";
@@ -22,6 +23,7 @@ const syncText: Record<SyncState, string> = {
   device: "Kept on this device only.",
   problem: "Not synced yet. We will keep trying.",
 };
+const syncDot: Record<SyncState, string> = { saved: "#2b9a6a", saving: "var(--edge)", offline: "#d6a03c", device: "var(--edge)", problem: "var(--alert)" };
 const noticeText = ({ kind, title }: Notice) => {
   const name = title ? `“${title}”` : "A note";
   if (kind === "conflict") return `${name} was changed in two places. The later edit is showing. Open the note to see the other version.`;
@@ -37,22 +39,25 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col-reverse md:flex-row">
       <a href="#main" className="btn sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10">Skip to content</a>
-      <nav aria-label="Main" className="sticky bottom-0 flex justify-around border-t border-line bg-raised md:top-0 md:h-dvh md:w-24 md:flex-col md:justify-start md:gap-2 md:border-t-0 md:border-r md:py-4">
-        {places.map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
-            className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 text-sm text-quiet aria-[current=page]:font-semibold aria-[current=page]:text-text md:flex-none">
-            <Icon size={20} aria-hidden />{label}
-          </Link>
-        ))}
-      </nav>
+      <div className="sticky bottom-0 z-10 border-t border-line bg-raised md:top-0 md:flex md:h-dvh md:w-18 md:flex-none md:flex-col md:border-t-0 md:border-r xl:w-56">
+        <Link href="/app" className="hidden h-16 items-center justify-center md:flex xl:justify-start xl:px-5"><span className="xl:hidden"><Brand compact /></span><span className="hidden xl:inline"><Brand /></span></Link>
+        <nav aria-label="Main" className="flex justify-around md:flex-col md:gap-1 md:px-2 xl:px-3">
+          {places.map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
+              className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-control text-xs font-medium text-quiet transition-colors hover:text-text aria-[current=page]:text-text md:flex-none md:aria-[current=page]:bg-surface xl:min-h-10 xl:flex-row xl:justify-start xl:gap-3 xl:px-3 xl:text-sm">
+              <Icon size={18} strokeWidth={1.75} aria-hidden />{label}
+            </Link>
+          ))}
+        </nav>
+      </div>
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center justify-between gap-x-4 px-4 pt-3 md:px-8">
-          <p role="status" className="text-sm text-quiet">{syncText[sync]}</p>
+        <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line bg-raised px-4 py-2 md:px-8">
           <Palette />
+          <p role="status" className="flex items-center gap-2 text-sm text-quiet"><span aria-hidden className="dot size-2!" style={{ background: syncDot[sync] }} />{syncText[sync]}</p>
         </div>
         <Tour />
         {notices.length > 0 && (
-          <ul aria-label="Notices" className="mx-4 mt-3 flex flex-col gap-2 md:mx-8">
+          <ul aria-label="Notices" className="mx-4 mt-4 flex flex-col gap-2 md:mx-8">
             {notices.map((n) => (
               <li key={n.seq} className="panel flex items-center gap-3 p-3">
                 <p className="flex-1">{noticeText(n)}</p>
@@ -61,7 +66,7 @@ export function Shell({ children }: { children: ReactNode }) {
             ))}
           </ul>
         )}
-        <main id="main" tabIndex={-1} className="p-4 outline-none md:p-8">{children}</main>
+        <main id="main" tabIndex={-1} className="px-4 py-6 outline-none md:px-8 md:py-8">{children}</main>
       </div>
     </div>
   );

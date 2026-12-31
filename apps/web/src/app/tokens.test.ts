@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { contrast, glass, surfaces } from "@keepmarble/ui";
+import { contrast, stage, surfaces } from "@keepmarble/ui";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8").toUpperCase();
@@ -25,4 +25,10 @@ describe.each([
     }
   });
 });
-it("uses cobalt for the main action", () => expect(value(block(":root"), "accent")).toBe(glass.cobalt));
+it("uses the text colour for the main action, readable in each theme", () => {
+  for (const [selector, theme] of [[":root", surfaces.light], ['[data-theme="dark"]', surfaces.dark]] as const) {
+    expect(value(block(selector), "accent")).toBe(theme.text);
+    expect(contrast(value(block(selector), "accent"), value(block(selector), "on-accent"))).toBeGreaterThanOrEqual(4.5);
+  }
+  expect(value(block(":root"), "stage")).toBe(stage.back);
+});

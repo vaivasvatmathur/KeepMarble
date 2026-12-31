@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrast, glass, inkOn, surfaces, type GlassColour } from "./tokens";
+import { contrast, glass, inkOn, stage, surfaces, type GlassColour } from "./tokens";
 
 describe("contrast", () => {
   it("matches the WCAG reference values", () => {
@@ -22,4 +22,9 @@ describe("contrast", () => {
       expect(contrast(inkOn(colour), glass[colour])).toBeGreaterThanOrEqual(4.5);
     });
   }
+});
+
+it("field borders are at least 3:1, and stage text at least 4.5:1", () => {
+  for (const s of Object.values(surfaces)) for (const back of [s.surface, s.raised]) expect(contrast(s.edge, back)).toBeGreaterThanOrEqual(3);
+  for (const text of [stage.text, stage.quiet]) expect(contrast(text, stage.back)).toBeGreaterThanOrEqual(4.5);
 });

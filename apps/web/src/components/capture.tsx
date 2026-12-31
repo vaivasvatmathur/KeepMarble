@@ -1,4 +1,5 @@
 "use client";
+import { ImagePlus, Lock, LockOpen } from "lucide-react";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { nameOf } from "@/lib/marble-of";
 import { ImageError, shrinkImage } from "@/local/files";
@@ -31,9 +32,10 @@ export function Capture({ onSaved }: { onSaved: (message: string) => void }) {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) e.currentTarget.form?.requestSubmit();
   };
   return (
-    <form onSubmit={save} className="panel flex flex-col gap-3 p-4">
-      <label htmlFor="capture" className="font-semibold">Save a thought or a link</label>
-      <textarea id="capture" name="text" rows={2} required={!picture} className="field" onKeyDown={submitOnEnter}
+    <form onSubmit={save} className="panel focus-within:border-edge">
+      <label htmlFor="capture" className="sr-only">Save a thought or a link</label>
+      <textarea id="capture" name="text" rows={2} required={!picture} placeholder="Write a thought or paste a link"
+        className="block w-full resize-none rounded-t-panel bg-transparent px-4 pt-3.5 pb-2 placeholder:text-quiet placeholder:opacity-100 field-sizing-content" onKeyDown={submitOnEnter}
         onPaste={(e) => {
           const file = [...e.clipboardData.files].find((f) => f.type.startsWith("image/"));
           if (file) {
@@ -41,19 +43,19 @@ export function Capture({ onSaved }: { onSaved: (message: string) => void }) {
             setPicture(file);
           }
         }} />
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <button className="btn btn-primary">Save note</button>
-        <label className="flex min-h-11 items-center gap-2">
-          <input type="checkbox" className="size-5" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} />
-          Private
+      <div className="flex flex-wrap items-center gap-1 px-2 pb-2">
+        <label className="icon-btn cursor-pointer gap-2 px-2.5 text-sm has-focus-visible:outline-2 has-focus-visible:outline-(--focus)">
+          <ImagePlus size={18} strokeWidth={1.75} aria-hidden /><span>Picture<span className="sr-only"> (optional)</span></span>
+          <input type="file" accept="image/*" className="sr-only" key={picture ? "set" : "empty"} onChange={(e) => setPicture(e.target.files?.[0] ?? null)} />
         </label>
-        <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
-          <label htmlFor="picture">Picture (optional)</label>
-          <input id="picture" type="file" accept="image/*" className="min-h-11 min-w-0 max-w-full py-2" key={picture ? "set" : "empty"} onChange={(e) => setPicture(e.target.files?.[0] ?? null)} />
-          {picture && <p>{picture.name} is ready. <button type="button" className="underline" onClick={() => setPicture(null)}>Remove it</button></p>}
-        </div>
+        <label className="icon-btn cursor-pointer gap-2 px-2.5 text-sm has-checked:bg-surface has-checked:font-medium has-checked:text-text has-focus-visible:outline-2 has-focus-visible:outline-(--focus)">
+          {isPrivate ? <Lock size={18} strokeWidth={1.75} aria-hidden /> : <LockOpen size={18} strokeWidth={1.75} aria-hidden />}Private
+          <input type="checkbox" className="sr-only" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} />
+        </label>
+        <button className="btn btn-primary ml-auto">Save note</button>
       </div>
-      {problem && <p role="alert" className="text-alert">{problem}</p>}
+      {picture && <p className="border-t border-line px-4 py-2 text-sm wrap-anywhere">{picture.name} is ready. <button type="button" className="underline" onClick={() => setPicture(null)}>Remove it</button></p>}
+      {problem && <p role="alert" className="border-t border-line px-4 py-2 text-alert">{problem}</p>}
     </form>
   );
 }

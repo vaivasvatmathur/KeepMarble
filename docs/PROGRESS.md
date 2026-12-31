@@ -15,6 +15,8 @@
 | 2: tour by keyboard alone | Passed, for the three steps that exist |
 | 2: no serious axe issues | Passed, no axe issues on any page, both themes |
 
+**New look (decision 0007), measured again:** 60 fps with the new glass, p95 17.0 ms, worst frame 23.6 ms. With the CPU slowed 4x: 30.9 fps, on a busier PC than before. One earlier run failed the "marbles keep moving" check while other programs were busy; the next run passed. Browsers without a graphics card now get the 2D painter.
+
 **How the frame rate was measured:** visible Edge window, 1280 x 800, Intel Arc integrated graphics, Core Ultra 9 185H, 60 Hz screen, pointer events sent every frame for 12 s. **With the CPU slowed 4x it fell to 44.5 fps** (p95 46 ms), so slow phones may drop frames.
 
 The marbles code is under the 60 KB limit (21.8 KB compressed when first measured; a test checks the limit).

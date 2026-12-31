@@ -40,12 +40,11 @@ export const marbleOf = (n: LocalNote, now: number): Marble => ({
   id: n.id,
   title: nameOf(n),
   colour: n.marks?.topic?.colour ?? null,
-  icon: n.marks?.topic?.icon ?? null,
   pinned: n.is_pinned,
   private: n.is_private,
   dueToday: isDue(n, now),
   fading: fadingOf(n, now),
-  bag: false,
+  bag: 0,
 });
 
 export const bagName = (b: Bag<{ note: LocalNote }>) => (b.topic ? `${b.items.length} more in ${b.topic}` : `${b.items.length} more notes`);
@@ -53,10 +52,9 @@ export const marbleOfBag = (b: Bag<{ note: LocalNote }>): Marble => ({
   id: b.id,
   title: bagName(b),
   colour: b.items[0]?.note.marks?.topic && b.topic ? b.items[0].note.marks.topic.colour : null,
-  icon: null,
   pinned: false,
   private: false,
   dueToday: false,
   fading: 0,
-  bag: true,
+  bag: b.items.length,
 });

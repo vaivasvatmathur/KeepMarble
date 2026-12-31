@@ -2,7 +2,7 @@
 import type { Marble, Tray } from "@keepmarble/marbles";
 import { Pin, Trash2 } from "lucide-react";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
-import { useDark, useStillness, useTouch } from "@/lib/preferences";
+import { useStillness, useTouch } from "@/lib/preferences";
 
 export interface MarbleTrayHandle {
   shatter(id: string): void;
@@ -24,20 +24,20 @@ interface Props {
 type OrientationWithPermission = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> };
 
 /** The picture. Everything in it is also in the list beside it, so it is hidden from screen readers. */
-export function MarbleTray({ marbles, focused = null, onOpen, onZone, largest = 34, className = "", ref }: Props) {
+export function MarbleTray({ marbles, focused = null, onOpen, onZone, largest = 27, className = "", ref }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const zones = useRef<Partial<Record<Zone, HTMLElement | null>>>({});
   const tray = useRef<Tray | null>(null);
   const calls = useRef({ onOpen, onZone });
-  const latest = useRef({ marbles, dark: false });
+  const latest = useRef({ marbles });
   const [dragging, setDragging] = useState(false);
   const [tilting, setTilting] = useState(false);
-  const stillness = useStillness(), dark = useDark(), touch = useTouch();
+  const stillness = useStillness(), touch = useTouch();
 
   useEffect(() => {
     calls.current = { onOpen, onZone };
-    latest.current = { marbles, dark };
+    latest.current = { marbles };
   });
 
   useEffect(() => {
@@ -51,7 +51,6 @@ export function MarbleTray({ marbles, focused = null, onOpen, onZone, largest = 
         overlay: overlay.current,
         stillness,
         largest,
-        dark: latest.current.dark,
         onOpen: (id) => calls.current.onOpen(id),
         onDragStart: () => setDragging(Boolean(calls.current.onZone)),
         onDragEnd: (id, { x, y }) => {
@@ -80,7 +79,6 @@ export function MarbleTray({ marbles, focused = null, onOpen, onZone, largest = 
 
   useEffect(() => tray.current?.setMarbles(marbles), [marbles]);
   useEffect(() => tray.current?.focus(focused), [focused]);
-  useEffect(() => tray.current?.setDark(dark), [dark]);
   useImperativeHandle(ref, () => ({
     shatter: (id) => tray.current?.shatter(id),
     roll: (ids) => tray.current?.roll(ids),
@@ -110,19 +108,19 @@ export function MarbleTray({ marbles, focused = null, onOpen, onZone, largest = 
   }
 
   const zone = (name: Zone) => (
-    <div ref={(el) => { zones.current[name] = el; }} className="flex flex-1 items-center justify-center gap-2 rounded-panel border border-dashed border-quiet bg-raised/90 py-4">
+    <div ref={(el) => { zones.current[name] = el; }} className="flex flex-1 items-center justify-center gap-2 rounded-panel border border-dashed border-white/40 bg-black/60 py-3 text-sm font-medium text-white">
       {name === "pin" ? <Pin size={18} /> : <Trash2 size={18} />}{name === "pin" ? "Drop to pin" : "Drop to bin"}
     </div>
   );
   return (
-    <div className={`relative ${className}`}>
+    <div className={`stage ${/\babsolute\b/.test(className) ? "" : "relative"} ${className}`}>
       <div aria-hidden className="absolute inset-0 overflow-hidden">
         <canvas ref={canvas} className="absolute inset-0 size-full touch-pan-y" />
         <div ref={overlay} className="pointer-events-none absolute inset-0 overflow-hidden" />
         {dragging && <div className="pointer-events-none absolute inset-x-3 top-3 flex gap-3">{zone("pin")}{zone("bin")}</div>}
       </div>
       {touch && !stillness && (
-        <button className="btn absolute top-2 right-2 text-sm" aria-pressed={tilting} onClick={() => void toggleTilt()}>
+        <button className="btn absolute top-2 right-2" aria-pressed={tilting} onClick={() => void toggleTilt()}>
           {tilting ? "Stop tilting" : "Tilt to roll"}
         </button>
       )}

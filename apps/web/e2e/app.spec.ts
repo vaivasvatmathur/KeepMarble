@@ -79,7 +79,7 @@ async function fits(page: Page, label: string) {
 }
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`every page passes axe and fits, ${colorScheme}`, async ({ page }) => {
+  test(`public pages pass axe and fit, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     for (const path of ["/", "/sign-in", "/demo", "/demo/note?id=sample-bread"]) {
       await page.goto(path);
@@ -87,6 +87,10 @@ for (const colorScheme of ["light", "dark"] as const) {
       await check(page, path);
       await fits(page, path);
     }
+  });
+
+  test(`signed-in pages pass axe and fit, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
     await signIn(page, newEmail());
     await save(page, `Averylongwordwithoutanyspaces${"x".repeat(80)}`);
     await save(page, "Short\nbody");
@@ -116,3 +120,22 @@ for (const colorScheme of ["light", "dark"] as const) {
     await fits(page, "note");
   });
 }
+
+test("the landing page shows the real screenshot in both themes", async ({ page }) => {
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    await page.goto("/");
+    const shot = page.getByRole("img", { name: /The sample tray/ });
+    await shot.scrollIntoViewIfNeeded();
+    await expect.poll(() => shot.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(300);
+    expect(await shot.evaluate((el: HTMLImageElement) => el.currentSrc)).toContain(`tray-${colorScheme}`);
+  }
+});
+
+test("topic filters narrow the notes and the marbles", async ({ page }) => {
+  await page.goto("/demo");
+  await page.getByRole("list", { name: "Topics" }).getByRole("button", { name: /^Music/ }).click();
+  await expect(page.getByRole("list", { name: "Notes" }).getByRole("listitem")).toHaveCount(2);
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  await expect(page.getByRole("list", { name: "Notes" }).getByRole("listitem")).toHaveCount(22);
+});

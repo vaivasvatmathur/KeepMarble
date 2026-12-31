@@ -1,4 +1,4 @@
-import { drawIcon, Shape, type Painter, type Rgb } from "./painter";
+import { Shape, type Painter, type Rgb } from "./painter";
 
 const css = ([r, g, b]: Rgb, a = 1) => `rgb(${Math.round(r * 255)} ${Math.round(g * 255)} ${Math.round(b * 255)} / ${a})`;
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => a[i]! + (b[i]! - a[i]!) * t) as unknown as Rgb;
@@ -46,19 +46,23 @@ export function canvasPainter(canvas: HTMLCanvasElement): Painter | null {
           const g = c.createRadialGradient(s.r * 0.3, s.r * 0.4, s.r * 0.1, 0, 0, s.r);
           g.addColorStop(0, css(mix(base, white, 0.35)));
           g.addColorStop(0.6, css(base));
-          g.addColorStop(1, css(mix(base, black, 0.45)));
+          g.addColorStop(1, css(mix(base, black, 0.6)));
           c.fillStyle = g;
           c.fill();
+          if (s.frost < 0.5) {
+            c.rotate(s.angle + s.seed * 6.28);
+            c.strokeStyle = css(mix(base, white, 0.7), 0.85);
+            c.lineWidth = s.r * 0.16;
+            c.beginPath();
+            c.moveTo(-s.r * 0.6, 0);
+            c.bezierCurveTo(-s.r * 0.2, -s.r * 0.6, s.r * 0.2, s.r * 0.6, s.r * 0.6, 0);
+            c.stroke();
+            c.rotate(-s.angle - s.seed * 6.28);
+          }
           c.fillStyle = `rgb(255 255 255 / ${0.8 - s.frost * 0.5})`;
           c.beginPath();
           c.ellipse(-s.r * 0.36, -s.r * 0.46, s.r * 0.2, s.r * 0.13, -0.6, 0, Math.PI * 2);
           c.fill();
-          if (s.icon) {
-            const box = s.r * 0.8;
-            c.translate(-box / 2, -box / 2);
-            c.strokeStyle = s.darkInk ? "#0B1614" : "#fff";
-            drawIcon(c, s.icon, box);
-          }
         }
         c.restore();
       }

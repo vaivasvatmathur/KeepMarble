@@ -1,6 +1,6 @@
 "use client";
 import { useLiveQuery } from "dexie-react-hooks";
-import { useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Confirm } from "./confirm";
 import { useStore } from "./store";
 import { setTourStep } from "./tour";
@@ -24,30 +24,35 @@ export function SettingsPage() {
   const unsent = useLiveQuery(async () => (await db.outbox.count()) + (await db.files.where("id").above("").and((f) => !f.uploaded).count()), [db]) ?? 0;
   const [asking, setAsking] = useState(false);
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Settings</h1>
-      <fieldset className="panel p-4">
-        <legend className="px-1 font-semibold">Theme</legend>
-        {themes.map(([value, label]) => (
-          <label key={value} className="flex min-h-11 items-center gap-3">
-            <input type="radio" name="theme" className="size-5" checked={theme === value} onChange={() => setTheme(value)} />{label}
-          </label>
-        ))}
-      </fieldset>
-      <section className="panel flex flex-col items-start gap-3 p-4">
-        <h2 className="font-semibold">Tour</h2>
-        <p>Learn the basics by doing them.</p>
-        <button className="btn" onClick={() => void setTourStep(db, 1)}>Start the tour</button>
-      </section>
-      <section className="panel flex flex-col items-start gap-3 p-4">
-        <h2 className="font-semibold">Account</h2>
-        <p className="break-all">{email}</p>
-        <button className="btn" onClick={() => (unsent ? setAsking(true) : void signOut())}>Sign out</button>
-      </section>
+    <div className="mx-auto flex max-w-2xl flex-col gap-6">
+      <h1 className="text-2xl">Settings</h1>
+      <div className="panel divide-y divide-line">
+        <fieldset className="p-5">
+          <legend className="float-left mb-3 w-full font-semibold">Theme</legend>
+          <div className="clear-both flex flex-wrap gap-2">
+            {themes.map(([value, label]) => (
+              <label key={value} className="btn cursor-pointer has-checked:border-accent has-checked:bg-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)">
+                <input type="radio" name="theme" className="size-4" checked={theme === value} onChange={() => setTheme(value)} />{label}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <Row title="Tour" text="Learn the basics by doing them."><button className="btn" onClick={() => void setTourStep(db, 1)}>Start the tour</button></Row>
+        <Row title="Account" text={email}><button className="btn" onClick={() => (unsent ? setAsking(true) : void signOut())}>Sign out</button></Row>
+      </div>
       {asking && (
         <Confirm title="Sign out before syncing?" detail={`${unsent} ${unsent === 1 ? "change has" : "changes have"} not reached the server. Signing out removes them from this device.`}
           action="Sign out and lose them" onClose={() => setAsking(false)} onConfirm={() => void signOut()} />
       )}
     </div>
+  );
+}
+
+function Row({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-wrap items-center justify-between gap-4 p-5">
+      <div className="min-w-0"><h2 className="font-semibold">{title}</h2><p className="wrap-anywhere text-quiet">{text}</p></div>
+      {children}
+    </section>
   );
 }

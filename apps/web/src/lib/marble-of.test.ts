@@ -20,5 +20,5 @@ describe("marble meaning", () => {
     const n = note({ dueAt: at(1), deleteAt: at(24), topic: { name: "Garden", colour: "leaf", icon: "leaf" } }, { is_pinned: true, is_private: true });
     expect(wordsFor(n, now)).toEqual(["Due today", "Pinned", "Private", "Garden", "Will be deleted in 24 hours"]);
   });
-  it("is clear glass without a topic", () => expect(marbleOf(note({}), now)).toMatchObject({ colour: null, icon: null }));
+  it("is clear glass without a topic", () => expect(marbleOf(note({}), now)).toMatchObject({ colour: null }));
 });

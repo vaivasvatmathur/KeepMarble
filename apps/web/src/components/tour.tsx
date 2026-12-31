@@ -82,13 +82,13 @@ export function Tour() {
 
   if (!step && current !== LAST_WORD) return null;
   return (
-    <section aria-label="Tour" className="panel mx-4 mt-3 flex flex-wrap items-center gap-x-6 gap-y-3 p-4 md:mx-8">
+    <section aria-label="Tour" className="panel mx-4 mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 px-5 py-4 md:mx-8">
       <div role="status" className="min-w-[min(16rem,100%)] flex-1">
         {step ? (
           <>
             <p className="text-sm text-quiet">Step {numbers.indexOf(current) + 1} of {numbers.length}</p>
-            <p className="font-semibold">{step.title}</p>
-            <p>{step.text}</p>
+            <p className="mt-0.5 font-semibold">{step.title}</p>
+            <p className="text-quiet">{step.text}</p>
           </>
         ) : (
           <>
@@ -98,7 +98,7 @@ export function Tour() {
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        {step && <button className="btn" onClick={() => show(step)}>{step.show}</button>}
+        {step && <button className="btn btn-primary" onClick={() => show(step)}>{step.show}</button>}
         <button className="btn" onClick={() => void setTourStep(db, FINISHED)}>{step ? "Skip the tour" : "Close"}</button>
       </div>
     </section>

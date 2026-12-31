@@ -1,6 +1,6 @@
-import { glass, ink, inkOn, type GlassColour } from "@keepmarble/ui";
+import { glass, type GlassColour } from "@keepmarble/ui";
 import { canvasPainter } from "./render/canvas";
-import { rgb, Shape, type IconName, type Painter, type Rgb, type Sprite } from "./render/painter";
+import { rgb, Shape, type Painter, type Rgb, type Sprite } from "./render/painter";
 import { webglPainter } from "./render/webgl";
 import { baseRadius, drop, placeAtRest } from "./solver/place";
 import { hash, seeded } from "./solver/random";
@@ -11,14 +11,13 @@ export interface Marble {
   title: string;
   /** null: no topic yet, shown as clear glass. */
   colour: GlassColour | null;
-  icon: IconName | null;
   pinned: boolean;
   private: boolean;
   dueToday: boolean;
   /** 0 until the last 72 hours before deletion, then rising to 1. */
   fading: number;
-  /** A bag stands for several notes. */
-  bag: boolean;
+  /** How many notes a bag stands for. 0: this is a single note. */
+  bag: number;
 }
 
 export interface TrayOptions {
@@ -26,7 +25,6 @@ export interface TrayOptions {
   /** Holds the title and the glow. Same size as the canvas, ignores the pointer. */
   overlay: HTMLElement;
   stillness: boolean;
-  dark: boolean;
   /** The largest ordinary marble, in px. */
   largest?: number;
   /** Tests only. */
@@ -36,9 +34,11 @@ export interface TrayOptions {
   onDragEnd?(id: string, at: { x: number; y: number }): void;
 }
 
-const CLEAR: Rgb = rgb("#8FB9AE");
+const CLEAR: Rgb = rgb("#9FB8B2");
 const DRAG_AFTER = 6;
 const REACH = 120;
+/** The front of the shelf, below the marbles, where their light falls. */
+const SHELF = 18;
 const POINTER_REST_MS = 700;
 const SHATTER_MS = 400;
 const RIPPLE_MS = 450;
@@ -49,7 +49,7 @@ interface Effect {
   ms: number;
   sprites(t: number): Sprite[];
 }
-const plain = { angle: 0, seed: 0, frost: 0, icon: null, darkInk: false } as const;
+const plain = { angle: 0, seed: 0, frost: 0 } as const;
 
 /** Runs the tray. Draws only while something moves, is on screen and is in a visible tab. */
 export class Tray {
@@ -230,11 +230,6 @@ export class Tray {
     this.start();
   }
 
-  setDark(dark: boolean): void {
-    this.o.dark = dark;
-    this.start(true);
-  }
-
   destroy(): void {
     cancelAnimationFrame(this.frame);
     clearTimeout(this.pointerTimer);
@@ -269,9 +264,9 @@ export class Tray {
   private fit(): void {
     const { clientWidth: w, clientHeight: h } = this.o.overlay;
     if (!w || !h) return;
-    const changed = w !== this.world.width || h !== this.world.height;
+    const changed = w !== this.world.width || h - SHELF !== this.world.height;
     this.world.width = w;
-    this.world.height = h;
+    this.world.height = h - SHELF;
     this.painter?.resize(w, h, Math.min(devicePixelRatio || 1, 2));
     if (changed) this.placeAll();
     this.draw(performance.now());
@@ -341,15 +336,20 @@ export class Tray {
   private draw(now: number): void {
     if (!this.painter) return;
     const shadows: Sprite[] = [], balls: Sprite[] = [], front: Sprite[] = [];
-    const shade = rgb(this.o.dark ? "#000000" : "#12352F");
+    const shade = rgb("#000000");
     for (const b of this.world.bodies) {
       const m = this.marbles.get(b.id);
       if (!m) continue;
-      shadows.push({ ...plain, shape: Shape.shadow, x: b.x + b.r * 0.12, y: b.y + b.r * 0.3, r: b.r * 1.22, colour: shade, alpha: this.o.dark ? 0.6 : 0.34 });
+      shadows.push({ ...plain, shape: Shape.shadow, x: b.x + b.r * 0.12, y: b.y + b.r * 0.3, r: b.r * 1.22, colour: shade, alpha: 0.55 });
+      const lift = this.world.height - b.y - b.r;
+      if (lift < 40) {
+        // Light through the glass lands on the shelf in its colour.
+        const near = 1 - lift / 40;
+        shadows.push({ ...plain, shape: Shape.shadow, x: b.x + b.r * 0.3, y: this.world.height + 5, r: b.r * 0.95, colour: this.colour(m), alpha: near * (m.private ? 0.25 : 0.6) });
+      }
       (m.dueToday || b.held ? front : balls).push({
         shape: Shape.marble, x: b.x, y: b.y, r: b.r, angle: b.angle, colour: this.colour(m), alpha: 1, seed: (hash(b.id) % 997) / 997,
-        frost: m.private ? 1 : m.fading * 0.75, icon: m.private ? "lock" : m.bag ? "bag" : m.icon,
-        darkInk: m.private || !m.colour || inkOn(m.colour) === ink.dark,
+        frost: m.private ? 1 : m.fading * 0.75,
       });
     }
     const extra = this.effects.flatMap((e) => e.sprites(Math.min(1, Math.max(0, (now - e.start) / e.ms))));
@@ -359,20 +359,23 @@ export class Tray {
 
   private drawOverlay(): void {
     for (const [id, el] of this.glows) {
-      if (this.marbles.get(id)?.dueToday && this.find(id)) continue;
+      const m = this.marbles.get(id);
+      if ((m?.dueToday || m?.bag) && this.find(id)) continue;
       el.remove();
       this.glows.delete(id);
     }
     for (const b of this.world.bodies) {
       const m = this.marbles.get(b.id);
-      if (!m?.dueToday) continue;
+      if (!m?.dueToday && !m?.bag) continue;
       let el = this.glows.get(b.id);
       if (!el) {
         el = document.createElement("span");
-        el.className = "marble-glow";
+        el.className = m.bag ? "marble-count" : "marble-glow";
         this.o.overlay.prepend(el);
         this.glows.set(b.id, el);
       }
+      const count = m.bag ? String(m.bag) : "";
+      if (el.textContent !== count) el.textContent = count;
       // The browser runs the glow, so the canvas can still rest.
       el.style.width = el.style.height = `${b.r * 2}px`;
       el.style.translate = `${b.x - b.r}px ${b.y - b.r}px`;

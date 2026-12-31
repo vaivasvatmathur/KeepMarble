@@ -1,16 +1,19 @@
 export const surfaces = {
-  light: { surface: "#EEF2F1", raised: "#FAFCFB", text: "#12352F", quiet: "#4A635D", line: "#CBD6D3" },
-  dark: { surface: "#0B1614", raised: "#12211E", text: "#E4EFEB", quiet: "#9DB5AE", line: "#27403A" },
+  light: { surface: "#F6F7F6", raised: "#FFFFFF", text: "#111614", quiet: "#59625F", line: "#E2E6E4", edge: "#858F8B" },
+  dark: { surface: "#0A0D0C", raised: "#131817", text: "#EDF1EF", quiet: "#9AA5A1", line: "#252D2A", edge: "#6B7672" },
 } as const;
 
-/** Glass colours, for marbles, topic markers and one primary action per screen. */
+/** The shelf the marbles sit on. Dark in both themes, so the glass can glow. */
+export const stage = { back: "#0E1916", text: "#EDF1EF", quiet: "#A3B0AB" } as const;
+
+/** Glass colours, for marbles and topic markers only. Decision 0007 explains the change from the brief. */
 export const glass = {
-  cobalt: "#2447D8",
-  tangerine: "#F2691B",
-  cherry: "#C8203F",
-  leaf: "#1D864A", // The brief's #1E8A4C gave 4.38:1 with its best text colour.
-  amber: "#E9A400",
-  plum: "#7A2E8E",
+  cobalt: "#3A5CD6",
+  tangerine: "#DB6A34",
+  cherry: "#BF3450",
+  leaf: "#2B7F59",
+  amber: "#D6A03C",
+  plum: "#84489B",
 } as const;
 
 export type GlassColour = keyof typeof glass;

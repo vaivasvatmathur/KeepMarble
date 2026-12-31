@@ -1,8 +1,7 @@
-import { Geometry, Mesh, Program, Renderer, Texture } from "ogl";
-import { drawIcon, iconNames, type Painter } from "./painter";
+import { Geometry, Mesh, Program, Renderer } from "ogl";
+import type { Painter } from "./painter";
 
 const MAX_SPRITES = 256;
-const CELL = 64;
 
 const vertex = /* glsl */ `#version 300 es
 in vec2 position;
@@ -18,7 +17,6 @@ void main() {
 const fragment = /* glsl */ `#version 300 es
 precision highp float;
 in vec2 vP; flat in vec4 vBox; flat in vec4 vTint; flat in vec4 vInfo;
-uniform sampler2D uIcons;
 out vec4 colour;
 
 vec2 turn(vec2 p, float a) { float s = sin(a), c = cos(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
@@ -47,68 +45,56 @@ void main() {
     return;
   }
 
-  // A glass ball: look through the front at a ribbon inside, bent by the curve.
+  // A clear ball with a twist of coloured glass inside, seen through the curve of the front.
   float z = sqrt(max(0.0, 1.0 - d * d));
   vec3 n = vec3(vP, z);
-  vec2 bent = vP * (0.55 + 0.45 * z);
-  vec2 q = turn(bent, vBox.w + seed * 6.2832);
-  float wave = q.y + 0.34 * sin(q.x * (2.6 + seed * 2.0) + seed * 9.0);
-  float ribbon = smoothstep(0.24, 0.04, abs(wave)) * smoothstep(0.95, 0.4, length(q));
-  float thread = smoothstep(0.07, 0.01, abs(wave - 0.32)) * smoothstep(0.85, 0.4, length(q));
-
   vec3 glass = vTint.rgb;
-  // Light enters at the top left and gathers at the bottom right.
-  float gather = pow(max(0.0, dot(normalize(vec3(0.45, 0.6, 0.55)), n)), 2.5);
-  vec3 c = glass * (0.58 + 0.3 * z);
-  c = mix(c, glass * 0.42, smoothstep(0.5, 0.2, abs(wave + 0.42)) * smoothstep(0.95, 0.5, length(q)) * 0.55);
-  c = mix(c, mix(glass, vec3(1.0), 0.72), ribbon * 0.72);
-  c = mix(c, mix(glass, vec3(1.0), 0.85), thread * 0.7);
-  c += glass * gather * 0.55 + vec3(0.12) * gather;
-  float rim = pow(1.0 - z, 3.0);
-  c = mix(c, glass * 0.36, rim * 0.6);
-  c += vec3(0.5) * smoothstep(0.86, 0.95, d) * smoothstep(1.0, 0.95, d) * max(0.0, -vP.y);
+  vec2 q = turn(vP * (0.62 + 0.38 * z), vBox.w + seed * 6.2832);
+  float gather = pow(max(0.0, dot(normalize(vec3(0.42, 0.62, 0.45)), n)), 3.0);
 
-  // Clouded glass hides what is inside.
-  c = mix(c, mix(glass, vec3(0.86, 0.9, 0.89), 0.68) * (0.78 + 0.22 * z), frost);
+  vec3 c = mix(vec3(0.045, 0.085, 0.075), glass, 0.2 + 0.16 * (1.0 - z));
+  c += glass * gather * 0.42;
 
-  float icon = vInfo.w;
-  if (icon > 0.5) {
-    bool dark = icon > 100.0;
-    float cell = floor(mod(icon, 100.0)) - 1.0;
-    vec2 uv = vP / 0.8 + 0.5;
-    if (uv.x > 0.0 && uv.x < 1.0 && uv.y > 0.0 && uv.y < 1.0) {
-      float ink = texture(uIcons, vec2((cell + uv.x) / ${iconNames.length}.0, uv.y)).a;
-      c = mix(c, dark ? vec3(0.043, 0.086, 0.078) : vec3(1.0), ink);
-    }
+  float along = clamp(q.x / 0.8, -1.0, 1.0);
+  float taper = sqrt(max(0.0, 1.0 - along * along));
+  for (int k = 0; k < 3; k++) {
+    float phase = seed * 17.0 + q.x * (2.3 + seed) + float(k) * 2.094;
+    float facing = cos(phase);
+    float middle = 0.3 * sin(phase) * taper;
+    float wide = (0.045 + 0.17 * abs(facing)) * taper;
+    float at = (q.y - middle) / max(wide, 0.001);
+    float sheet = (1.0 - smoothstep(0.72, 1.0, abs(at))) * step(0.02, taper);
+    vec3 dye = k == 2 ? mix(glass, vec3(1.0), 0.78) : k == 1 ? mix(glass, vec3(1.0), 0.22) : glass * 1.12;
+    // Each sheet is lit along one edge and falls into shade at the other.
+    dye *= 0.62 + 0.38 * facing + 0.3 * at;
+    c = mix(c, max(dye, 0.0), sheet * (0.62 + 0.3 * facing));
   }
 
-  // Daylight from the window: a soft band that follows the curve of the glass.
-  float around = atan(vP.y, vP.x) + 2.25;
-  float band = smoothstep(0.62, 0.3, abs(around)) * smoothstep(0.13, 0.05, abs(d - 0.72));
-  float dot_ = smoothstep(0.075, 0.03, length(vP - vec2(0.52, 0.6)));
-  c = mix(c, vec3(1.0), (band * 0.82 + dot_ * 0.5) * mix(1.0, 0.35, frost));
+  // The edge bends in the dark of the room, then catches the light.
+  c *= 1.0 - 0.55 * smoothstep(0.62, 0.95, d);
+  float rim = smoothstep(0.86, 0.97, d);
+  c += mix(glass, vec3(1.0), 0.45) * rim * (0.16 + 0.5 * max(0.0, dot(vP, vec2(0.5, 0.72))) + 0.34 * max(0.0, -vP.y));
+  c += mix(glass, vec3(1.0), 0.35) * smoothstep(0.5, 0.86, d) * (1.0 - smoothstep(0.86, 0.94, d)) * gather * 0.75;
+
+  // Clouded glass hides what is inside.
+  c = mix(c, mix(glass, vec3(0.74, 0.79, 0.77), 0.8) * (0.42 + 0.4 * z + 0.24 * -vP.y), frost);
+
+  // One soft window light, and its small echo.
+  float around = atan(vP.y, vP.x) + 2.2;
+  float band = smoothstep(0.55, 0.2, abs(around)) * smoothstep(0.1, 0.02, abs(d - 0.74));
+  float echo = smoothstep(0.06, 0.02, length(vP - vec2(0.46, 0.64)));
+  c = mix(c, vec3(1.0), (band * 0.86 + echo * 0.5) * mix(1.0, 0.28, frost));
 
   colour = vec4(clamp(c, 0.0, 1.0), 1.0) * edge * alpha;
 }`;
 
 export function webglPainter(canvas: HTMLCanvasElement): Painter | null {
-  // Asks first: once OGL fails, it has already logged an error.
-  if (!canvas.getContext("webgl2", { alpha: true, premultipliedAlpha: true, depth: false, antialias: false })) return null;
+  // Asks first: once OGL fails, it has already logged an error. A PC that would draw this on
+  // its processor gets the lighter 2D painter instead.
+  if (!canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true, alpha: true, premultipliedAlpha: true, depth: false, antialias: false })) return null;
   const renderer = new Renderer({ canvas, alpha: true, premultipliedAlpha: true, depth: false, antialias: false });
   const gl = renderer.gl;
   gl.clearColor(0, 0, 0, 0);
-
-  const atlas = document.createElement("canvas");
-  atlas.width = CELL * iconNames.length;
-  atlas.height = CELL;
-  const pen = atlas.getContext("2d")!;
-  pen.strokeStyle = "#fff";
-  iconNames.forEach((name, i) => {
-    pen.save();
-    pen.translate(i * CELL, 0);
-    drawIcon(pen, name, CELL);
-    pen.restore();
-  });
 
   const instances = () => ({ instanced: 1, size: 4, data: new Float32Array(MAX_SPRITES * 4), usage: gl.DYNAMIC_DRAW });
   const geometry = new Geometry(gl, {
@@ -120,7 +106,7 @@ export function webglPainter(canvas: HTMLCanvasElement): Painter | null {
   const size = { value: [1, 1] };
   const program = new Program(gl, {
     vertex, fragment, transparent: true, depthTest: false, depthWrite: false, cullFace: false,
-    uniforms: { uSize: size, uIcons: { value: new Texture(gl, { image: atlas, flipY: false, generateMipmaps: true, minFilter: gl.LINEAR_MIPMAP_LINEAR }) } },
+    uniforms: { uSize: size },
   });
   program.setBlendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const mesh = new Mesh(gl, { geometry, program, mode: gl.TRIANGLE_STRIP, frustumCulled: false });
@@ -137,10 +123,9 @@ export function webglPainter(canvas: HTMLCanvasElement): Painter | null {
       const count = Math.min(sprites.length, MAX_SPRITES);
       for (let i = 0; i < count; i++) {
         const s = sprites[i]!;
-        const icon = s.icon ? iconNames.indexOf(s.icon) + 1 + (s.darkInk ? 100 : 0) : 0;
         aBox.data.set([s.x, s.y, s.r, s.angle], i * 4);
         aTint.data.set([...s.colour, s.alpha], i * 4);
-        aInfo.data.set([s.shape, s.seed, s.frost, icon], i * 4);
+        aInfo.data.set([s.shape, s.seed, s.frost, 0], i * 4);
       }
       aBox.needsUpdate = aTint.needsUpdate = aInfo.needsUpdate = true;
       geometry.instancedCount = count;

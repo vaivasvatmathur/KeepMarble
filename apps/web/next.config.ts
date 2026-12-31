@@ -23,6 +23,7 @@ const csp = [
 
 const config: NextConfig = {
   poweredByHeader: false,
+  images: { qualities: [75, 85] },
   transpilePackages: ["@keepmarble/core", "@keepmarble/marbles", "@keepmarble/ui"],
   headers: async () => [
     {

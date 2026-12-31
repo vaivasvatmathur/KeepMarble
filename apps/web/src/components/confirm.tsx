@@ -7,7 +7,7 @@ export function Confirm(props: { title: string; detail: string; action: string; 
   useEffect(() => ref.current?.showModal(), []);
   return (
     <dialog ref={ref} aria-labelledby="confirm-title" onClose={props.onClose}
-      className="panel m-auto max-w-sm p-5 text-text backdrop:bg-black/40">
+      className="panel m-auto max-w-sm p-6 text-text shadow-2xl backdrop:bg-black/50">
       <h2 id="confirm-title" className="text-lg font-semibold">{props.title}</h2>
       <p className="mt-2 text-quiet">{props.detail}</p>
       <div className="mt-5 flex justify-end gap-2">

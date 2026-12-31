@@ -6,24 +6,12 @@ const watchMedia = (query: string) => (done: () => void) => {
   m.addEventListener("change", done);
   return () => m.removeEventListener("change", done);
 };
-const STILL = "(prefers-reduced-motion: reduce)", DARK = "(prefers-color-scheme: dark)", TOUCH = "(pointer: coarse)";
-const watchStill = watchMedia(STILL), watchTouch = watchMedia(TOUCH), watchDarkMedia = watchMedia(DARK);
-const watchDark = (done: () => void) => {
-  const off = watchDarkMedia(done);
-  addEventListener("theme", done);
-  return () => {
-    off();
-    removeEventListener("theme", done);
-  };
-};
-const isDark = () => {
-  const chosen = document.documentElement.dataset.theme;
-  return chosen ? chosen === "dark" : matchMedia(DARK).matches;
-};
+const STILL = "(prefers-reduced-motion: reduce)", TOUCH = "(pointer: coarse)", WIDE = "(min-width: 768px)";
+const watchStill = watchMedia(STILL), watchTouch = watchMedia(TOUCH), watchWide = watchMedia(WIDE);
 
 export const useStillness = () => useSyncExternalStore(watchStill, () => matchMedia(STILL).matches, () => true);
+export const useWide = () => useSyncExternalStore(watchWide, () => matchMedia(WIDE).matches, () => false);
 export const useTouch = () => useSyncExternalStore(watchTouch, () => matchMedia(TOUCH).matches, () => false);
-export const useDark = () => useSyncExternalStore(watchDark, isDark, () => false);
 
 /** The time, refreshed each minute. */
 export function useNow(): number {

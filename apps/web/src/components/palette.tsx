@@ -60,18 +60,18 @@ export function Palette() {
   };
   return (
     <>
-      <button className="btn text-sm" onClick={() => dialog.current?.showModal()}><Search size={16} aria-hidden />Find or do <kbd className="text-quiet">Ctrl K</kbd></button>
+      <button className="btn min-w-0 flex-1 justify-start bg-surface font-normal text-quiet sm:max-w-md" onClick={() => dialog.current?.showModal()}><Search size={16} aria-hidden />Find a note or do something<kbd className="ml-auto hidden font-sans text-xs sm:inline">Ctrl K</kbd></button>
       <dialog ref={dialog} aria-label="Find a note or do something" onClose={() => { setQuery(""); setAt(0); }}
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
-        className="panel mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] p-0 text-text backdrop:bg-black/40">
+        className="panel mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] p-0 text-text shadow-2xl backdrop:bg-black/50">
         <div className="flex flex-col gap-2 p-3">
           <input autoFocus role="combobox" aria-label="Find a note or do something" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list"
             aria-activedescendant={items[active] ? `palette-${items[active].id}` : undefined}
-            className="field" value={query} onChange={(e) => { setQuery(e.target.value); setAt(0); }} onKeyDown={onKey} />
-          <ul id="palette-list" role="listbox" aria-label="Results" className="max-h-80 overflow-y-auto">
+            className="w-full bg-transparent px-3 py-2 text-lg outline-none" value={query} onChange={(e) => { setQuery(e.target.value); setAt(0); }} onKeyDown={onKey} />
+          <ul id="palette-list" role="listbox" aria-label="Results" className="max-h-80 overflow-y-auto border-t border-line pt-2">
             {items.map((item, i) => (
               <li key={item.id} id={`palette-${item.id}`} role="option" aria-selected={i === active} onClick={() => choose(item)} onPointerMove={() => setAt(i)}
-                className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-panel px-3 aria-selected:bg-surface aria-selected:font-semibold">
+                className="flex min-h-11 cursor-pointer items-center justify-between gap-4 rounded-control px-3 aria-selected:bg-surface aria-selected:font-medium">
                 <span className="truncate">{item.label}</span><span className="text-sm font-normal text-quiet">{item.kind}</span>
               </li>
             ))}
