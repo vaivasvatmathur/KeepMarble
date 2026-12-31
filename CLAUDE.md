@@ -39,6 +39,7 @@ Read `docs/PROGRESS.md` first: it holds the current state. `docs/BRIEF.md` is th
 | `pnpm dev` | Web app on http://localhost:3000. Sign-in emails: http://127.0.0.1:54324 |
 | `pnpm typecheck`, `pnpm lint`, `pnpm test` | Checks |
 | `pnpm db:test` | pgTAP |
+| `pnpm eval` | Ask: 120 notes, 40 questions. With `GROQ_API_KEY` set it uses the real model. `$env:TUNE=1; pnpm eval tune` prints distances |
 | `pnpm --filter @keepmarble/web build`, then `pnpm e2e` | Browser tests, on the production build. In `apps/web`: `$env:SPEED=1; pnpm e2e speed` measures the frame rate, `$env:LOOK=1; pnpm e2e look` takes pictures |
 
 ## Easy to get wrong
@@ -47,6 +48,8 @@ Read `docs/PROGRESS.md` first: it holds the current state. `docs/BRIEF.md` is th
 - The merge rule lives twice and must match: `packages/core/src/sync.ts` and `push_note` in SQL.
 - Anything that leaves the database about a note reads `private.shareable_notes`.
 - Tour steps live in `apps/web/src/components/tour.tsx`. A step must be a real action that works; Phases 4 and 6 add theirs.
-- `note.marks` (topic, due, delete date) is set only by the demo and never syncs. Phases 3 and 4 replace it.
+- `note.marks` never syncs. Topics are copied from the server into their own tables and joined by `notesWithTopics()`. Due and delete dates are set only by the demo until Phase 4.
+- Browser code may import `@keepmarble/ai/query`, never `@keepmarble/ai`.
+- The browser tests start two servers: port 3000 with a scripted model, port 3001 with no AI keys.
 - Anything the marbles show must also be in `wordsFor()`.
 - A new public table needs a seeded row in `supabase/tests/access.test.sql`; the test fails without one.

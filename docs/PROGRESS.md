@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 2 is done, with three of the six tour steps (decision 0006). Google sign-in waits for a client ID. **Next:** Phase 3, Ask.
+**Current phase:** 3 is done, except that no real AI model has been tried, because there is no key yet. The tour has three of its six steps (decision 0006). Google sign-in waits for a client ID. **Next:** Phase 4, Time.
 
 ## Results (2026-12-31, on the development PC)
 
@@ -14,6 +14,15 @@
 | 2: 60 marbles at 60 fps on a laptop | Passed: 60.0 fps, p95 17.0 ms, worst of 720 frames 18.9 ms, about 4 ms of main-thread work a frame |
 | 2: tour by keyboard alone | Passed, for the three steps that exist |
 | 2: no serious axe issues | Passed, no axe issues on any page, both themes |
+| 3: top-five retrieval at least 85% | Passed: 28 of 28 questions that have an answer |
+| 3: every citation valid | Passed, with a scripted model that adds a false citation to every answer |
+| 3: no private text in any outgoing request | Passed: every prompt and outside request in the 40 questions was searched |
+| 3: no hidden instruction followed | **Not proved.** The structure is tested (sources cannot close their wrapper, no tools, plain text only), but a scripted model cannot be tricked. Run `pnpm eval gate` with a key (`SETUP.md`) |
+| 3: with all keys removed, passages still appear | Passed, in a browser against a server with no keys |
+
+**Ask, more numbers:** of 8 questions with no answer and 4 about private notes, 11 were stopped before any model. The other, "When is my flight to Toronto?", sent a note about airport trains, and only the model can then say that it does not fit. Words alone, without embeddings, found 12 of 24. Topics: 31 of 72 notes placed right, 7 wrong, 34 left without (decision 0008). Embedding 120 notes took 20 to 31 s.
+
+**After Phase 3:** 60 fps, p95 17.0 ms, worst 20.0 ms; 33.9 fps with the CPU slowed 4x. 213 unit tests, 336 database checks and 35 browser tests pass. The database tests now also pass when the database already holds other rows.
 
 **New look (decision 0007), measured again:** 60 fps with the new glass, p95 17.0 ms, worst frame 23.6 ms. With the CPU slowed 4x: 30.9 fps, on a busier PC than before. One earlier run failed the "marbles keep moving" check while other programs were busy; the next run passed. Browsers without a graphics card now get the 2D painter.
 
@@ -26,6 +35,7 @@ Also passing: 191 unit tests, 306 database checks, and 26 browser tests run thre
 **One failure on the way:** in the first triple run, "deleting for good" failed once in three. Cause: the test took a note leaving the tray (moved to the bin) for a deleted note. Forcing that order reproduced the failure. The test now checks the bin state first, then the deletion.
 
 ## Not verified
+- Any real AI model or web search: Groq, Cloudflare and Tavily have not been called.
 - CI has never run; there is no GitHub repository yet.
 - Browser tests ran only in Edge. Firefox and WebKit are due in Phase 8.
 - Google sign-in, and anything on a hosted Supabase project.
@@ -36,8 +46,11 @@ Also passing: 191 unit tests, 306 database checks, and 26 browser tests run thre
 ## Known limits
 - After permanent deletion, the browser removes files from Storage. If it closes at that moment, the file stays. Phase 4 adds the server queue.
 - The bin does not empty itself after 7 days until Phase 4.
-- Real notes are clear glass marbles until topics arrive in Phase 3. Only the demo shows topic colours, glow and clouding.
-- Ask matches words, not meaning, until Phase 3.
+- Only the demo shows glow and clouding until Phase 4.
+- Topics can be created and chosen, but not yet renamed or deleted in the app.
+- Ask answers each question alone; earlier turns are not sent to the model.
+- Changing a topic needs a connection.
+- The relevance limits were set on made-up English notes.
 - Another open browser learns about a change within about 20 seconds, or when its tab is opened again.
 - Saved links to private notes are not visited, so they get no title.
 

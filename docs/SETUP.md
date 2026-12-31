@@ -53,6 +53,27 @@ Open http://localhost:3000. Local sign-in emails arrive at http://127.0.0.1:5432
 4. In Supabase: **Authentication**, **URL Configuration**. Add `https://<your-site>/auth/callback`.
 5. Set `NEXT_PUBLIC_GOOGLE_SIGN_IN=on`.
 
+## AI answers and web lookups
+All optional. Put the values in `apps/web/.env.local` on your PC, or in the host's environment settings, never in git. Restart the app afterwards.
+
+1. **Groq:** on console.groq.com create an API key. Set `GROQ_API_KEY`.
+2. **Cloudflare Workers AI** (used when Groq is full): in the Cloudflare dashboard copy the account ID and create an API token for Workers AI. Set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`.
+3. **Tavily:** on app.tavily.com create an API key. Set `TAVILY_API_KEY`.
+
+Do not add a payment card to any of them: without one, they stop at the free limit. Before launch, read each provider's data policy and turn off data retention where it is offered.
+
+To test a real model against hidden instructions (up to 15 minutes, because free limits make it pause):
+
+```powershell
+$env:GROQ_API_KEY = Read-Host "Groq key"; pnpm eval gate
+```
+
+On a hosted Supabase project, publish the embedding function once:
+
+```powershell
+pnpm exec supabase functions deploy embed
+```
+
 ## Accounts needed later
 | Service | Used for | Phase | Without it |
 | --- | --- | --- | --- |

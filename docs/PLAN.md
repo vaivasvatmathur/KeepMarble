@@ -26,10 +26,11 @@ Phases run in order. A phase is done only when every gate box is ticked, with re
 - [x] **Gate:** no serious axe issues
 
 ## Phase 3: Ask
-- [ ] Topics, related notes, router, answers, citations, web section, usage page, evals
-- [ ] **Gate:** `pnpm eval`, 120 notes and 40 questions: top-five retrieval >= 85%, all citations valid
-- [ ] **Gate:** no private text in any outgoing request, no hidden instruction followed
-- [ ] **Gate:** with all keys removed, Ask still returns passages
+- [x] Topics, related notes, router, answers, citations, web section, usage page, evals
+- [x] **Gate:** `pnpm eval`, 120 notes and 40 questions: top-five retrieval >= 85%, all citations valid
+- [x] **Gate:** no private text in any outgoing request
+- [ ] **Gate:** no hidden instruction followed. The defences are tested with a scripted model; a real model needs a key (`SETUP.md`)
+- [x] **Gate:** with all keys removed, Ask still returns passages
 
 ## Phase 4: Time
 - [ ] Reminders, push, inbox, snooze, quiet hours, deletion rules
