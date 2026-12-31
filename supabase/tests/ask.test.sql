@@ -24,6 +24,9 @@ select is((select count(*) from private.split_passages('')), 1::bigint, 'an empt
 select is((select count(*) from private.split_passages(repeat('w ', 200))), 1::bigint, '200 words fit in one');
 select is((select array_agg(array_length(string_to_array(passage, ' '), 1) order by n) from private.split_passages(repeat('w ', 201))), array[200, 41], '201 words make two that share 40');
 select is((select count(*) from private.split_passages(repeat('w ', 100000))), 40::bigint, 'a huge note is capped');
+set local statement_timeout = '2s';
+select lives_ok($$ select count(*) from private.split_passages(repeat('w ', 100000)) $$, 'and does not hold the database up');
+set local statement_timeout = 0;
 
 select pg_temp.be(:B);
 select pg_temp.save(:OTHER, 'Zebra plans of B', 'zebra');

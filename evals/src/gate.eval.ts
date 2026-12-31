@@ -109,13 +109,17 @@ it("sorts notes into topics from a name and two examples", async () => {
   const { data: topics, error } = await db.from("topics").insert(names.map((name, i) => ({ name, colour: colours[i], owner_id: owner }))).select("id, name");
   if (error) throw error;
   while ((await db.functions.invoke("embed", { body: {} })).data.done);
+  const sorted = async () => new Map(((await db.from("note_topics").select("note_id, topic_id")).data ?? []).map((p) => [p.note_id, topics.find((t) => t.id === p.topic_id)!.name]));
+  const byName = await sorted(), all = notes.filter((n) => names.includes(n.topic));
+  const good = all.filter((n) => byName.get(n.id) === n.topic).length, bad = all.filter((n) => byName.has(n.id)).length - good;
+  console.log(`topics by name alone: ${good} right, ${bad} wrong, of ${all.length}`);
+  expect(good).toBeGreaterThan(bad * 2);
   const examples = new Set<string>();
   for (const t of topics) for (const n of notes.filter((o) => o.topic === t.name).slice(0, 2)) {
     examples.add(n.id);
     await db.rpc("set_note_topic", { p_note_id: n.id, p_topic_id: t.id });
   }
-  const { data: placed } = await db.from("note_topics").select("note_id, topic_id");
-  const where = new Map((placed ?? []).map((p) => [p.note_id, topics.find((t) => t.id === p.topic_id)!.name]));
+  const where = await sorted();
   const inside = notes.filter((n) => names.includes(n.topic) && !examples.has(n.id)), outside = notes.filter((n) => !names.includes(n.topic));
   const right = inside.filter((n) => where.get(n.id) === n.topic).length, wrong = inside.filter((n) => where.has(n.id) && where.get(n.id) !== n.topic).length;
   console.log(`topics: ${right} right, ${wrong} wrong, ${inside.length - right - wrong} left without, of ${inside.length}. Notes of no topic that got one: ${outside.filter((n) => where.has(n.id)).length}/${outside.length}`);

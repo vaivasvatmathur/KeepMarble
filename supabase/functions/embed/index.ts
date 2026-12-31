@@ -25,6 +25,9 @@ Deno.serve(async (request) => {
   // The database checks the token. This also stops strangers from using the model.
   const waiting = await rpc("next_to_embed");
   if (!waiting.ok) return reply({ error: "Not allowed" }, waiting.status === 401 ? 401 : 403);
+  // This is the heaviest work in the system, so each person has a share of it.
+  const allowed = await rpc("allow_request", { p_kind: "embed" });
+  if (!allowed.ok || !(await allowed.json())) return reply({ error: "Wait a minute" }, 429);
   const { query } = await request.json().catch(() => ({}));
   if (typeof query === "string") return reply({ embedding: await embed(query.slice(0, 500)) });
 
