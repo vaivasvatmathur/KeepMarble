@@ -1,0 +1,20 @@
+{
+  "name": "@keepmarble/evals",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "eval": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "@keepmarble/ai": "workspace:*",
+    "@keepmarble/core": "workspace:*",
+    "@supabase/supabase-js": "2.121.0"
+  },
+  "devDependencies": {
+    "@keepmarble/config": "workspace:*",
+    "@types/node": "26.6.12",
+    "vitest": "5.1.2"
+  }
+}

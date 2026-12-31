@@ -1,0 +1,27 @@
+{
+  "name": "@keepmarble/ai",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fake": "./src/fake.ts",
+    "./query": "./src/query.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ai-sdk/groq": "4.0.102",
+    "@ai-sdk/openai-compatible": "3.0.112",
+    "@keepmarble/core": "workspace:*",
+    "ai": "7.1.20"
+  },
+  "devDependencies": {
+    "@keepmarble/config": "workspace:*",
+    "@types/node": "26.6.12",
+    "fast-check": "5.0.1",
+    "vitest": "5.1.2"
+  }
+}

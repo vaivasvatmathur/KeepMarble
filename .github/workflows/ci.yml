@@ -28,6 +28,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm db:start
       - run: pnpm db:test
+      - run: pnpm eval
       - run: pnpm env:local
       - run: pnpm --filter @keepmarble/web build
       - run: pnpm --filter @keepmarble/web exec playwright install --with-deps chromium

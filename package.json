@@ -17,7 +17,8 @@
     "db:stop": "supabase stop",
     "db:test": "supabase test db",
     "env:local": "node scripts/local-env.mjs",
-    "e2e": "pnpm --filter @keepmarble/web e2e"
+    "e2e": "pnpm --filter @keepmarble/web e2e",
+    "eval": "pnpm --filter @keepmarble/evals eval"
   },
   "devDependencies": {
     "eslint": "10.17.0",
