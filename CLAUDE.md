@@ -36,6 +36,7 @@ Read `docs/PROGRESS.md` first: it holds the current state. `docs/BRIEF.md` is th
 | --- | --- |
 | `pnpm db:start` / `pnpm db:stop` | Local Supabase in Docker. Start Docker Desktop from a normal terminal, not from inside the Claude app |
 | `pnpm env:local` | Writes `apps/web/.env.local` from the local stack |
+| `pnpm push:keys` | Makes the notification keys in the local database. Once for each new database |
 | `pnpm dev` | Web app on http://localhost:3000. Sign-in emails: http://127.0.0.1:54324 |
 | `pnpm typecheck`, `pnpm lint`, `pnpm test` | Checks |
 | `pnpm db:test` | pgTAP |
@@ -48,10 +49,13 @@ Read `docs/PROGRESS.md` first: it holds the current state. `docs/BRIEF.md` is th
 - Change notes only through `apps/web/src/local/notes.ts`. An outbox entry that was sent must never be edited.
 - The merge rule lives twice and must match: `packages/core/src/sync.ts` and `push_note` in SQL.
 - Anything that leaves the database about a note reads `private.shareable_notes`.
-- Tour steps live in `apps/web/src/components/tour.tsx`. A step must be a real action that works; Phases 4 and 6 add theirs.
+- Tour steps live in `apps/web/src/components/tour.tsx`. A step must be a real action that works; Phase 6 adds the last one.
 - Every API route starts with `guard()` in `apps/web/src/server/guard.ts`. A new kind needs a `<kind>_per_minute` row in `private.settings`.
 - A share link lists its notes when it is made. Never let later notes join by themselves.
-- `note.marks` never syncs. Topics are copied from the server into their own tables and joined by `notesWithTopics()`. Due and delete dates are set only by the demo until Phase 4.
+- `note.marks` never syncs. Topics are copied from the server into their own tables and joined by `notesWithTopics()`. Due and delete dates come from the local `reminders` and `expiries` tables; only the demo sets them on the note.
+- Change reminders and deletion rules only through `apps/web/src/local/time.ts`. It queues the server call in `calls`; every such function must be safe to repeat.
+- Repeat rules live twice and must match: `packages/core/src/remind.ts` and `private.next_occurrence`. The core test writes the shared cases in `supabase/tests/repeat_vectors.test.sql`.
+- A new push service needs a row in `private.push_hosts`. Without that list, a made-up address could reach our own network.
 - Browser code may import `@keepmarble/ai/query`, never `@keepmarble/ai`.
 - The browser tests start two servers: port 3000 with a scripted model, port 3001 with no AI keys.
 - Anything the marbles show must also be in `wordsFor()`.

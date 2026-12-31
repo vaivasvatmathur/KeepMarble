@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 3 is done, except that no real AI model has been tried, because there is no key yet. The tour has three of its six steps (decision 0006). Google sign-in waits for a client ID. A round for many people came after it (decision 0009). **Next:** Phase 4, Time.
+**Current phase:** 4 is done on the local stack (decision 0010). Still open from before: no real AI model has been tried, because there is no key yet; Google sign-in waits for a client ID; the tour has five of its six steps. **Next:** Phase 5, Desktop. Hosting waits for the owner.
 
 ## Results (2026-12-31, on the development PC)
 
@@ -19,6 +19,14 @@
 | 3: no private text in any outgoing request | Passed: every prompt and outside request in the 40 questions was searched |
 | 3: no hidden instruction followed | **Not proved.** The structure is tested (sources cannot close their wrapper, no tools, plain text only), but a scripted model cannot be tricked. Run `pnpm eval gate` with a key (`SETUP.md`) |
 | 3: with all keys removed, passages still appear | Passed, in a browser against a server with no keys |
+| 4: date tests | Passed: both clock changes, 29 February, the 31st and a changed time zone. 630 repeat cases give the same result in TypeScript and SQL |
+| 4: killing the sender midway loses nothing, no visible duplicate | Passed: killed after 50 of 60 had arrived and none was recorded. All 60 were sent; the 50 repeats carried the same tag. A browser test shows that one tag is one notification |
+| 4: at least 95% of 200 test pushes within 90 s | Passed: 200 of 200. Half within 30.7 s, 95% within 56.6 s, slowest 60.1 s, on the real one-minute schedule |
+| 4: deletion proof | Passed: every table in the database is searched for the deleted words, and none has them. Search, Ask and the queue are also checked. The export reads the same notes. The widget and the brief do not exist yet; their phases must add their own check |
+
+**Phase 4, more:** 267 unit tests, 445 database checks, 10 evals and 47 browser tests pass. Load test with 200 people and 40,000 notes, no errors: 927 requests a second at 20 at once, 1,204 at 60, 526 at 150. In one of four full browser runs the test program itself crashed (Windows code 0xC0000409) with no failed check; it did not happen again.
+
+**Faults found and fixed on the way:** The sender was sometimes woken before the due reminders were recorded, so they waited one more minute: 200 of 200 still passed, but the slowest took 89.3 s. It is now woken in the same job. Save could keep the time shown before the typed words were read. A new reminder waited for topic sorting before it was sent. Enter in Ask did nothing in the first moment, before the notes had loaded (older than this phase). With text at 200%, the new clock button made a card too wide.
 
 **Ask, more numbers:** of 8 questions with no answer and 4 about private notes, 11 were stopped before any model. The other, "When is my flight to Toronto?", sent a note about airport trains, and only the model can then say that it does not fit. Words alone, without embeddings, found 12 of 24. Topics: 31 of 72 notes placed right, 7 wrong, 34 left without (decision 0008). Embedding 120 notes took 20 to 31 s.
 
@@ -41,6 +49,7 @@ Also passing: 191 unit tests, 306 database checks, and 26 browser tests run thre
 **One failure on the way:** in the first triple run, "deleting for good" failed once in three. Cause: the test took a note leaving the tray (moved to the bin) for a deleted note. Forcing that order reproduced the failure. The test now checks the bin state first, then the deletion.
 
 ## Not verified
+- Notifications through a real push service (Google, Mozilla, Microsoft, Apple): a stand-in on this PC received them. Turning them on in a normal browser window, and the iPhone steps, were not tried.
 - Any real AI model or web search: Groq, Cloudflare and Tavily have not been called.
 - Browser tests ran only in Edge. Firefox and WebKit are due in Phase 8.
 - Google sign-in, and anything on a hosted Supabase project.
@@ -49,9 +58,10 @@ Also passing: 191 unit tests, 306 database checks, and 26 browser tests run thre
 - Transparency and always-on-bottom of the widget on Windows 11.
 
 ## Known limits
-- After permanent deletion, the browser removes files from Storage. If it closes at that moment, the file stays. Phase 4 adds the server queue.
-- The bin does not empty itself after 7 days until Phase 4.
-- Only the demo shows glow and clouding until Phase 4.
+- Notifications arrive up to about a minute late, because the schedule runs once a minute.
+- One reminder a note. Plain words for times are read in English only.
+- Reminders are not in the export yet.
+- No reminders by email (decision 0010).
 - Ask answers each question alone; earlier turns are not sent to the model.
 - Changing a topic needs a connection.
 - The relevance limits were set on made-up English notes.

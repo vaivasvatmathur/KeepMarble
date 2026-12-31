@@ -36,6 +36,12 @@ pnpm db:start
 pnpm env:local
 ```
 
+For notifications, once on each new local database:
+
+```powershell
+pnpm push:keys
+```
+
 ```powershell
 pnpm dev
 ```
@@ -73,6 +79,23 @@ On a hosted Supabase project, publish the embedding function once:
 ```powershell
 pnpm exec supabase functions deploy embed
 ```
+
+## Reminders and notifications on a hosted project
+1. Publish the sender once:
+
+```powershell
+pnpm exec supabase functions deploy dispatch
+```
+
+2. Print the SQL that makes the keys. Use your own project reference and an address where push services can reach you:
+
+```powershell
+pnpm push:keys <project-ref> mailto:you@example.com
+```
+
+3. Paste it once in the Supabase **SQL Editor** and run it. It holds a private key, so do not save it in a file or in git. It changes nothing if keys exist: new keys would end every notification that people have allowed.
+
+Without this, reminders still show inside the app.
 
 ## Before many people use it
 1. **Uptime:** point a free uptime service at `https://<your-site>/api/health`. It answers 200, or 503 when the database is down.

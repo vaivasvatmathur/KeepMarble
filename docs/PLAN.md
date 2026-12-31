@@ -39,12 +39,12 @@ Phases run in order. A phase is done only when every gate box is ticked, with re
 - [ ] Load test on the real host
 
 ## Phase 4: Time
-- [ ] Reminders, push, inbox, snooze, quiet hours, deletion rules
-- [ ] Tour steps for reminders and deletion rules; the clock drop zone; keyboard tour test again
-- [ ] **Gate:** date tests pass
-- [ ] **Gate:** killing the dispatcher midway loses no reminder and shows no duplicate
-- [ ] **Gate:** >= 95% of 200 test pushes sent within 90 s
-- [ ] **Gate:** deletion proof passes
+- [x] Reminders, push, inbox, snooze, quiet hours, deletion rules
+- [x] Tour steps for reminders and deletion rules; the clock drop zone; keyboard tour test again
+- [x] **Gate:** date tests pass
+- [x] **Gate:** killing the dispatcher midway loses no reminder and shows no duplicate
+- [x] **Gate:** >= 95% of 200 test pushes sent within 90 s
+- [x] **Gate:** deletion proof passes
 
 ## Phase 5: Desktop
 - [ ] Widget, tray, pairing, local reminders, shortcuts, installers, download page
