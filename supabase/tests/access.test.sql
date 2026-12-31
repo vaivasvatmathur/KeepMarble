@@ -74,12 +74,14 @@ begin
       0::bigint, p_label || ': B updates nothing in ' || r.name);
     return next is(pg_temp.try(format('delete from public.%I where owner_id = %L', r.name, 'aaaaaaaa-0000-4000-8000-000000000000')),
       0::bigint, p_label || ': B deletes nothing in ' || r.name);
-    -- These two have generated columns, so they need their columns named.
+    -- These have generated columns, so they need their columns named.
     v_sql := case r.name
       when 'notes' then $q$insert into public.notes (id, owner_id, edit_id, revision, updated_at)
         values (gen_random_uuid(), 'aaaaaaaa-0000-4000-8000-000000000000', gen_random_uuid(), 9, now())$q$
       when 'note_chunks' then $q$insert into public.note_chunks (owner_id, note_id, position, text)
         values ('aaaaaaaa-0000-4000-8000-000000000000', '11111111-0000-4000-8000-000000000000', 9, 'x')$q$
+      when 'reminders' then $q$insert into public.reminders (owner_id, note_id, local_time, timezone)
+        values ('aaaaaaaa-0000-4000-8000-000000000000', '11111111-0000-4000-8000-000000000000', now(), 'UTC')$q$
       else format('insert into public.%1$I select * from jsonb_populate_record(null::public.%1$I, %2$L)',
         r.name, '{"owner_id": "aaaaaaaa-0000-4000-8000-000000000000"}') end;
     return next is(pg_temp.try(v_sql), 0::bigint, p_label || ': B inserts nothing for A in ' || r.name);
