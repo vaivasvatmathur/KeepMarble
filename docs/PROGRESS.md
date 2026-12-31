@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 3 is done, except that no real AI model has been tried, because there is no key yet. The tour has three of its six steps (decision 0006). Google sign-in waits for a client ID. **Next:** Phase 4, Time.
+**Current phase:** 3 is done, except that no real AI model has been tried, because there is no key yet. The tour has three of its six steps (decision 0006). Google sign-in waits for a client ID. A round for many people came after it (decision 0009). **Next:** Phase 4, Time.
 
 ## Results (2026-12-31, on the development PC)
 
@@ -22,6 +22,8 @@
 
 **Ask, more numbers:** of 8 questions with no answer and 4 about private notes, 11 were stopped before any model. The other, "When is my flight to Toronto?", sent a note about airport trains, and only the model can then say that it does not fit. Words alone, without embeddings, found 12 of 24. Topics: 31 of 72 notes placed right, 7 wrong, 34 left without (decision 0008). Embedding 120 notes took 20 to 31 s.
 
+**Many people (decision 0009):** welcome, Today, cards by source, search by meaning, starter topics, shared topics, export, account deletion, new front page, privacy page, error pages, shared limits, health check and load test. 361 database checks pass, also on a new empty database. 42 browser tests and 8 evals pass. 1,029 requests a second at 20 at once, 1,340 at 60 and 523 at 150, no errors, on one PC. The frame rate was not measured again. X, Reddit, Vimeo and YouTube answered with real details on 2026-12-31.
+
 **After Phase 3:** 60 fps, p95 17.0 ms, worst 20.0 ms; 33.9 fps with the CPU slowed 4x. 213 unit tests, 336 database checks and 35 browser tests pass. The database tests now also pass when the database already holds other rows.
 
 **New look (decision 0007), measured again:** 60 fps with the new glass, p95 17.0 ms, worst frame 23.6 ms. With the CPU slowed 4x: 30.9 fps, on a busier PC than before. One earlier run failed the "marbles keep moving" check while other programs were busy; the next run passed. Browsers without a graphics card now get the 2D painter.
@@ -36,7 +38,7 @@ Also passing: 191 unit tests, 306 database checks, and 26 browser tests run thre
 
 ## Not verified
 - Any real AI model or web search: Groq, Cloudflare and Tavily have not been called.
-- CI has never run; there is no GitHub repository yet.
+- CI: the first run on GitHub failed. The type check lacked settings (fixed, repeated in a clean copy). `pnpm db:start` also failed there, though it works from a clean copy on this PC; the workflow now prints the reason.
 - Browser tests ran only in Edge. Firefox and WebKit are due in Phase 8.
 - Google sign-in, and anything on a hosted Supabase project.
 - Installing the web app, touch, and tilting the marbles on a real phone.
@@ -47,11 +49,12 @@ Also passing: 191 unit tests, 306 database checks, and 26 browser tests run thre
 - After permanent deletion, the browser removes files from Storage. If it closes at that moment, the file stays. Phase 4 adds the server queue.
 - The bin does not empty itself after 7 days until Phase 4.
 - Only the demo shows glow and clouding until Phase 4.
-- Topics can be created and chosen, but not yet renamed or deleted in the app.
 - Ask answers each question alone; earlier turns are not sent to the model.
 - Changing a topic needs a connection.
 - The relevance limits were set on made-up English notes.
-- Another open browser learns about a change within about 20 seconds, or when its tab is opened again.
+- Another open browser learns about a change within about 20 seconds in use, up to 2 minutes when quiet, or at once when its tab is opened again.
+- The export has no pictures, and there is no import yet (Phase 7).
+- Sharing, names and account deletion need a connection.
 - Saved links to private notes are not visited, so they get no title.
 
 ## Machine (checked 2026-12-31)

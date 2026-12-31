@@ -32,6 +32,12 @@ Phases run in order. A phase is done only when every gate box is ticked, with re
 - [ ] **Gate:** no hidden instruction followed. The defences are tested with a scripted model; a real model needs a key (`SETUP.md`)
 - [x] **Gate:** with all keys removed, Ask still returns passages
 
+## Many people (asked for by the owner after Phase 3)
+- [x] Shared limits, calmer sync, health check, load test
+- [x] Welcome, Today, cards by source, search by meaning, starter topics
+- [x] From later phases: topic links, export, resurfacing, weekly review, privacy page
+- [ ] Load test on the real host
+
 ## Phase 4: Time
 - [ ] Reminders, push, inbox, snooze, quiet hours, deletion rules
 - [ ] Tour steps for reminders and deletion rules; the clock drop zone; keyboard tour test again

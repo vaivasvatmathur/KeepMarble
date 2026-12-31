@@ -74,6 +74,12 @@ On a hosted Supabase project, publish the embedding function once:
 pnpm exec supabase functions deploy embed
 ```
 
+## Before many people use it
+1. **Uptime:** point a free uptime service at `https://<your-site>/api/health`. It answers 200, or 503 when the database is down.
+2. **Email:** add your own mail service in Supabase (**Authentication**, **SMTP**). The built-in one sends only a few emails an hour, so sign-ups would stop.
+3. **Contact and terms:** the privacy page needs an address where people can reach you, and you may need terms of use. Only you can supply these; ask someone who knows the law where you live.
+4. **Load:** run `pnpm load` on your PC after a database change. It refuses to run anywhere but the local stack.
+
 ## Accounts needed later
 | Service | Used for | Phase | Without it |
 | --- | --- | --- | --- |
