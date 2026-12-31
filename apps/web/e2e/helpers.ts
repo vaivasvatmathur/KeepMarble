@@ -3,12 +3,18 @@ import { expect, type Browser, type Page } from "@playwright/test";
 const MAIL = "http://127.0.0.1:54324/api/v1";
 export const newEmail = () => `t-${crypto.randomUUID()}@example.test`;
 
+/** The auth server allows one email a second to each address (max_frequency in config.jsonc). */
+const COOLDOWN_MS = 1200;
+const lastSent = new Map<string, number>();
+
 export async function signIn(page: Page, email: string): Promise<void> {
+  await page.waitForTimeout(Math.max(0, (lastSent.get(email) ?? 0) + COOLDOWN_MS - Date.now()));
   const since = Date.now() - 1000;
   await page.goto("/sign-in");
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Email me a sign-in link" }).click();
   await expect(page.getByText("Check your email")).toBeVisible();
+  lastSent.set(email, Date.now());
   let link = "";
   await expect(async () => {
     const found = await (await fetch(`${MAIL}/search?query=${encodeURIComponent(`to:${email}`)}`)).json();

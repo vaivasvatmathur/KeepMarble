@@ -27,14 +27,23 @@ export interface OutboxEntry {
 export interface Notice {
   seq: number;
   noteId: string;
-  kind: "conflict" | "deleted_elsewhere" | "refused";
+  kind: "conflict" | "deleted_elsewhere" | "refused" | "file_refused";
   title: string;
+}
+
+export interface LocalFile {
+  id: string;
+  noteId: string;
+  blob: Blob;
+  uploaded: 0 | 1;
+  refused: 0 | 1;
 }
 
 export class LocalDb extends Dexie {
   notes!: EntityTable<LocalNote, "id">;
   outbox!: EntityTable<OutboxEntry, "seq">;
   notices!: EntityTable<Notice, "seq">;
+  files!: EntityTable<LocalFile, "id">;
   meta!: EntityTable<{ key: string; value: number }, "key">;
 
   /** One database per person, so two accounts in one browser never mix. */
@@ -46,5 +55,6 @@ export class LocalDb extends Dexie {
       notices: "++seq",
       meta: "key",
     });
+    this.version(2).stores({ files: "id, noteId" });
   }
 }

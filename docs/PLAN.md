@@ -3,20 +3,20 @@
 Phases run in order. A phase is done only when every gate box is ticked, with results in `PROGRESS.md`, a commit and a tag. Details: `BRIEF.md`.
 
 ## Phase 0: Prove the risky parts
-- [ ] Transparent Tauri widget survives closing the main window (Windows 11)
-- [ ] Web Push from a Supabase Edge Function
-- [ ] `gte-small` embeddings with exact search over 1,500 chunks
-- [ ] **Gate:** results in `docs/decisions/`, with a fallback for any failure
+- [ ] Transparent Tauri widget survives closing the main window (Windows 11). Built; blocked by Smart App Control, see decision 0002
+- [x] Web Push from a Supabase Edge Function
+- [x] `gte-small` embeddings with exact search over 1,500 chunks
+- [x] **Gate:** results in `docs/decisions/`, with a fallback for any failure
 
 ## Phase 1: Foundation
-- [ ] Monorepo, CI, design tokens with computed contrast
-- [ ] Schema, access rules, pgTAP tests
-- [ ] Sign-in with Google and email link
-- [ ] Capture, link fetcher, editor, list and grid, pin, private, bin, search
-- [ ] Offline sync, installable app
-- [ ] **Gate:** note saved offline reaches a second browser after reconnecting
-- [ ] **Gate:** pgTAP proves user A cannot read or change user B's rows in any table
-- [ ] **Gate:** link fetcher passes the blocked address and redirect list
+- [x] Monorepo, CI, design tokens with computed contrast
+- [x] Schema, access rules, pgTAP tests
+- [ ] Sign-in with Google and email link. Email works; the Google button is built but untested until a client exists (`SETUP.md`)
+- [x] Capture, link fetcher, editor, list and grid, pin, private, bin, search
+- [x] Offline sync, installable app
+- [x] **Gate:** note saved offline reaches a second browser after reconnecting
+- [x] **Gate:** pgTAP proves user A cannot read or change user B's rows in any table
+- [x] **Gate:** link fetcher passes the blocked address and redirect list
 
 ## Phase 2: Marbles, demo and tour
 - [ ] Solver, renderer, list equivalent, command palette, landing page, demo, tour

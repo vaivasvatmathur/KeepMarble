@@ -21,6 +21,7 @@ const syncText: Record<SyncState, string> = {
 const noticeText = ({ kind, title }: Notice) => {
   const name = title ? `“${title}”` : "A note";
   if (kind === "conflict") return `${name} was changed in two places. The later edit is showing. Open the note to see the other version.`;
+  if (kind === "file_refused") return "A picture is only on this device. You may be out of file space. Delete a note with a picture for good to make room.";
   if (kind === "deleted_elsewhere") return `${name} was deleted on another device.`;
   return `${name} is only on this device. You may have reached the note limit. Delete a note for good, then edit this one to try again.`;
 };

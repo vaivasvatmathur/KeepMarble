@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { supabaseTransport } from "@/lib/transport";
 import { LocalDb } from "@/local/db";
+import { uploadFiles } from "@/local/files";
 import { syncOnce } from "@/local/sync";
 
 export type SyncState = "saved" | "saving" | "offline" | "problem";
@@ -43,7 +44,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [router]);
 
   const run = useCallback(async () => {
-    if (!db) return;
+    if (!db || !person) return;
     if (running.current) {
       again.current = true;
       return;
@@ -56,6 +57,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setSync("saving");
         try {
           await syncOnce(db, supabaseTransport(supabaseBrowser()));
+          await uploadFiles(db, supabaseBrowser(), person.id);
           setSync("saved");
         } catch (error) {
           console.warn("Sync did not finish", error);
@@ -82,7 +84,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } finally {
       running.current = false;
     }
-  }, [db]);
+  }, [db, person]);
 
   const waiting = useLiveQuery(() => db?.outbox.filter((e) => !e.refused).last(), [db]);
   useEffect(() => {

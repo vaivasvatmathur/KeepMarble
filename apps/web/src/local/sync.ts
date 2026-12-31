@@ -28,13 +28,14 @@ const toLocal = (n: ServerNote): LocalNote => ({
 });
 
 async function settle(db: LocalDb, entry: OutboxEntry, result: PushResult): Promise<void> {
-  await db.transaction("rw", db.notes, db.outbox, db.notices, async () => {
+  await db.transaction("rw", db.notes, db.outbox, db.notices, db.files, async () => {
     await db.outbox.delete(entry.seq);
     const title = entry.content?.is_private ? "" : (entry.content?.title ?? "");
     if (result.status === "purged") {
       // A purge queued here meanwhile is fine to leave: it does nothing twice.
       await db.outbox.where("noteId").equals(entry.noteId).and((e) => e.action === "edit").delete();
       await db.notes.delete(entry.noteId);
+      await db.files.where("noteId").equals(entry.noteId).delete();
       await db.notices.add({ noteId: entry.noteId, kind: "deleted_elsewhere", title });
       return;
     }
@@ -91,12 +92,13 @@ async function pullAll(db: LocalDb, transport: Transport): Promise<void> {
   for (;;) {
     const after = (await db.meta.get("revision"))?.value ?? 0;
     const page = await transport.pull(after);
-    await db.transaction("rw", db.notes, db.outbox, db.meta, async () => {
+    await db.transaction("rw", db.notes, db.outbox, db.meta, db.files, async () => {
       for (const note of page.notes) {
         // A note with unsent edits is settled by its own push, which returns the result.
         if ((await db.outbox.where("noteId").equals(note.id).count()) === 0) await db.notes.put(toLocal(note));
       }
       await db.notes.bulkDelete(page.purged);
+      await db.files.where("noteId").anyOf(page.purged).delete();
       await db.outbox.where("noteId").anyOf(page.purged).delete();
       await db.meta.put({ key: "revision", value: page.revision });
     });

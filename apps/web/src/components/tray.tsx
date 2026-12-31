@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import type { LocalNote } from "@/local/db";
 import { capture, deleteForGood, editNote, moveToBin, restore, searchLocal } from "@/local/notes";
+import { ImageError, shrinkImage } from "@/local/files";
 import { Confirm } from "./confirm";
+import { NoteImage } from "./note-image";
 import { useStore } from "./store";
 
-const nameOf = (n: LocalNote) => n.title || n.url || n.body_text.slice(0, 80) || "Untitled note";
+const nameOf = (n: LocalNote) => n.title || n.url || n.body_text.slice(0, 80) || (n.kind === "image" ? "Picture" : "Untitled note");
 
 export function Tray() {
   const { db } = useStore();
@@ -16,6 +18,8 @@ export function Tray() {
   const [inBin, setInBin] = useState(false);
   const [query, setQuery] = useState("");
   const [isPrivate, setIsPrivate] = useState(false);
+  const [picture, setPicture] = useState<File | null>(null);
+  const [problem, setProblem] = useState("");
   const [said, setSaid] = useState("");
   const [deleting, setDeleting] = useState<LocalNote | null>(null);
   const all = useLiveQuery(() => db.notes.orderBy("updated_at").reverse().toArray(), [db]);
@@ -25,10 +29,18 @@ export function Tray() {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    const note = await capture(db, String(new FormData(form).get("text")), { isPrivate });
-    if (!note) return;
-    form.reset();
-    setSaid(`Saved ${nameOf(note)}`);
+    setProblem("");
+    try {
+      const image = picture ? await shrinkImage(picture) : undefined;
+      const note = await capture(db, String(new FormData(form).get("text")), { isPrivate, ...(image ? { image } : {}) });
+      if (!note) return;
+      form.reset();
+      setPicture(null);
+      setSaid(`Saved ${nameOf(note)}`);
+    } catch (error) {
+      if (!(error instanceof ImageError)) throw error;
+      setProblem(error.message);
+    }
   }
   const submitOnEnter = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) e.currentTarget.form?.requestSubmit();
@@ -40,7 +52,14 @@ export function Tray() {
       {!inBin && (
         <form onSubmit={save} className="panel flex flex-col gap-3 p-4">
           <label htmlFor="capture" className="font-semibold">Save a thought or a link</label>
-          <textarea id="capture" name="text" rows={2} required className="field" onKeyDown={submitOnEnter} />
+          <textarea id="capture" name="text" rows={2} required={!picture} className="field" onKeyDown={submitOnEnter}
+            onPaste={(e) => { const file = [...e.clipboardData.files].find((f) => f.type.startsWith("image/")); if (file) { e.preventDefault(); setPicture(file); } }} />
+          <div className="flex flex-wrap items-center gap-3">
+            <label htmlFor="picture">Picture (optional)</label>
+            <input id="picture" type="file" accept="image/*" className="max-w-full min-h-11" key={picture ? "set" : "empty"} onChange={(e) => setPicture(e.target.files?.[0] ?? null)} />
+            {picture && <p>{picture.name} is ready. <button type="button" className="underline" onClick={() => setPicture(null)}>Remove it</button></p>}
+          </div>
+          {problem && <p role="alert" className="text-alert">{problem}</p>}
           <div className="flex flex-wrap items-center gap-4">
             <button className="btn btn-primary">Save note</button>
             <label className="flex min-h-11 items-center gap-2">
@@ -68,6 +87,7 @@ export function Tray() {
           return (
             <li key={n.id} className="panel flex min-w-0 flex-col gap-2 p-4">
               <Link href={`/app/note?id=${n.id}`} className="font-semibold wrap-anywhere hover:underline">{name}</Link>
+              {n.kind === "image" && <NoteImage noteId={n.id} alt="" className="max-h-48 w-full rounded-panel object-cover" />}
               {(n.is_pinned || n.is_private) && (
                 <p className="text-sm text-quiet">{[n.is_pinned && "Pinned", n.is_private && "Private"].filter(Boolean).join(" · ")}</p>
               )}

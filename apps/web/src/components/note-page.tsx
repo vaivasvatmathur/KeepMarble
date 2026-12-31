@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import type { LocalNote } from "@/local/db";
 import { editNote, type NotePatch } from "@/local/notes";
+import { NoteImage } from "./note-image";
 import { useStore } from "./store";
 
 const docFromText = (text: string): JSONContent => ({
@@ -63,7 +64,7 @@ function NoteEditor({ note }: { note: LocalNote }) {
     editorProps: { attributes: { role: "textbox", "aria-multiline": "true", "aria-label": "Note text" } },
     onUpdate: ({ editor: e }) => {
       const body = { body_json: e.getJSON(), body_text: e.getText({ blockSeparator: "\n" }) };
-      if (note.kind === "link") return change(body);
+      if (note.kind === "link" || note.kind === "image") return change(body);
       change({ ...body, kind: JSON.stringify(body.body_json).includes('"taskItem"') ? "checklist" : "text" });
     },
   });
@@ -95,6 +96,7 @@ function NoteEditor({ note }: { note: LocalNote }) {
       <input id="title" value={title} maxLength={500} placeholder="Title" onChange={(e) => { setTitle(e.target.value); change({ title: e.target.value }); }}
         className="w-full bg-transparent font-display text-2xl font-semibold" />
       {note.url && <a href={note.url} target="_blank" rel="noopener noreferrer" className="break-all underline">{note.url}</a>}
+      {note.kind === "image" && <NoteImage noteId={note.id} alt={note.title || "Saved picture"} className="max-h-[70vh] self-start rounded-panel" />}
       {note.summary && <p className="text-quiet">{note.summary}</p>}
       {editor && <Toolbar editor={editor} />}
       <EditorContent editor={editor} className="editor" />

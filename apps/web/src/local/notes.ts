@@ -27,9 +27,11 @@ async function record(db: LocalDb, note: LocalNote, base: string | null): Promis
 export async function capture(
   db: LocalDb,
   text: string,
-  options: { isPrivate?: boolean; now?: number } = {},
+  options: { isPrivate?: boolean; now?: number; image?: Blob } = {},
 ): Promise<LocalNote | null> {
-  const parsed = readCapture(text);
+  const { image } = options;
+  const words = readCapture(text) ?? { title: "", body_text: "", url: null };
+  const parsed = image ? { ...words, kind: "image" as const } : readCapture(text);
   if (!parsed) return null;
   const time = new Date(options.now ?? Date.now()).toISOString();
   const note: LocalNote = {
@@ -45,7 +47,8 @@ export async function capture(
     site_name: null,
     summary: null,
   };
-  await db.transaction("rw", db.notes, db.outbox, async () => {
+  await db.transaction("rw", db.notes, db.outbox, db.files, async () => {
+    if (image) await db.files.add({ id: crypto.randomUUID(), noteId: note.id, blob: image, uploaded: 0, refused: 0 });
     await db.notes.add(note);
     await record(db, note, null);
   });
@@ -70,7 +73,8 @@ export const moveToBin = (db: LocalDb, id: string, now = Date.now()) =>
 export const restore = (db: LocalDb, id: string) => editNote(db, id, { deleted_at: null });
 
 export async function deleteForGood(db: LocalDb, id: string): Promise<void> {
-  await db.transaction("rw", db.notes, db.outbox, async () => {
+  await db.transaction("rw", db.notes, db.outbox, db.files, async () => {
+    await db.files.where("noteId").equals(id).delete();
     // Waiting edits hold the note's words, so they go too.
     await db.outbox.where("noteId").equals(id).delete();
     await db.notes.delete(id);

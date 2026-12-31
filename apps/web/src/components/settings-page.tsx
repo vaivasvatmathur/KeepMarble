@@ -20,7 +20,7 @@ function setTheme(theme: string) {
 export function SettingsPage() {
   const { db, email, signOut } = useStore();
   const theme = useSyncExternalStore(onTheme, readTheme, () => "system");
-  const unsent = useLiveQuery(() => db.outbox.count(), [db]) ?? 0;
+  const unsent = useLiveQuery(async () => (await db.outbox.count()) + (await db.files.where("id").above("").and((f) => !f.uploaded).count()), [db]) ?? 0;
   const [asking, setAsking] = useState(false);
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6">

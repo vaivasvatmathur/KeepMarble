@@ -32,4 +32,18 @@ Read `docs/PROGRESS.md` first: it holds the current state. `docs/BRIEF.md` is th
 
 ## Commands
 
-Commands are added here as they start to exist. See `docs/PROGRESS.md`.
+| Command | Does |
+| --- | --- |
+| `pnpm db:start` / `pnpm db:stop` | Local Supabase in Docker. Start Docker Desktop from a normal terminal, not from inside the Claude app |
+| `pnpm env:local` | Writes `apps/web/.env.local` from the local stack |
+| `pnpm dev` | Web app on http://localhost:3000. Sign-in emails: http://127.0.0.1:54324 |
+| `pnpm typecheck`, `pnpm lint`, `pnpm test` | Checks |
+| `pnpm db:test` | pgTAP |
+| `pnpm --filter @keepmarble/web build`, then `pnpm e2e` | Browser tests, on the production build |
+
+## Easy to get wrong
+
+- Change notes only through `apps/web/src/local/notes.ts`. An outbox entry that was sent must never be edited.
+- The merge rule lives twice and must match: `packages/core/src/sync.ts` and `push_note` in SQL.
+- Anything that leaves the database about a note reads `private.shareable_notes`.
+- A new public table needs a seeded row in `supabase/tests/access.test.sql`; the test fails without one.
