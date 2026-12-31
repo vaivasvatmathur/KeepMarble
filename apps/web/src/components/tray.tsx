@@ -2,7 +2,7 @@
 import { arrange } from "@keepmarble/marbles/arrange";
 import { glass, type GlassColour } from "@keepmarble/ui";
 import { useLiveQuery } from "dexie-react-hooks";
-import { LayoutGrid, List, Lock, LockOpen, Pin, PinOff, RotateCcw, Search, Share2, Trash2, type LucideIcon } from "lucide-react";
+import { AlarmClock, LayoutGrid, List, Lock, LockOpen, Pin, PinOff, RotateCcw, Search, Share2, Trash2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
@@ -16,10 +16,11 @@ import { notesWithTopics } from "@/local/topics";
 import { TopicDot } from "./brand";
 import { Capture } from "./capture";
 import { Confirm } from "./confirm";
-import { MarbleTray, type MarbleTrayHandle } from "./marble-tray";
+import { MarbleTray, type MarbleTrayHandle, type Zone } from "./marble-tray";
 import { useMeaning } from "./meaning";
 import { NoteImage } from "./note-image";
 import { useRelated } from "./related";
+import { ReminderDialog } from "./reminder-dialog";
 import { ShareTopic } from "./share";
 import { useStore } from "./store";
 import { Toast, useToast } from "./toast";
@@ -40,6 +41,7 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
   const [sharing, setSharing] = useState(false);
   const toast = useToast();
   const setSaid = toast.show;
+  const [reminding, setReminding] = useState<LocalNote | null>(null);
   const [deleting, setDeleting] = useState<LocalNote | null>(null);
   const all = useLiveQuery(() => notesWithTopics(db), [db]);
   const me = useLiveQuery(async () => (await db.me.get("me"))?.name ?? "", [db]) ?? "";
@@ -90,6 +92,7 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
     ];
     return [
       { label: `${n.is_pinned ? "Unpin" : "Pin"} ${name}`, icon: n.is_pinned ? PinOff : Pin, tour: "pin", run: () => pin(n) },
+      { label: `${n.marks?.dueAt ? "Change the reminder for" : "Set a reminder for"} ${name}`, icon: AlarmClock, tour: "remind", run: () => setReminding(n) },
       { label: `Make ${name} ${n.is_private ? "not private" : "private"}`, icon: n.is_private ? LockOpen : Lock, run: () => void editNote(db, n.id, { is_private: !n.is_private }) },
       { label: `Move ${name} to the bin`, icon: Trash2, run: () => bin(n) },
     ];
@@ -106,10 +109,11 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
       {!inBin && <Capture onSaved={setSaid} />}
       {shown.length > 0 && (
         <MarbleTray ref={picture} marbles={shown} focused={focused} related={related} onOpen={open} className={`rounded-panel ${shown.length > 12 ? "h-56 md:h-60" : "h-40"}`}
-          {...(inBin ? {} : { onZone: (id: string, zone: "pin" | "bin") => {
+          {...(inBin ? {} : { onZone: (id: string, zone: Zone) => {
             const n = notes.find((o) => o.id === id);
             if (!n) return;
             if (zone === "bin") bin(n);
+            else if (zone === "clock") setReminding(n);
             else if (!n.is_pinned) pin(n);
           } })} />
       )}
@@ -169,6 +173,7 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
         </section>
       )}
       {sharing && topicId && topic && <ShareTopic topicId={topicId} name={topic} onClose={() => setSharing(false)} />}
+      {reminding && <ReminderDialog note={reminding} onClose={() => setReminding(null)} onSaved={setSaid} />}
       <Toast {...toast} />
       {deleting && (
         <Confirm title="Delete this note for good?" detail={`“${nameOf(deleting)}” will be removed from every device. This cannot be undone.`}
@@ -193,7 +198,7 @@ function NoteItem({ note: n, href, grid, now, onFocus, actions }: ItemProps) {
   const text = n.summary || n.body_text;
   const title = <Link href={href} className={`font-semibold wrap-anywhere hover:underline ${grid ? "" : "md:truncate"}`}>{nameOf(n)}</Link>;
   const buttons = (
-    <div className="flex flex-none">
+    <div className="flex flex-wrap">
       {actions.map(({ label, icon: Icon, tour, run }) => (
         <button key={label} className="icon-btn" data-tour={tour} aria-label={label} title={label} onClick={run}><Icon size={16} strokeWidth={1.75} aria-hidden /></button>
       ))}

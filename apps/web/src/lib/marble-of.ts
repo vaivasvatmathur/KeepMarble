@@ -1,6 +1,7 @@
 import type { Marble } from "@keepmarble/marbles";
 import type { Bag } from "@keepmarble/marbles/arrange";
 import type { LocalNote } from "@/local/db";
+import { shortTime } from "./time-words";
 
 const HOUR = 3_600_000;
 const FADE_HOURS = 72;
@@ -26,6 +27,7 @@ export function fadingOf(n: LocalNote, now: number): number {
 export function wordsFor(n: LocalNote, now: number): string[] {
   const out: string[] = [];
   if (isDue(n, now)) out.push("Due today");
+  else if (n.marks?.dueAt) out.push(`Reminder ${shortTime(n.marks.dueAt)}`);
   if (n.is_pinned) out.push("Pinned");
   if (n.is_private) out.push("Private");
   if (n.marks?.topic) out.push(n.marks.topic.name);

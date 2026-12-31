@@ -24,6 +24,9 @@ export function supabaseTransport(supabase: SupabaseClient): Transport {
       const paths = (await call("purge_note", { p_note_id: id })) as string[];
       if (paths.length) await supabase.storage.from("attachments").remove(paths);
     },
+    call: async ({ name, args }) => {
+      await call(name, args);
+    },
     pull: async (after) => pullResult.parse(await call("pull_notes", { p_after: after })),
   };
 }

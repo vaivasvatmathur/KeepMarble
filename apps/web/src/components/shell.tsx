@@ -11,7 +11,9 @@ import { Brand } from "./brand";
 import { Palette } from "./palette";
 import { useStore, type SyncState } from "./store";
 import { Tour } from "./tour";
+import { Waiting } from "./waiting";
 import { Welcome } from "./welcome";
+import { ZoneNotice } from "./zone-notice";
 
 // Brief joins this list when it works.
 const places = [
@@ -33,6 +35,7 @@ const noticeText = ({ kind, title }: Notice) => {
   if (kind === "conflict") return `${name} was changed in two places. The later edit is showing. Open the note to see the other version.`;
   if (kind === "file_refused") return "A picture is only on this device. You may be out of file space. Delete a note with a picture for good to make room.";
   if (kind === "deleted_elsewhere") return `${name} was deleted on another device.`;
+  if (kind === "time_refused") return `The last change to the reminder or deletion rule of ${name} was not saved. Open the note and set it again.`;
   return `${name} is only on this device. You may have reached the note limit. Delete a note for good, then edit this one to try again.`;
 };
 
@@ -66,6 +69,8 @@ export function Shell({ children }: { children: ReactNode }) {
           <p role="status" className="flex items-center gap-2 text-sm text-quiet"><span aria-hidden className="dot size-2!" style={{ background: syncDot[sync] }} />{syncText[sync]}</p>
         </div>
         <Tour />
+        <ZoneNotice />
+        <Waiting most={path === "/app/today" ? Infinity : 2} />
         {notices.length > 0 && (
           <ul aria-label="Notices" className="mx-4 mt-4 flex flex-col gap-2 md:mx-8">
             {notices.map((n) => (

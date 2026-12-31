@@ -1,6 +1,6 @@
 "use client";
 import type { Marble, Tray } from "@keepmarble/marbles";
-import { Pin, Trash2 } from "lucide-react";
+import { AlarmClock, Pin, Trash2 } from "lucide-react";
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { useStillness, useTouch } from "@/lib/preferences";
 
@@ -9,7 +9,9 @@ export interface MarbleTrayHandle {
   roll(ids: readonly string[]): void;
 }
 const none: readonly string[] = [];
-type Zone = "pin" | "bin";
+export type Zone = "clock" | "pin" | "bin";
+const zoneWords = { clock: { icon: AlarmClock, text: "Drop to be reminded" }, pin: { icon: Pin, text: "Drop to pin" }, bin: { icon: Trash2, text: "Drop to bin" } };
+const allZones = Object.keys(zoneWords) as Zone[];
 
 interface Props {
   marbles: readonly Marble[];
@@ -58,7 +60,7 @@ export function MarbleTray({ marbles, focused = null, related = none, onOpen, on
         onDragStart: () => setDragging(Boolean(calls.current.onZone)),
         onDragEnd: (id, { x, y }) => {
           setDragging(false);
-          for (const zone of ["pin", "bin"] as const) {
+          for (const zone of allZones) {
             const box = zones.current[zone]?.getBoundingClientRect();
             if (box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) calls.current.onZone?.(id, zone);
           }
@@ -110,17 +112,18 @@ export function MarbleTray({ marbles, focused = null, related = none, onOpen, on
     setTilting(!tilting);
   }
 
-  const zone = (name: Zone) => (
-    <div ref={(el) => { zones.current[name] = el; }} className="flex flex-1 items-center justify-center gap-2 rounded-panel border border-dashed border-white/40 bg-black/60 py-3 text-sm font-medium text-white">
-      {name === "pin" ? <Pin size={18} /> : <Trash2 size={18} />}{name === "pin" ? "Drop to pin" : "Drop to bin"}
-    </div>
-  );
+  const zone = (name: Zone) => {
+    const { icon: Icon, text } = zoneWords[name];
+    return <div key={name} ref={(el) => { zones.current[name] = el; }} className="flex flex-1 items-center justify-center gap-2 rounded-panel border border-dashed border-white/40 bg-black/60 py-3 text-sm font-medium text-white">
+      <Icon size={18} />{text}
+    </div>;
+  };
   return (
     <div className={`stage ${/\babsolute\b/.test(className) ? "" : "relative"} ${className}`}>
       <div aria-hidden className="absolute inset-0 overflow-hidden">
         <canvas ref={canvas} className="absolute inset-0 size-full touch-pan-y" />
         <div ref={overlay} className="pointer-events-none absolute inset-0 overflow-hidden" />
-        {dragging && <div className="pointer-events-none absolute inset-x-3 top-3 flex gap-3">{zone("pin")}{zone("bin")}</div>}
+        {dragging && <div className="pointer-events-none absolute inset-x-3 top-3 flex gap-3">{allZones.map(zone)}</div>}
       </div>
       {touch && !stillness && (
         <button className="btn absolute top-2 right-2" aria-pressed={tilting} onClick={() => void toggleTilt()}>

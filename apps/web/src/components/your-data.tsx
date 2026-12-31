@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { download, toJson, toMarkdown } from "@/lib/export";
+import { turnOffPush } from "@/lib/push";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { notesWithTopics } from "@/local/topics";
 import { Confirm } from "./confirm";
@@ -22,6 +23,7 @@ export function YourData() {
     const paths = (files ?? []).map((f) => f.storage_path as string);
     const removed = !error && (!paths.length || !(await supabase.storage.from("attachments").remove(paths)).error);
     if (!removed || (await supabase.rpc("delete_account")).error) return setProblem("Your account was not deleted. Check your connection, then try again.");
+    await turnOffPush(supabase).catch(() => undefined);
     await supabase.auth.signOut({ scope: "local" });
     await db.delete();
     location.assign("/");

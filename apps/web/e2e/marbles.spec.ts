@@ -85,6 +85,11 @@ test("dragging pins and bins, and a click opens the note", async ({ page }) => {
   await expect(note(page, "Red lentil dal")).toContainText("Pinned");
   await expect.poll(async () => (await at(page, "sample-dal"))!.r / small).toBeGreaterThan(1.25);
   await expect.poll(() => resting(page), { timeout: 12_000 }).toBe(true);
+  await dragTo(page, "sample-tomato", "Drop to be reminded");
+  await page.getByRole("dialog").getByRole("button", { name: "Tomorrow", exact: true }).click();
+  await page.getByRole("button", { name: "Save reminder" }).click();
+  await expect(note(page, "Tomato seedlings")).toContainText("Reminder");
+  await expect.poll(() => resting(page), { timeout: 12_000 }).toBe(true);
   await dragTo(page, "sample-knife", "Drop to bin");
   await expect(note(page, "Sharpen the knives")).toHaveCount(0);
   await expect.poll(() => resting(page), { timeout: 12_000 }).toBe(true);

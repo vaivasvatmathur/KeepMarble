@@ -8,14 +8,17 @@ import type { MarbleTrayHandle } from "@/components/marble-tray";
 import { StoreContext, type Store } from "@/components/store";
 import { Tray } from "@/components/tray";
 import { LocalDb } from "@/local/db";
-import { preparedAnswers, sampleNotes } from "./sample";
+import { deviceZone } from "@/local/me";
+import { preparedAnswers, sampleNotes, sampleTimes } from "./sample";
 
 async function fill(db: LocalDb, again = false): Promise<void> {
-  await db.transaction("rw", db.notes, db.outbox, db.files, db.meta, async () => {
-    if (!again && (await db.meta.get("filled"))) return;
-    await Promise.all([db.notes.clear(), db.outbox.clear(), db.files.clear(), db.meta.clear()]);
-    await db.notes.bulkAdd(sampleNotes(Date.now()));
-    await db.meta.put({ key: "filled", value: 1 });
+  await db.transaction("rw", [db.notes, db.outbox, db.files, db.meta, db.reminders, db.expiries, db.calls], async () => {
+    if (!again && (await db.meta.get("filled-2"))) return;
+    await Promise.all([db.notes.clear(), db.outbox.clear(), db.files.clear(), db.meta.clear(), db.reminders.clear(), db.expiries.clear(), db.calls.clear()]);
+    const notes = sampleNotes(Date.now()), times = sampleTimes(notes, deviceZone());
+    await db.notes.bulkAdd(notes.map((n) => ({ ...n, marks: n.marks?.topic ? { topic: n.marks.topic } : {} })));
+    await Promise.all([db.reminders.bulkAdd(times.reminders), db.expiries.bulkAdd(times.expiries)]);
+    await db.meta.put({ key: "filled-2", value: 1 });
   });
 }
 

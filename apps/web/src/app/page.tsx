@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "Save notes, links, videos, posts and pictures in one place. Ask a question and get an answer from what you saved. Free, private and works offline.",
 };
 
-// Only what works today. Reminders, the widget and the brief are added when they do.
+// Only what works today. The widget and the brief are added when they do.
 const kept: [Source, string][] = [
   ["note", "A thought, half a plan, a name you’ll need on Friday."], ["article", "Paste an address. We fetch the title and a summary."],
   ["video", "YouTube and Vimeo, with the title and who made it."], ["post", "A post from X with its words, or from Reddit with its title."],
@@ -24,6 +24,8 @@ const promises = [
   ["Works with no signal", "Save, edit and search on a plane. Everything syncs when you land. If two edits clash, both are kept."],
   ["Private means private", "Mark a note private and it never goes to an AI service, a web search or a shared link."],
   ["Free", "No plans, no ads, no trackers."],
+  ["Back on time", "“Friday at 5”, or “every weekday at 8:30”. Set a reminder in your own words, even offline, and see the exact time before you save it."],
+  ["Notes that let go", "Give a note an end date and it leaves by itself. You get a day’s warning, and one tap keeps it."],
   ["Yours to take", "Save every note as Markdown or JSON whenever you like. Delete your account in two clicks."],
 ] as const;
 const questions = [

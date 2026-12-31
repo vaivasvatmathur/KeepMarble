@@ -1,5 +1,5 @@
 import type { PullResult, PushResult, ServerNote } from "@keepmarble/core";
-import type { LocalDb, LocalNote, OutboxEntry } from "./db";
+import type { LocalDb, LocalNote, OutboxEntry, TimeCall } from "./db";
 
 /** The server said no, and asking again will not help. */
 export class RefusedError extends Error {}
@@ -8,6 +8,8 @@ export interface Transport {
   push(entry: OutboxEntry): Promise<PushResult>;
   purge(noteId: string): Promise<void>;
   pull(after: number): Promise<PullResult>;
+  /** Sends one change to a reminder or deletion rule. */
+  call(call: TimeCall): Promise<void>;
 }
 
 const toLocal = (n: ServerNote): LocalNote => ({
@@ -88,6 +90,25 @@ async function pushAll(db: LocalDb, transport: Transport): Promise<void> {
   }
 }
 
+/** In order, and after the notes, so the server knows the note a reminder is for. */
+async function callAll(db: LocalDb, transport: Transport): Promise<void> {
+  for (;;) {
+    const next = await db.calls.orderBy("seq").first();
+    if (!next) return;
+    try {
+      await transport.call(next);
+    } catch (error) {
+      if (!(error instanceof RefusedError)) throw error;
+      // Opening a note that is gone is no news to anyone.
+      if (next.name !== "open_note") {
+        const note = await db.notes.get(next.noteId);
+        await db.notices.add({ noteId: next.noteId, kind: "time_refused", title: note?.is_private ? "" : (note?.title ?? "") });
+      }
+    }
+    await db.calls.delete(next.seq);
+  }
+}
+
 async function pullAll(db: LocalDb, transport: Transport): Promise<void> {
   for (;;) {
     const after = (await db.meta.get("revision"))?.value ?? 0;
@@ -109,5 +130,6 @@ async function pullAll(db: LocalDb, transport: Transport): Promise<void> {
 /** Sends local changes in order, then fetches the rest. Throws if the network fails. */
 export async function syncOnce(db: LocalDb, transport: Transport): Promise<void> {
   await pushAll(db, transport);
+  await callAll(db, transport);
   await pullAll(db, transport);
 }

@@ -1,6 +1,7 @@
 import { glass, type GlassColour } from "@keepmarble/ui";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LocalDb, LocalNote } from "./db";
+import { dueAt } from "./time";
 
 /** Asks our own project to embed what is waiting, then copies the topics here. */
 export async function organise(db: LocalDb, supabase: SupabaseClient): Promise<void> {
@@ -30,12 +31,15 @@ export async function copyTopics(db: LocalDb, supabase: SupabaseClient): Promise
   });
 }
 
+/** Notes with everything that their marbles show: topic, reminder and deletion date. */
 export async function notesWithTopics(db: LocalDb): Promise<LocalNote[]> {
-  const [notes, topics, links] = await Promise.all([db.notes.toArray(), db.topics.toArray(), db.noteTopics.toArray()]);
+  const [notes, topics, links, reminders, expiries] = await Promise.all([db.notes.toArray(), db.topics.toArray(), db.noteTopics.toArray(), db.reminders.toArray(), db.expiries.toArray()]);
+  const due = new Map(reminders.map((r) => [r.noteId, dueAt(r)])), gone = new Map(expiries.map((e) => [e.noteId, e.delete_at]));
   const byId = new Map(topics.map((t) => [t.id, t])), byNote = new Map(links.map((l) => [l.noteId, byId.get(l.topicId)]));
   return notes.map((n) => {
-    const topic = byNote.get(n.id);
-    return topic ? { ...n, marks: { ...n.marks, topic: { name: topic.name, colour: topic.colour } } } : n;
+    const topic = byNote.get(n.id), dueTime = due.get(n.id), deleteAt = gone.get(n.id);
+    if (!topic && !dueTime && !deleteAt) return n;
+    return { ...n, marks: { ...n.marks, ...(topic ? { topic: { name: topic.name, colour: topic.colour } } : {}), ...(dueTime ? { dueAt: dueTime } : {}), ...(deleteAt ? { deleteAt } : {}) } };
   });
 }
 

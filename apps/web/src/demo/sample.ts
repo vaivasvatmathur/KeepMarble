@@ -1,5 +1,6 @@
 import type { PreparedAnswer } from "@/components/ask";
-import type { LocalNote, Marks } from "@/local/db";
+import { toLocal } from "@keepmarble/core";
+import type { LocalExpiry, LocalNote, LocalReminder, Marks } from "@/local/db";
 
 const HOUR = 3_600_000;
 const topics = {
@@ -53,6 +54,17 @@ export function sampleNotes(now: number): LocalNote[] {
       edit_id: sampleId(`${s.id}-edit`), site_name: null, summary: null, marks,
     };
   });
+}
+
+/** The same dates as in the marks, where the app keeps them, so they can be changed in the demo. */
+export function sampleTimes(notes: readonly LocalNote[], timezone: string): { reminders: LocalReminder[]; expiries: LocalExpiry[] } {
+  return {
+    reminders: notes.flatMap(({ id, marks }) => marks?.dueAt ? [{
+      noteId: id, id: `${id}-reminder`, local_time: toLocal(Date.parse(marks.dueAt), timezone), timezone, rrule: null,
+      next_at: marks.dueAt, snooze_at: null, fired_at: null, urgent: false, nudge: false,
+    }] : []),
+    expiries: notes.flatMap(({ id, marks }) => marks?.deleteAt ? [{ noteId: id, mode: "on_date" as const, delete_at: marks.deleteAt, unused_days: null, permanent: false, warned_at: null }] : []),
+  };
 }
 
 export const preparedAnswers: PreparedAnswer[] = [

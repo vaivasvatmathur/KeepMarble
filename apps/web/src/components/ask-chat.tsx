@@ -1,7 +1,6 @@
 "use client";
 import { suggestQuery } from "@keepmarble/ai/query";
 import { findPassages } from "@keepmarble/core";
-import { useLiveQuery } from "dexie-react-hooks";
 import { Globe } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
@@ -30,13 +29,12 @@ export function AskChat() {
   const [question, setQuestion] = useState("");
   const [said, setSaid] = useState("");
   const [reload, setReload] = useState(0);
-  const notes = useLiveQuery(() => db.notes.filter((n) => !n.is_private && !n.deleted_at).toArray(), [db]);
   const busy = turns.some((t) => t.notes.outcome === null || (t.web && t.web.outcome === null));
 
   const update = (key: string, change: (t: Turn) => Turn) => setTurns((all) => all.map((t) => (t.key === key ? change(t) : t)));
 
   async function ask(text: string) {
-    if (!text.trim() || busy || !notes) return;
+    if (!text.trim() || busy) return;
     const key = crypto.randomUUID();
     setTurns((all) => [...all, { key, question: text, notes: emptyPart, web: null }]);
     setQuestion("");
@@ -44,6 +42,7 @@ export function AskChat() {
     let part = await readPart<NoteSource>("/api/ask", { question: text, chatId }, (p) => update(key, (t) => ({ ...t, notes: p.outcome ? { ...p, outcome: null } : p })));
     // Offline, or a note that has not synced yet: this device can still match words.
     if ((part.outcome === "failed" || part.outcome === "not_covered") && !part.text && !part.sources.length) {
+      const notes = await db.notes.filter((n) => !n.is_private && !n.deleted_at).toArray();
       const local = findPassages(notes.map((n) => ({ id: n.id, title: nameOf(n), text: [n.body_text, n.summary].filter(Boolean).join("\n") })), text);
       part = { ...part, outcome: local.length && part.outcome === "not_covered" ? "matched" : part.outcome, sources: local.map((p, i) => ({ number: i + 1, noteId: p.noteId, title: p.title, text: p.text })) };
     }

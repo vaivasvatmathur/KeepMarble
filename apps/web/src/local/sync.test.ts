@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { applyEdit, conflicts, emptyState, winner, type NoteContent, type NoteState, type ServerNote } from "@keepmarble/core";
 import { beforeEach, describe, expect, it } from "vitest";
-import { LocalDb, type OutboxEntry } from "./db";
+import { LocalDb, type OutboxEntry, type TimeCall } from "./db";
 import { capture, deleteForGood, editNote, moveToBin, searchLocal } from "./notes";
 import { RefusedError, syncOnce, type Transport } from "./sync";
 
@@ -42,6 +42,12 @@ class FakeServer implements Transport {
     this.states.delete(id);
     this.revisions.delete(id);
     this.gone.set(id, ++this.revision);
+  }
+  calls: string[] = [];
+  async call(c: TimeCall) {
+    this.check();
+    if (!this.states.has(c.noteId)) throw new RefusedError("Unknown note");
+    this.calls.push(c.name);
   }
   async pull(after: number) {
     this.check();

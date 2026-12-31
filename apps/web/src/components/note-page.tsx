@@ -10,9 +10,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import type { LocalNote } from "@/local/db";
 import { editNote, type NotePatch } from "@/local/notes";
+import { noteOpened } from "@/local/time";
 import { Related } from "./related";
 import { TopicPicker } from "./topic-picker";
 import { NoteImage } from "./note-image";
+import { NoteTimes } from "./note-times";
 import { useStore } from "./store";
 
 const docFromText = (text: string): JSONContent => ({
@@ -24,6 +26,10 @@ export function NotePage() {
   const id = useSearchParams().get("id") ?? "";
   const { db, base } = useStore();
   const note = useLiveQuery(async () => (await db.notes.get(id)) ?? null, [db, id]);
+  const here = Boolean(note);
+  useEffect(() => {
+    if (here && base === "/app") void noteOpened(db, id);
+  }, [db, base, id, here]);
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <Link href={base} className="btn self-start"><ArrowLeft size={16} aria-hidden />Back to the tray</Link>
@@ -98,6 +104,7 @@ function NoteEditor({ note }: { note: LocalNote }) {
       <label htmlFor="title" className="sr-only">Title</label>
       <input id="title" value={title} maxLength={500} placeholder="Title" onChange={(e) => { setTitle(e.target.value); change({ title: e.target.value }); }}
         className="w-full bg-transparent text-[1.75rem] leading-tight font-semibold tracking-tight" />
+      {!note.deleted_at && <NoteTimes note={note} />}
       {base === "/app" && <TopicPicker noteId={note.id} />}
       {note.url && <a href={note.url} target="_blank" rel="noopener noreferrer" className="break-all underline">{note.url}</a>}
       {note.kind === "image" && <NoteImage noteId={note.id} alt={note.title || "Saved picture"} className="max-h-[70vh] self-start rounded-panel" />}

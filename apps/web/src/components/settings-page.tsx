@@ -1,6 +1,7 @@
 "use client";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
+import { AlertSettings } from "./alert-settings";
 import { Confirm } from "./confirm";
 import { NameSetting } from "./name-setting";
 import { useStore } from "./store";
@@ -25,7 +26,7 @@ function setTheme(theme: string) {
 export function SettingsPage() {
   const { db, email, signOut } = useStore();
   const theme = useSyncExternalStore(onTheme, readTheme, () => "system");
-  const unsent = useLiveQuery(async () => (await db.outbox.count()) + (await db.files.where("id").above("").and((f) => !f.uploaded).count()), [db]) ?? 0;
+  const unsent = useLiveQuery(async () => (await db.outbox.count()) + (await db.calls.where("name").notEqual("open_note").count()) + (await db.files.where("id").above("").and((f) => !f.uploaded).count()), [db]) ?? 0;
   const [asking, setAsking] = useState(false);
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
@@ -42,6 +43,7 @@ export function SettingsPage() {
             ))}
           </div>
         </fieldset>
+        <AlertSettings />
         <TopicSettings />
         <Usage />
         <Row title="Tour" text="Learn the basics by doing them."><button className="btn" onClick={() => void setTourStep(db, 1)}>Start the tour</button></Row>

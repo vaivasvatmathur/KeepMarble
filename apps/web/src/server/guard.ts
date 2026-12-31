@@ -6,7 +6,7 @@ const MAX_BYTES = 1_000_000;
 const no = (status: number, error: string, headers?: Record<string, string>) => Response.json({ error }, { status, ...(headers ? { headers } : {}) });
 
 /** Every API route starts here: this site only, a sensible size, signed in, and within the limit a minute. */
-export async function guard(request: Request, kind: "ask" | "web" | "enrich" | "capture") {
+export async function guard(request: Request, kind: "ask" | "web" | "enrich" | "capture" | "remind") {
   if (!isSameOrigin(request)) return no(403, "Not allowed");
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BYTES) return no(413, "That is too much text for one note");
   const supabase = await supabaseServer();

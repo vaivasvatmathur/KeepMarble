@@ -3,11 +3,13 @@ import { nextCheck } from "@keepmarble/core";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { closeAnswered, turnOffPush } from "@/lib/push";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { supabaseTransport } from "@/lib/transport";
 import { LocalDb } from "@/local/db";
 import { uploadFiles } from "@/local/files";
 import { syncOnce } from "@/local/sync";
+import { copyTimes, countOpening, waitingSince } from "@/local/time";
 import { organise } from "@/local/topics";
 
 /** "device": the demo, which never sends anything. */
@@ -49,6 +51,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, [router]);
 
+  useEffect(() => {
+    if (db) void countOpening(db);
+  }, [db]);
+
   const run = useCallback(async () => {
     if (!db || !person) return;
     if (running.current) {
@@ -75,7 +81,16 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         pace.current = { quiet: revision === pace.current.revision ? pace.current.quiet + 1 : 0, failures: 0, revision };
         if (organised.current !== revision) {
           organised.current = revision;
-          await organise(db, supabaseBrowser()).catch((error: unknown) => {
+          await copyTimes(db, supabaseBrowser()).then(async () => closeAnswered(new Set((await db.reminders.toArray()).filter((r) => waitingSince(r, Date.now())).map((r) => r.id))))
+            .catch((error: unknown) => {
+              organised.current = -1;
+              console.warn("Reminders were not updated", error);
+            });
+          // Not awaited: reading new words can take seconds, and the next change should not wait for it.
+          void navigator.locks.request(`organise-${db.name}`, { ifAvailable: true }, async (lock) => {
+            if (!lock) throw new Error("Another one is running");
+            await organise(db, supabaseBrowser());
+          }).catch((error: unknown) => {
             organised.current = -1;
             console.warn("Topics were not updated", error);
           });
@@ -103,12 +118,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, [db, person]);
 
-  const waiting = useLiveQuery(() => db?.outbox.filter((e) => !e.refused).last(), [db]);
+  const waiting = useLiveQuery(async () => {
+    const [edit, call] = await Promise.all([db?.outbox.filter((e) => !e.refused).last(), db?.calls.orderBy("seq").last()]);
+    return edit || call ? `${edit?.editId} ${call?.seq}` : null;
+  }, [db]);
   useEffect(() => {
-    if (!waiting?.editId) return;
+    if (!waiting) return;
     const timer = setTimeout(() => void run(), 400);
     return () => clearTimeout(timer);
-  }, [waiting?.editId, run]);
+  }, [waiting, run]);
 
   useEffect(() => {
     const go = () => void run();
@@ -149,6 +167,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   if (!db || !person) return <p className="p-6 text-quiet">Opening your notes…</p>;
   const signOut = async () => {
+    await turnOffPush(supabaseBrowser()).catch(() => undefined);
     await supabaseBrowser().auth.signOut({ scope: "local" });
     await db.delete();
     location.assign("/sign-in");

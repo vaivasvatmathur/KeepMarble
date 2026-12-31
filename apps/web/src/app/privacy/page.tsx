@@ -10,8 +10,9 @@ const parts = [
   ["Web lookups", "Only when you choose “Continue on the web”. The words you approve go to a search service, Tavily. Your notes do not."],
   ["Links you save", "Our server visits the page once to read its title and summary, so that site sees our server and not you. We do not visit links in private notes."],
   ["Shared topics", "Anyone with the link can read the notes that were in the topic when you made it, as they are now. You can stop sharing at any time, and every link ends after 30 days at most."],
+  ["Reminders and notifications", "If you turn on notifications, they travel through the service your browser uses, run by Google, Mozilla, Microsoft or Apple. They are encrypted, so that service cannot read them. A private note’s reminder says only “You have a reminder”. We keep the browser’s address for as long as you leave them on."],
   ["Cookies and tracking", "One set of cookies keeps you signed in. There are no ads, no trackers and no analytics from other companies."],
-  ["Taking or removing your data", "In Settings you can save all your notes, or delete your account. Deleting removes your notes, pictures, threads and links from our live database at once."],
+  ["Taking or removing your data", "In Settings you can save all your notes, or delete your account. A note stays in the bin for 7 days, then it is deleted from our live database. Deleting your account removes your notes, pictures, threads and links from our live database at once."],
 ] as const;
 
 export default function Page() {

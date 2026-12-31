@@ -73,7 +73,8 @@ export const moveToBin = (db: LocalDb, id: string, now = Date.now()) =>
 export const restore = (db: LocalDb, id: string) => editNote(db, id, { deleted_at: null });
 
 export async function deleteForGood(db: LocalDb, id: string): Promise<void> {
-  await db.transaction("rw", db.notes, db.outbox, db.files, async () => {
+  await db.transaction("rw", [db.notes, db.outbox, db.files, db.reminders, db.expiries, db.calls], async () => {
+    await Promise.all([db.reminders.delete(id), db.expiries.delete(id), db.calls.where("noteId").equals(id).delete()]);
     await db.files.where("noteId").equals(id).delete();
     // Waiting edits hold the note's words, so they go too.
     await db.outbox.where("noteId").equals(id).delete();

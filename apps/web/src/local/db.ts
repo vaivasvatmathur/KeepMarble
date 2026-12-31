@@ -36,7 +36,7 @@ export interface OutboxEntry {
 export interface Notice {
   seq: number;
   noteId: string;
-  kind: "conflict" | "deleted_elsewhere" | "refused" | "file_refused";
+  kind: "conflict" | "deleted_elsewhere" | "refused" | "file_refused" | "time_refused";
   title: string;
 }
 
@@ -53,7 +53,19 @@ export interface LocalTopic { id: string; name: string; colour: GlassColour }
 export interface LocalNoteTopic { noteId: string; topicId: string }
 
 /** The person, as far as this device knows. */
-export interface Me { key: "me"; name: string; welcomed: boolean }
+export interface Me { key: "me"; name: string; welcomed: boolean; timezone: string; quietStart: string | null; quietEnd: string | null; smart: boolean }
+
+/** One reminder a note. Times are UTC; local_time is the wall clock in its own zone. */
+export interface LocalReminder {
+  noteId: string; id: string; local_time: string; timezone: string; rrule: string | null;
+  next_at: string | null; snooze_at: string | null; fired_at: string | null; urgent: boolean; nudge: boolean;
+}
+export interface LocalExpiry {
+  noteId: string; mode: "on_date" | "after_done" | "unused_for"; delete_at: string | null;
+  unused_days: number | null; permanent: boolean; warned_at: string | null;
+}
+/** A change to a reminder or rule that the server has not confirmed. */
+export interface TimeCall { seq: number; noteId: string; name: string; args: Record<string, unknown> }
 
 export class LocalDb extends Dexie {
   notes!: EntityTable<LocalNote, "id">;
@@ -63,6 +75,9 @@ export class LocalDb extends Dexie {
   topics!: EntityTable<LocalTopic, "id">;
   noteTopics!: EntityTable<LocalNoteTopic, "noteId">;
   me!: EntityTable<Me, "key">;
+  reminders!: EntityTable<LocalReminder, "noteId">;
+  expiries!: EntityTable<LocalExpiry, "noteId">;
+  calls!: EntityTable<TimeCall, "seq">;
   meta!: EntityTable<{ key: string; value: number }, "key">;
 
   /** One database per person, so two accounts in one browser never mix. */
@@ -77,5 +92,6 @@ export class LocalDb extends Dexie {
     this.version(2).stores({ files: "id, noteId" });
     this.version(3).stores({ topics: "id", noteTopics: "noteId, topicId" });
     this.version(4).stores({ me: "key" });
+    this.version(5).stores({ reminders: "noteId", expiries: "noteId", calls: "++seq, noteId, name" });
   }
 }
