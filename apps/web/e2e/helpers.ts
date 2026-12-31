@@ -42,8 +42,22 @@ export async function device(browser: Browser, email: string): Promise<Page> {
 export async function save(page: Page, text: string): Promise<void> {
   await page.getByLabel("Save a thought or a link").fill(text);
   await page.getByRole("button", { name: "Save note" }).click();
+  // The box clears once the note is stored on this device.
+  await expect(page.getByLabel("Save a thought or a link")).toHaveValue("");
 }
-export const synced = (page: Page) => expect(page.getByText("All changes saved")).toBeVisible();
+/** Nothing waits on this device, and the page says so. */
+export async function synced(page: Page): Promise<void> {
+  await expect.poll(() => page.evaluate(async () => {
+    const name = (await indexedDB.databases()).map((d) => d.name!).find((n) => /^keepmarble-.{36}$/.test(n));
+    if (!name) return -1;
+    const done = <T>(r: IDBRequest<T>) => new Promise<T>((ok, fail) => { r.onsuccess = () => ok(r.result); r.onerror = () => fail(r.error); });
+    const db = await done(indexedDB.open(name));
+    const [outbox, calls] = await Promise.all(["outbox", "calls"].map((s) => done(db.transaction(s).objectStore(s).count())));
+    db.close();
+    return outbox! + calls!;
+  })).toBe(0);
+  await expect(page.getByText("All changes saved")).toBeVisible();
+}
 /** Coming back to a tab starts a sync, so tests need not wait for the timer. */
 export const refocus = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 export const note = (page: Page, name: string) => page.getByRole("listitem").filter({ has: page.getByRole("link", { name, exact: true }) });
