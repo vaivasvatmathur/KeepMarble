@@ -206,6 +206,9 @@ importers:
       '@keepmarble/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@keepmarble/marbles':
+        specifier: workspace:*
+        version: link:../../packages/marbles
       '@keepmarble/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -321,6 +324,28 @@ importers:
       fast-check:
         specifier: 5.0.1
         version: 5.0.1
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0))
+
+  packages/marbles:
+    dependencies:
+      '@keepmarble/ui':
+        specifier: workspace:*
+        version: link:../ui
+      ogl:
+        specifier: 1.0.11
+        version: 1.0.11
+    devDependencies:
+      '@keepmarble/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: 26.6.12
+        version: 26.6.12
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0))
@@ -2089,6 +2114,9 @@ packages:
   obug@3.0.0:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
+
+  ogl@1.0.11:
+    resolution: {integrity: sha512-kUpC154AFfxi16pmZUK4jk3J+8zxwTWGPo03EoYA8QPbzikHoaC82n6pNTbd+oEaJonaE8aPWBlX7ad9zrqLsA==}
 
   optionator@0.9.4:
     resolution: {integrity: sha512-6IpQ7mKUxRcZNLIObR0hz7lxsapSSIYNZJwXPGeF0mTVqGKFIXj1DQcMoT22S3ROcLyY/rz0PWaWZ9ayWmad9g==}
@@ -3930,6 +3958,8 @@ snapshots:
       boolbase: 2.0.0
 
   obug@3.0.0: {}
+
+  ogl@1.0.11: {}
 
   optionator@0.9.4:
     dependencies:

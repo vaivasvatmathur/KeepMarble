@@ -1,0 +1,25 @@
+{
+  "name": "@keepmarble/marbles",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./arrange": "./src/arrange.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@keepmarble/ui": "workspace:*",
+    "ogl": "1.0.11"
+  },
+  "devDependencies": {
+    "@keepmarble/config": "workspace:*",
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "vitest": "5.1.2"
+  }
+}
