@@ -21,6 +21,13 @@ delete from vault.secrets where name in ('dispatch_secret', 'dispatch_url', 'vap
 select vault.create_secret('right', 'dispatch_secret');
 -- Other people's waiting work on this PC is not part of these tests.
 update public.reminder_deliveries set status = 'cancelled' where status = 'pending';
+delete from public.reminders;
+delete from public.expiry_rules;
+delete from private.file_deletions;
+
+-- The schedule
+select is((select count(*) from cron.job where command ~ 'private\.(fire_due|expire_due)\(\); select private\.wake_dispatcher\(\)$' and schedule = '* * * * *'), 2::bigint, 'the sender is woken after the work is recorded');
+select is((select count(*) from cron.job where command ~ '^select private\.wake_dispatcher'), 0::bigint, 'and never beside it');
 
 select pg_temp.be(:A);
 select lives_ok(format('select public.push_note(%L, gen_random_uuid(), null, now(), ''{"title":"Dentist"}'')', :N), 'a note');
@@ -100,7 +107,7 @@ select pg_temp.be(:A);
 select isnt((select fired_at from public.reminders where id = :R), null, 'it comes back');
 select public.answer_reminder(:R, (select fired_at from public.reminders where id = :R));
 select is((select status from public.reminders where id = :R), 'done', 'done');
-select results_eq($$ select delete_at, warned_at from public.expiry_rules $$, $$ values (now() + interval '1 day', now()) $$, 'and its note goes a day later');
+select results_eq($$ select delete_at, warned_at from public.expiry_rules where note_id = '11111111-0000-4000-8000-000000000001' $$, $$ values (now() + interval '1 day', now()) $$, 'and its note goes a day later');
 select public.answer_reminder(:R2, now());
 select results_eq($$ select status, fired_at from public.reminders where id = '33333333-0000-4000-8000-000000000002' $$, $$ values ('active', null::timestamptz) $$, 'a repeat stays');
 select public.save_reminder(:R2, :P, '2027-06-01 09:00', 'UTC', 'FREQ=DAILY', true, false);
@@ -166,20 +173,20 @@ select private.expire_due(now() + interval '23 hours');
 select is((select count(*) from public.notes where id = :N), 1::bigint, 'an overdue rule warns first');
 select pg_temp.be(:A);
 select public.extend_expiry(:N, now() + interval '8 days');
-select results_eq('select delete_at, warned_at from public.expiry_rules', $$ values (now() + interval '8 days', null::timestamptz) $$, 'Extend gives another week');
+select results_eq('select delete_at, warned_at from public.expiry_rules where note_id = ''11111111-0000-4000-8000-000000000001''', $$ values (now() + interval '8 days', null::timestamptz) $$, 'Extend gives another week');
 
 -- Not opened
 select public.set_expiry(:N, 'unused_for', null, 10, false);
 set local role postgres;
-update public.expiry_rules set delete_at = now() + interval '1 hour', warned_at = now() - interval '1 day';
+update public.expiry_rules set delete_at = now() + interval '1 hour', warned_at = now() - interval '1 day' where note_id = :N;
 update public.notes set updated_at = now() - interval '30 days' where id = :N;
 select pg_temp.be(:A);
 select public.open_note(:N);
-select results_eq('select delete_at, warned_at from public.expiry_rules', $$ values (now() + interval '10 days', null::timestamptz) $$, 'opening starts the days again');
+select results_eq('select delete_at, warned_at from public.expiry_rules where note_id = ''11111111-0000-4000-8000-000000000001''', $$ values (now() + interval '10 days', null::timestamptz) $$, 'opening starts the days again');
 set local role postgres;
 update public.notes set updated_at = now() + interval '5 days' where id = :N;
 select private.expire_due(now() + interval '9 days 1 hour');
-select results_eq('select delete_at, warned_at from public.expiry_rules', $$ values (now() + interval '15 days', null::timestamptz) $$, 'so does an edit');
+select results_eq('select delete_at, warned_at from public.expiry_rules where note_id = ''11111111-0000-4000-8000-000000000001''', $$ values (now() + interval '15 days', null::timestamptz) $$, 'so does an edit');
 select pg_temp.be(:A);
 select public.set_expiry(:N, null, null, null, false);
 select is((select count(*) from public.expiry_rules), 0::bigint, 'Keep removes the rule');
@@ -240,10 +247,10 @@ select is((select count(*) from private.file_deletions where path = :A || '/z'),
 select pg_temp.be(:B);
 select public.save_push_device(s, 'Shared PC') from saved;
 set local role postgres;
-select results_eq('select owner_id from public.devices', array[:B]::uuid[], 'a shared browser belongs to whoever signed in last');
+select results_eq('select owner_id from public.devices where owner_id in (''aaaaaaaa-0000-4000-8000-000000000000'', ''bbbbbbbb-0000-4000-8000-000000000000'')', array[:B]::uuid[], 'a shared browser belongs to whoever signed in last');
 insert into public.reminder_deliveries (id, owner_id, note_id, occurrence_at, channel, next_attempt_at)
-  select '55555555-0000-4000-8000-000000000001', :B, '11111111-0000-4000-8000-00000000000b', now(), 'push:' || id, now() from public.devices;
+  select '55555555-0000-4000-8000-000000000001', :B, '11111111-0000-4000-8000-00000000000b', now(), 'push:' || id, now() from public.devices where owner_id = :B;
 select public.finish_deliveries('right', '[{"id":"55555555-0000-4000-8000-000000000001","status":410}]');
-select is((select count(*) from public.devices), 0::bigint, 'a browser that said 410 is forgotten');
+select is((select count(*) from public.devices where owner_id = :B), 0::bigint, 'a browser that said 410 is forgotten');
 select * from finish();
 rollback;

@@ -512,9 +512,10 @@ begin
 end $$;
 
 -- Separate jobs, so that trouble in one does not stop the other.
-select cron.schedule('reminders', '* * * * *', 'select private.fire_due()');
-select cron.schedule('deletions', '* * * * *', 'select private.expire_due()');
-select cron.schedule('dispatch', '* * * * *', 'select private.wake_dispatcher()');
+-- The sender is woken in the same job, after the work is recorded. As a job of its own it could look first,
+-- find nothing, and leave that work for another minute. Two jobs, so a fault in one does not stop the other.
+select cron.schedule('reminders', '* * * * *', 'select private.fire_due(); select private.wake_dispatcher()');
+select cron.schedule('deletions', '* * * * *', 'select private.expire_due(); select private.wake_dispatcher()');
 
 create or replace function private.clean_up() returns void
 language sql security definer set search_path = '' as $$
