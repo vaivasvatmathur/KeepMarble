@@ -65,8 +65,8 @@ test("the command palette, by keyboard", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(page.getByLabel("Title", { exact: true })).toHaveValue("Quarterly plan");
   await page.keyboard.press("Control+k");
-  await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("ArrowDown");
+  // Today, then Ask, come after the tray.
+  for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowDown");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/app\/ask$/);
   await page.keyboard.press("Control+k");

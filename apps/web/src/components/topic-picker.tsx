@@ -13,7 +13,7 @@ export function TopicPicker({ noteId }: { noteId: string }) {
   const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
-  const topics = useLiveQuery(() => db.topics.toArray(), [db]) ?? [];
+  const topics = useLiveQuery(() => db.topics.toCollection().sortBy("name"), [db]) ?? [];
   const current = useLiveQuery(async () => (await db.noteTopics.get(noteId))?.topicId ?? "", [db, noteId]) ?? "";
   const ready = sync === "saved" && !busy;
 

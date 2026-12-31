@@ -8,7 +8,7 @@ export const newEmail = () => `t-${crypto.randomUUID()}@example.test`;
 const COOLDOWN_MS = 1200;
 const lastSent = new Map<string, number>();
 
-export async function signIn(page: Page, email: string): Promise<void> {
+export async function signIn(page: Page, email: string, welcome?: () => Promise<void>): Promise<void> {
   await page.waitForTimeout(Math.max(0, (lastSent.get(email) ?? 0) + COOLDOWN_MS - Date.now()));
   const since = Date.now() - 1000;
   await page.goto("/sign-in");
@@ -25,7 +25,11 @@ export async function signIn(page: Page, email: string): Promise<void> {
     link = /href="([^"]+)"/.exec(mail.HTML)![1]!.replaceAll("&amp;", "&");
   }).toPass({ timeout: 10_000 });
   await page.goto(link);
-  await expect(page.getByRole("heading", { name: "Tray" })).toBeVisible();
+  // A new person is welcomed first; someone who came back goes straight in.
+  const skip = page.getByRole("button", { name: "Skip for now" }), home = page.getByRole("heading", { level: 1, name: /^(Good|Still up)/ });
+  await expect(skip.or(home)).toBeVisible();
+  if (await skip.isVisible()) await (welcome ? welcome() : skip.click());
+  await expect(home).toBeVisible();
 }
 
 /** A separate browser profile, signed in as the same person. */

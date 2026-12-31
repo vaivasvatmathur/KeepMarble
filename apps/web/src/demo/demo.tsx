@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Ask } from "@/components/ask";
 import { Brand } from "@/components/brand";
@@ -40,11 +41,12 @@ export function DemoFrame({ children }: { children: ReactNode }) {
 
 export function Demo() {
   const marbles = useRef<MarbleTrayHandle>(null);
+  const first = useSearchParams().get("q")?.slice(0, 300) ?? "";
   return (
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <Tray marbles={marbles} />
       <section aria-label="Ask" className="panel self-start p-5 xl:sticky xl:top-8">
-        <Ask prepared={preparedAnswers} onSources={(ids) => marbles.current?.roll(ids)} />
+        <Ask first={first} prepared={preparedAnswers} onSources={(ids) => marbles.current?.roll(ids)} />
       </section>
     </div>
   );

@@ -2,9 +2,12 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { Confirm } from "./confirm";
+import { NameSetting } from "./name-setting";
 import { useStore } from "./store";
+import { TopicSettings } from "./topic-settings";
 import { setTourStep } from "./tour";
 import { Usage } from "./usage";
+import { YourData } from "./your-data";
 
 const themes = [["system", "Same as this device"], ["light", "Light"], ["dark", "Dark"]] as const;
 const onTheme = (done: () => void) => {
@@ -28,6 +31,7 @@ export function SettingsPage() {
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
       <h1 className="text-2xl">Settings</h1>
       <div className="panel divide-y divide-line">
+        <NameSetting />
         <fieldset className="p-5">
           <legend className="float-left mb-3 w-full font-semibold">Theme</legend>
           <div className="clear-both flex flex-wrap gap-2">
@@ -38,9 +42,11 @@ export function SettingsPage() {
             ))}
           </div>
         </fieldset>
+        <TopicSettings />
         <Usage />
         <Row title="Tour" text="Learn the basics by doing them."><button className="btn" onClick={() => void setTourStep(db, 1)}>Start the tour</button></Row>
         <Row title="Account" text={email}><button className="btn" onClick={() => (unsent ? setAsking(true) : void signOut())}>Sign out</button></Row>
+        <YourData />
       </div>
       {asking && (
         <Confirm title="Sign out before syncing?" detail={`${unsent} ${unsent === 1 ? "change has" : "changes have"} not reached the server. Signing out removes them from this device.`}

@@ -33,6 +33,7 @@ export function Palette() {
   const actions: Item[] = [
     { id: "new", label: "Save a new note", kind: "Action", run: () => { router.push("/app"); setTimeout(() => document.getElementById("capture")?.focus(), 100); } },
     { id: "tray", label: "Go to the tray", kind: "Action", run: go("/app") },
+    { id: "today", label: "See today", kind: "Action", run: go("/app/today") },
     { id: "ask", label: "Ask your notes", kind: "Action", run: go("/app/ask") },
     { id: "settings", label: "Open settings", kind: "Action", run: go("/app/settings") },
     { id: "tour", label: "Start the tour", kind: "Action", run: () => void setTourStep(db, 1) },

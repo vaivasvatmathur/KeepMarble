@@ -2,7 +2,7 @@
 import { findPassages, type Passage } from "@keepmarble/core";
 import { useLiveQuery } from "dexie-react-hooks";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from "react";
 import { nameOf } from "@/lib/marble-of";
 import { useStore } from "./store";
 
@@ -14,7 +14,7 @@ export interface PreparedAnswer {
 }
 type Result = { question: string } & ({ passages: Passage[] } | { prepared: PreparedAnswer });
 
-export function Ask({ prepared = [], onSources }: { prepared?: readonly PreparedAnswer[]; onSources?: (ids: string[]) => void }) {
+export function Ask({ prepared = [], onSources, first = "" }: { prepared?: readonly PreparedAnswer[]; first?: string; onSources?: (ids: string[]) => void }) {
   const { db, base } = useStore();
   // Private notes stay out of answers, even here where nothing leaves the device.
   const notes = useLiveQuery(() => db.notes.filter((n) => !n.is_private && !n.deleted_at).toArray(), [db]);
@@ -31,6 +31,14 @@ export function Ask({ prepared = [], onSources }: { prepared?: readonly Prepared
     onSources?.(ready ? ready.sources : passages.map((p) => p.noteId));
     await db.meta.put({ key: "asked", value: ((await db.meta.get("asked"))?.value ?? 0) + 1 });
   }
+  // A question that came with the address is asked once, when the notes are there.
+  const asked = useRef(false);
+  const askFirst = useEffectEvent(() => void ask(first));
+  useEffect(() => {
+    if (!first || asked.current || !notes?.length) return;
+    asked.current = true;
+    askFirst();
+  }, [first, notes]);
   const submit = (e: FormEvent) => {
     e.preventDefault();
     void ask(question);

@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Brand } from "@/components/brand";
+
+export const metadata: Metadata = { title: "Privacy", description: "What Keepmarble stores, who sees it, and how to remove it." };
+const parts = [
+  ["What we keep", "Your email address, your notes and pictures, your topics, and the questions and answers in your threads. If you tell us your name, we use it to greet you. We count how many AI answers and web lookups you use each day."],
+  ["Private notes", "A note marked private stays between you and our database. It is never sent to an AI provider, used in a web search or shown on a shared page. If you make a note private later, answers that used it are cleared."],
+  ["AI answers", "When you ask a question, the few passages that match it are sent to an AI provider, Groq or Cloudflare, to write the answer. Sorting notes and searching by meaning happen inside our own database service."],
+  ["Web lookups", "Only when you choose “Continue on the web”. The words you approve go to a search service, Tavily. Your notes do not."],
+  ["Links you save", "Our server visits the page once to read its title and summary, so that site sees our server and not you. We do not visit links in private notes."],
+  ["Shared topics", "Anyone with the link can read the notes that were in the topic when you made it, as they are now. You can stop sharing at any time, and every link ends after 30 days at most."],
+  ["Cookies and tracking", "One set of cookies keeps you signed in. There are no ads, no trackers and no analytics from other companies."],
+  ["Taking or removing your data", "In Settings you can save all your notes, or delete your account. Deleting removes your notes, pictures, threads and links from our live database at once."],
+] as const;
+
+export default function Page() {
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-12 px-5 py-8 md:py-10">
+      <header><Link href="/"><Brand /></Link></header>
+      <main>
+        <h1 className="text-4xl tracking-[-0.03em] md:text-5xl">Privacy, in plain words</h1>
+        <dl className="mt-12 divide-y divide-line border-t border-line">
+          {parts.map(([name, text]) => <div key={name} className="grid gap-x-8 gap-y-1 py-6 md:grid-cols-[1fr_2fr]"><dt className="text-lg font-semibold">{name}</dt><dd className="text-quiet">{text}</dd></div>)}
+        </dl>
+      </main>
+    </div>
+  );
+}

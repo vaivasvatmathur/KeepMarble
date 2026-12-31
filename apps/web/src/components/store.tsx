@@ -1,4 +1,5 @@
 "use client";
+import { nextCheck } from "@keepmarble/core";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -27,8 +28,6 @@ export function useStore(): Store {
   return store;
 }
 
-const POLL_MS = 20_000;
-
 export function StoreProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [person, setPerson] = useState<{ id: string; email: string } | null>(null);
@@ -36,6 +35,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const db = useMemo(() => (person ? new LocalDb(person.id) : null), [person]);
   const running = useRef(false);
   const again = useRef(false);
+  /** How quiet or how broken things are, for the time to the next check. */
+  const pace = useRef({ quiet: 0, failures: 0, revision: -1 });
   const organised = useRef(-1);
   const tried = useRef(new Set<string>());
 
@@ -66,10 +67,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           setSync("saved");
         } catch (error) {
           console.warn("Sync did not finish", error);
+          pace.current.failures++;
           return setSync(navigator.onLine ? "problem" : "offline");
         }
         // New words need passages embedded and perhaps a topic. A failure only delays that.
         const revision = (await db.meta.get("revision"))?.value ?? 0;
+        pace.current = { quiet: revision === pace.current.revision ? pace.current.quiet + 1 : 0, failures: 0, revision };
         if (organised.current !== revision) {
           organised.current = revision;
           await organise(db, supabaseBrowser()).catch((error: unknown) => {
@@ -110,18 +113,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const go = () => void run();
     const visible = () => document.visibilityState === "visible" && go();
+    const back = () => {
+      pace.current.quiet = 0;
+      visible();
+    };
     const offline = () => setSync("offline");
     const first = setTimeout(go);
-    const poll = setInterval(visible, POLL_MS);
+    let poll: ReturnType<typeof setTimeout>;
+    const plan = () => {
+      poll = setTimeout(() => {
+        visible();
+        plan();
+      }, nextCheck(pace.current.quiet, pace.current.failures, Math.random()));
+    };
+    plan();
     addEventListener("online", go);
     addEventListener("offline", offline);
-    document.addEventListener("visibilitychange", visible);
+    document.addEventListener("visibilitychange", back);
     return () => {
       clearTimeout(first);
-      clearInterval(poll);
+      clearTimeout(poll);
       removeEventListener("online", go);
       removeEventListener("offline", offline);
-      document.removeEventListener("visibilitychange", visible);
+      document.removeEventListener("visibilitychange", back);
     };
   }, [run]);
 

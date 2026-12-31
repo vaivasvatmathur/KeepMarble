@@ -1,18 +1,22 @@
 "use client";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Inbox, MessageCircleQuestion, Settings } from "lucide-react";
+import { Inbox, MessageCircleQuestion, Settings, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { supabaseBrowser } from "@/lib/supabase-browser";
 import type { Notice } from "@/local/db";
+import { loadMe } from "@/local/me";
 import { Brand } from "./brand";
 import { Palette } from "./palette";
 import { useStore, type SyncState } from "./store";
 import { Tour } from "./tour";
+import { Welcome } from "./welcome";
 
-// Today and Brief join this list when they work.
+// Brief joins this list when it works.
 const places = [
   { href: "/app", label: "Tray", icon: Inbox },
+  { href: "/app/today", label: "Today", icon: Sun },
   { href: "/app/ask", label: "Ask", icon: MessageCircleQuestion },
   { href: "/app/settings", label: "Settings", icon: Settings },
 ];
@@ -36,6 +40,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const { db, sync } = useStore();
   const notices = useLiveQuery(() => db.notices.toArray(), [db]) ?? [];
+  const me = useLiveQuery(async () => (await db.me.get("me")) ?? null, [db]);
+  const [unknown, setUnknown] = useState(false);
+  // Without an answer from the server the app opens anyway.
+  useEffect(() => void loadMe(db, supabaseBrowser()).catch(() => setUnknown(true)), [db]);
+  if (me === undefined || (me === null && !unknown)) return <p className="p-6 text-quiet">Opening your notes…</p>;
+  if (me && !me.welcomed) return <Welcome />;
   return (
     <div className="flex min-h-dvh flex-col-reverse md:flex-row">
       <a href="#main" className="btn sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10">Skip to content</a>

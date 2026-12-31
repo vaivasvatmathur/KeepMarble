@@ -18,6 +18,7 @@ const reasons: Partial<Record<Outcome, string>> = {
   no_model: "No AI model is available right now. These parts of your notes match.",
   limit: "You have used today’s AI answers. These parts of your notes match.",
   matched: "These parts of your notes match.",
+  busy: "That was a lot of questions at once. Wait a minute, then ask again.",
   failed: "The answer did not arrive. These parts of your notes match.",
   cut_off: "The answer stopped early. Ask again for a full one.",
 };
@@ -162,6 +163,7 @@ function WebAnswer({ web }: { web: Part<WebSource> }) {
       {web.text && <Cited text={web.text} links={new Map(web.sources.map((s) => [s.number, link(s, s.number, "cite", `Web source ${s.number}: ${s.title}`)]))} />}
       {web.outcome === "no_search" && <p>Web search is not set up on this server.</p>}
       {web.outcome === "limit" && <p>You have used today’s web lookups. They start again at midnight UTC.</p>}
+      {web.outcome === "busy" && <p>That was a lot of searches at once. Wait a minute, then try again.</p>}
       {web.outcome === "failed" && <p>The web search did not finish. Try again later.</p>}
       {web.outcome === "not_covered" && <p>These pages did not answer it.</p>}
       {web.sources.length > 0 && web.outcome !== null && (

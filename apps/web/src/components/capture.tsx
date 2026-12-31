@@ -1,12 +1,13 @@
 "use client";
 import { ImagePlus, Lock, LockOpen } from "lucide-react";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
-import { nameOf } from "@/lib/marble-of";
+import { afterSaving, weekBounds } from "@/lib/kind-words";
 import { ImageError, shrinkImage } from "@/local/files";
 import { capture } from "@/local/notes";
 import { useStore } from "./store";
 
-export function Capture({ onSaved }: { onSaved: (message: string) => void }) {
+/** With a heading, the question becomes the note's title. */
+export function Capture({ onSaved, heading }: { onSaved: (message: string) => void; heading?: string }) {
   const { db } = useStore();
   const [isPrivate, setIsPrivate] = useState(false);
   const [picture, setPicture] = useState<File | null>(null);
@@ -18,11 +19,14 @@ export function Capture({ onSaved }: { onSaved: (message: string) => void }) {
     setProblem("");
     try {
       const image = picture ? await shrinkImage(picture) : undefined;
-      const note = await capture(db, String(new FormData(form).get("text")), { isPrivate, ...(image ? { image } : {}) });
+      const words = String(new FormData(form).get("text"));
+      const note = await capture(db, heading && words.trim() ? `${heading}\n${words}` : words, { isPrivate, ...(image ? { image } : {}) });
       if (!note) return;
       form.reset();
       setPicture(null);
-      onSaved(`Saved ${nameOf(note)}`);
+      const start = weekBounds(Date.now())[0]!;
+      const kept = await db.notes.filter((n) => !n.deleted_at).toArray();
+      onSaved(afterSaving(kept.length, kept.filter((n) => Date.parse(n.created_at) >= start).length));
     } catch (error) {
       if (!(error instanceof ImageError)) throw error;
       setProblem(error.message);
@@ -33,8 +37,8 @@ export function Capture({ onSaved }: { onSaved: (message: string) => void }) {
   };
   return (
     <form onSubmit={save} className="panel focus-within:border-edge">
-      <label htmlFor="capture" className="sr-only">Save a thought or a link</label>
-      <textarea id="capture" name="text" rows={2} required={!picture} placeholder="Write a thought or paste a link"
+      <label htmlFor="capture" className="sr-only">{heading ? "Your answer" : "Save a thought or a link"}</label>
+      <textarea id="capture" name="text" rows={2} required={!picture} placeholder={heading ? "A few words are enough" : "Write a thought or paste a link"}
         className="block w-full resize-none rounded-t-panel bg-transparent px-4 pt-3.5 pb-2 placeholder:text-quiet placeholder:opacity-100 field-sizing-content" onKeyDown={submitOnEnter}
         onPaste={(e) => {
           const file = [...e.clipboardData.files].find((f) => f.type.startsWith("image/"));

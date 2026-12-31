@@ -1,13 +1,15 @@
 "use client";
 import { arrange } from "@keepmarble/marbles/arrange";
-import type { GlassColour } from "@keepmarble/ui";
+import { glass, type GlassColour } from "@keepmarble/ui";
 import { useLiveQuery } from "dexie-react-hooks";
-import { LayoutGrid, List, Lock, LockOpen, Pin, PinOff, RotateCcw, Search, Trash2, type LucideIcon } from "lucide-react";
+import { LayoutGrid, List, Lock, LockOpen, Pin, PinOff, RotateCcw, Search, Share2, Trash2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, type Ref } from "react";
+import { useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
 import { bagName, isDue, marbleOf, marbleOfBag, nameOf, wordsFor } from "@/lib/marble-of";
+import { greeting, weekBounds, weekLine } from "@/lib/kind-words";
 import { useNow } from "@/lib/preferences";
+import { hostOf, sourceOf, sources, type Source } from "@/lib/source";
 import type { LocalNote } from "@/local/db";
 import { deleteForGood, editNote, moveToBin, restore, searchLocal } from "@/local/notes";
 import { notesWithTopics } from "@/local/topics";
@@ -15,9 +17,12 @@ import { TopicDot } from "./brand";
 import { Capture } from "./capture";
 import { Confirm } from "./confirm";
 import { MarbleTray, type MarbleTrayHandle } from "./marble-tray";
+import { useMeaning } from "./meaning";
 import { NoteImage } from "./note-image";
 import { useRelated } from "./related";
+import { ShareTopic } from "./share";
 import { useStore } from "./store";
+import { Toast, useToast } from "./toast";
 
 export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
   const { db, base } = useStore();
@@ -31,13 +36,22 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
   const [topic, setTopic] = useState<string | null>(null);
   const [bagId, setBagId] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
-  const [said, setSaid] = useState("");
+  const [kind, setKind] = useState<Source | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const toast = useToast();
+  const setSaid = toast.show;
   const [deleting, setDeleting] = useState<LocalNote | null>(null);
   const all = useLiveQuery(() => notesWithTopics(db), [db]);
+  const me = useLiveQuery(async () => (await db.me.get("me"))?.name ?? "", [db]) ?? "";
   const related = useRelated(focused);
+  const meaning = useMeaning(inBin ? "" : query);
 
-  const { notes, shown, bag, bags, topics } = useMemo(() => {
-    const found = searchLocal((all ?? []).filter((n) => Boolean(n.deleted_at) === inBin), query);
+  const { notes, shown, bag, bags, topics, kinds, similar } = useMemo(() => {
+    const here0 = (all ?? []).filter((n) => Boolean(n.deleted_at) === inBin);
+    const matching = searchLocal(here0, query);
+    const kindCounts = new Map<Source, number>();
+    for (const n of matching) kindCounts.set(sourceOf(n), (kindCounts.get(sourceOf(n)) ?? 0) + 1);
+    const found = kind && kindCounts.has(kind) ? matching.filter((n) => sourceOf(n) === kind) : matching;
     const names = new Map<string, { colour: GlassColour; count: number }>();
     for (const { marks } of found) if (marks?.topic) names.set(marks.topic.name, { colour: marks.topic.colour, count: (names.get(marks.topic.name)?.count ?? 0) + 1 });
     const here = topic && names.has(topic) ? found.filter((n) => n.marks?.topic?.name === topic) : found;
@@ -51,9 +65,11 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
       shown: [...inside.singles.map((i) => marbleOf(i.note, now)), ...inside.bags.map(marbleOfBag)],
       bag: open,
       bags: open ? [] : parts.bags,
+      kinds: [...kindCounts],
+      similar: meaning.filter((id) => !matching.some((n) => n.id === id)).flatMap((id) => here0.find((n) => n.id === id) ?? []),
       topics: [...names].sort(([a], [b]) => a.localeCompare(b)),
     };
-  }, [all, inBin, query, topic, bagId, now]);
+  }, [all, inBin, query, topic, kind, meaning, bagId, now]);
 
   const pin = (n: LocalNote) => {
     void editNote(db, n.id, { is_pinned: !n.is_pinned });
@@ -61,8 +77,9 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
   };
   const bin = (n: LocalNote) => {
     void moveToBin(db, n.id);
-    setSaid(`Moved ${nameOf(n)} to the bin`);
+    setSaid(`Moved ${nameOf(n)} to the bin`, () => void restore(db, n.id));
   };
+  const topicId = useLiveQuery(async () => (topic ? (await db.topics.toArray()).find((t) => t.name === topic)?.id : undefined), [db, topic]);
   const open = (id: string) => (id.startsWith("bag:") ? setBagId(id) : router.push(`${base}/note?id=${id}`));
 
   const actionsFor = (n: LocalNote): Action[] => {
@@ -80,7 +97,12 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-      <h1 className="text-2xl">{inBin ? "Bin" : "Tray"}</h1>
+      {inBin ? <h1 className="text-2xl">Bin</h1> : base === "/demo" ? <h1 className="text-2xl">Tray</h1> : (
+        <header>
+          <h1 className="text-3xl tracking-[-0.025em]">{greeting(now, me)}</h1>
+          {all && <p className="mt-1 text-quiet">{weekLine(all.filter((n) => !n.deleted_at).length, all.filter((n) => !n.deleted_at && Date.parse(n.created_at) >= weekBounds(now)[0]!).length)}</p>}
+        </header>
+      )}
       {!inBin && <Capture onSaved={setSaid} />}
       {shown.length > 0 && (
         <MarbleTray ref={picture} marbles={shown} focused={focused} related={related} onOpen={open} className={`rounded-panel ${shown.length > 12 ? "h-56 md:h-60" : "h-40"}`}
@@ -100,7 +122,6 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
         <button className="icon-btn" aria-pressed={view === "grid"} aria-label="Show as a grid" onClick={() => setView("grid")}><LayoutGrid size={18} strokeWidth={1.75} aria-hidden /></button>
         <button className="btn" onClick={() => { setInBin(!inBin); setBagId(null); setTopic(null); }}>{inBin ? "Back to the tray" : "Open the bin"}</button>
       </div>
-      <p role="status" className="sr-only">{said}</p>
       {topics.length > 0 && (
         <ul aria-label="Topics" className="-mx-1 flex flex-wrap gap-1">
           <li><button className="chip" aria-pressed={topic === null} onClick={() => { setTopic(null); setBagId(null); }}>All</button></li>
@@ -111,6 +132,15 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
           ))}
         </ul>
       )}
+      {kinds.length > 1 && (
+        <ul aria-label="Kinds" className="-mx-1 -mt-3 flex flex-wrap gap-1">
+          {kinds.map(([k, count]) => {
+            const { many, icon: Icon } = sources[k];
+            return <li key={k}><button className="chip" aria-pressed={kind === k} onClick={() => { setKind(kind === k ? null : k); setBagId(null); }}><Icon size={15} strokeWidth={1.75} aria-hidden />{many}<span className="tabular-nums opacity-80">{count}</span></button></li>;
+          })}
+        </ul>
+      )}
+      {topic && base === "/app" && !inBin && <button className="btn self-start" onClick={() => setSharing(true)}><Share2 size={16} aria-hidden />Share {topic}</button>}
       {bag && (
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="font-semibold">{bagName(bag)}</h2>
@@ -122,14 +152,24 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
           {bags.map((b) => <li key={b.id}><button className="btn" onClick={() => setBagId(b.id)}>{bagName(b)}</button></li>)}
         </ul>
       )}
-      {all && notes.length === 0 && (
+      {all && notes.length === 0 && similar.length === 0 && (
         <p className="py-10 text-center text-quiet">
-          {query ? "No notes match. Try fewer words." : inBin ? "The bin is empty." : "Nothing here yet. Save your first thought above."}
+          {query ? "No notes match. Try fewer words." : inBin ? "The bin is empty." : "Your tray is empty, for now. Write one line above: a plan, a link, something someone said."}
         </p>
       )}
       <ul aria-label={inBin ? "Notes in the bin" : "Notes"} className={view === "grid" ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" : "panel divide-y divide-line"}>
         {notes.map((n) => <NoteItem key={n.id} note={n} href={`${base}/note?id=${n.id}`} grid={view === "grid"} now={now} onFocus={setFocused} actions={actionsFor(n)} />)}
       </ul>
+      {similar.length > 0 && (
+        <section aria-labelledby="similar">
+          <h2 id="similar" className="mb-3 font-semibold">Close in meaning</h2>
+          <ul aria-label="Close in meaning" className={view === "grid" ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" : "panel divide-y divide-line"}>
+            {similar.map((n) => <NoteItem key={n.id} note={n} href={`${base}/note?id=${n.id}`} grid={view === "grid"} now={now} onFocus={setFocused} actions={actionsFor(n)} />)}
+          </ul>
+        </section>
+      )}
+      {sharing && topicId && topic && <ShareTopic topicId={topicId} name={topic} onClose={() => setSharing(false)} />}
+      <Toast {...toast} />
       {deleting && (
         <Confirm title="Delete this note for good?" detail={`“${nameOf(deleting)}” will be removed from every device. This cannot be undone.`}
           action="Delete for good" onClose={() => setDeleting(null)}
@@ -148,7 +188,8 @@ interface ItemProps { note: LocalNote; href: string; grid: boolean; now: number;
 const day = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
 
 function NoteItem({ note: n, href, grid, now, onFocus, actions }: ItemProps) {
-  const facts = [...wordsFor(n, now), ...(n.site_name ? [n.site_name] : [])];
+  const source = sourceOf(n), SourceIcon = sources[source].icon;
+  const facts = [...wordsFor(n, now), ...(n.site_name && !grid ? [n.site_name] : [])];
   const text = n.summary || n.body_text;
   const title = <Link href={href} className={`font-semibold wrap-anywhere hover:underline ${grid ? "" : "md:truncate"}`}>{nameOf(n)}</Link>;
   const buttons = (
@@ -180,6 +221,11 @@ function NoteItem({ note: n, href, grid, now, onFocus, actions }: ItemProps) {
   return (
     <li {...focus} className="panel flex min-w-0 flex-col transition-shadow hover:shadow-(--lift)">
       {n.kind === "image" && <NoteImage noteId={n.id} alt="" className="max-h-48 w-full rounded-t-[9px] object-cover" />}
+      {n.url && (
+        <div className="cover" style={{ "--dot": n.marks?.topic ? glass[n.marks.topic.colour] : "var(--edge)" } as CSSProperties}>
+          <SourceIcon size={18} strokeWidth={1.75} aria-hidden /><span className="truncate">{n.site_name || hostOf(n.url)}</span><span className="ml-auto text-quiet">{sources[source].one}</span>
+        </div>
+      )}
       <div className="flex flex-1 flex-col gap-1 px-4 pt-3.5">
         {title}
         {text && <p className="line-clamp-3 text-sm wrap-anywhere text-quiet">{text}</p>}
