@@ -19,11 +19,11 @@ Phases run in order. A phase is done only when every gate box is ticked, with re
 - [x] **Gate:** link fetcher passes the blocked address and redirect list
 
 ## Phase 2: Marbles, demo and tour
-- [ ] Solver, renderer, list equivalent, command palette, landing page, demo, tour
-- [ ] **Gate:** solver tests pass
-- [ ] **Gate:** profile shows 60 marbles at 60 fps on a laptop
-- [ ] **Gate:** Playwright completes the tour by keyboard alone
-- [ ] **Gate:** no serious axe issues
+- [x] Solver, renderer, list equivalent, command palette, landing page, demo, tour (three of six steps, decision 0006)
+- [x] **Gate:** solver tests pass
+- [x] **Gate:** profile shows 60 marbles at 60 fps on a laptop
+- [x] **Gate:** Playwright completes the tour by keyboard alone
+- [x] **Gate:** no serious axe issues
 
 ## Phase 3: Ask
 - [ ] Topics, related notes, router, answers, citations, web section, usage page, evals
@@ -33,6 +33,7 @@ Phases run in order. A phase is done only when every gate box is ticked, with re
 
 ## Phase 4: Time
 - [ ] Reminders, push, inbox, snooze, quiet hours, deletion rules
+- [ ] Tour steps for reminders and deletion rules; the clock drop zone; keyboard tour test again
 - [ ] **Gate:** date tests pass
 - [ ] **Gate:** killing the dispatcher midway loses no reminder and shows no duplicate
 - [ ] **Gate:** >= 95% of 200 test pushes sent within 90 s
@@ -44,6 +45,7 @@ Phases run in order. A phase is done only when every gate box is ticked, with re
 
 ## Phase 6: Brief
 - [ ] Feeds, ranking, brief, controls, resurfacing, weekly review
+- [ ] Tour step for the brief and widget; keyboard tour test again
 - [ ] **Gate:** every item names an existing note and a working source
 - [ ] **Gate:** switching off stops a queued brief; no matching news sends nothing
 

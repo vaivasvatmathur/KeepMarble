@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 1 is done, except Google sign-in, which waits for a client ID. **Next:** Phase 2, marbles.
+**Current phase:** 2 is done, with three of the six tour steps (decision 0006). Google sign-in waits for a client ID. **Next:** Phase 3, Ask.
 
 ## Results (2026-12-31, on the development PC)
 
@@ -10,19 +10,33 @@
 | 1: offline note reaches a second browser | Passed, Playwright in Edge against the production build |
 | 1: A and B are isolated in every table | Passed, 306 pgTAP checks. Two holes made on purpose were caught |
 | 1: link fetcher refuses blocked addresses and redirects | Passed, 74 checks |
+| 2: solver tests | Passed, 58 tests in `packages/marbles` |
+| 2: 60 marbles at 60 fps on a laptop | Passed: 60.0 fps, p95 17.0 ms, worst of 720 frames 18.9 ms, about 4 ms of main-thread work a frame |
+| 2: tour by keyboard alone | Passed, for the three steps that exist |
+| 2: no serious axe issues | Passed, no axe issues on any page, both themes |
 
-Also passing: 121 unit tests, and 13 browser tests run three times each with no failure. Those include axe in both themes, four widths, 200% text and a keyboard-only journey.
+**How the frame rate was measured:** visible Edge window, 1280 x 800, Intel Arc integrated graphics, Core Ultra 9 185H, 60 Hz screen, pointer events sent every frame for 12 s. **With the CPU slowed 4x it fell to 44.5 fps** (p95 46 ms), so slow phones may drop frames.
+
+The marbles code is under the 60 KB limit (21.8 KB compressed when first measured; a test checks the limit).
+
+Also passing: 191 unit tests, 306 database checks, and 26 browser tests run three times each. Those include four widths, 200% text, reduced motion, no WebGL, and that the demo sends nothing out.
+
+**One failure on the way:** in the first triple run, "deleting for good" failed once in three. Cause: the test took a note leaving the tray (moved to the bin) for a deleted note. Forcing that order reproduced the failure. The test now checks the bin state first, then the deletion.
 
 ## Not verified
 - CI has never run; there is no GitHub repository yet.
 - Browser tests ran only in Edge. Firefox and WebKit are due in Phase 8.
 - Google sign-in, and anything on a hosted Supabase project.
-- Installing the web app on a real phone.
+- Installing the web app, touch, and tilting the marbles on a real phone.
+- A real screen reader. Only axe and keyboard tests ran.
 - Transparency and always-on-bottom of the widget on Windows 11.
 
 ## Known limits
 - After permanent deletion, the browser removes files from Storage. If it closes at that moment, the file stays. Phase 4 adds the server queue.
 - The bin does not empty itself after 7 days until Phase 4.
+- Real notes are clear glass marbles until topics arrive in Phase 3. Only the demo shows topic colours, glow and clouding.
+- Ask matches words, not meaning, until Phase 3.
+- Another open browser learns about a change within about 20 seconds, or when its tab is opened again.
 - Saved links to private notes are not visited, so they get no title.
 
 ## Machine (checked 2026-12-31)
