@@ -1,6 +1,6 @@
 export interface NoteSource { number: number; noteId: string; title: string; text: string }
 export interface WebSource { number: number; url: string; title: string; text: string }
-export type Outcome = "answered" | "not_covered" | "no_model" | "cut_off" | "limit" | "no_search" | "failed"
+export type Outcome = "answered" | "not_covered" | "no_model" | "cut_off" | "limit" | "no_search" | "failed" | "busy"
   /** Found on this device only, such as a note that has not synced yet. */
   | "matched";
 export interface Part<S> {
@@ -28,6 +28,7 @@ export async function readPart<S>(url: string, body: object, show: (part: Part<S
   let part: Part<S> = emptyPart;
   try {
     const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    if (res.status === 429) part = { ...part, outcome: "busy" };
     if (!res.ok || !res.body) throw new Error(`${url} answered ${res.status}`);
     const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
     for (let rest = ""; ; ) {

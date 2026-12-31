@@ -31,6 +31,8 @@ export interface FetchPageOptions {
   /** Tests only: ports besides 80 and 443. */
   extraPorts?: readonly number[];
   ms?: number;
+  /** What to accept. A web page by default. */
+  type?: RegExp;
 }
 
 const systemResolve: Resolver = (hostname) => dnsLookup(hostname, { all: true, verbatim: true });
@@ -108,7 +110,7 @@ export async function fetchPage(
       const res = await request(url, {
         dispatcher: agent,
         signal,
-        headers: { accept: "text/html,application/xhtml+xml", "user-agent": "LinkPreview/1.0" },
+        headers: { accept: options.type ? "*/*" : "text/html,application/xhtml+xml", "user-agent": "LinkPreview/1.0" },
       });
       const location = res.headers.location;
       if (res.statusCode >= 300 && res.statusCode < 400 && typeof location === "string") {
@@ -118,7 +120,7 @@ export async function fetchPage(
       }
       if (res.statusCode !== 200) throw new FetchPageError("http_error");
       const type = String(res.headers["content-type"] ?? "");
-      if (!/^(text\/html|application\/xhtml\+xml)\b/i.test(type)) throw new FetchPageError("not_html");
+      if (!(options.type ?? /^(text\/html|application\/xhtml\+xml)\b/i).test(type)) throw new FetchPageError("not_html");
       if (Number(res.headers["content-length"] ?? 0) > limits.bytes) throw new FetchPageError("too_large");
       const body = await readLimited(res.body);
       const charset = /charset="?([\w-]+)/i.exec(type)?.[1] ?? "utf-8";

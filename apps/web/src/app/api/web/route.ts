@@ -1,18 +1,16 @@
 import { answer, fitSources } from "@keepmarble/ai";
 import { z } from "zod";
-import { isSameOrigin } from "@/lib/same-origin";
-import { supabaseServer } from "@/lib/supabase-server";
 import { router, searchWeb, streamLines } from "@/server/ai";
+import { guard } from "@/server/guard";
 
 const input = z.object({ query: z.string().trim().min(1).max(200), messageId: z.uuid().nullable() });
 
 /** Searches with exactly the words the person approved. No note text comes near this route. */
 export async function POST(request: Request) {
-  if (!isSameOrigin(request)) return Response.json({ error: "Not allowed" }, { status: 403 });
+  const supabase = await guard(request, "web");
+  if (supabase instanceof Response) return supabase;
   const body = input.safeParse(await request.json().catch(() => null));
   if (!body.success) return Response.json({ error: "Write a search of up to 200 characters" }, { status: 400 });
-  const supabase = await supabaseServer();
-  if (!(await supabase.auth.getClaims()).data?.claims) return Response.json({ error: "Sign in first" }, { status: 401 });
   const search = searchWeb;
   const { query, messageId } = body.data;
 

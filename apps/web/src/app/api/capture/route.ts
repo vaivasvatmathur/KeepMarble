@@ -1,7 +1,6 @@
 import { readCapture } from "@keepmarble/core";
 import { z } from "zod";
-import { isSameOrigin } from "@/lib/same-origin";
-import { supabaseServer } from "@/lib/supabase-server";
+import { guard } from "@/server/guard";
 
 const input = z.object({
   idempotencyKey: z.uuid(),
@@ -11,13 +10,14 @@ const input = z.object({
 
 /** Saves one note. The key is also its ID, so a repeat returns the same note. */
 export async function POST(request: Request) {
-  if (!isSameOrigin(request)) return Response.json({ error: "Not allowed" }, { status: 403 });
+  const supabase = await guard(request, "capture");
+  if (supabase instanceof Response) return supabase;
   const body = input.safeParse(await request.json().catch(() => null));
   const parsed = body.success ? readCapture(body.data.text) : null;
   if (!body.success || !parsed) return Response.json({ error: "Send some text to save" }, { status: 400 });
   const { idempotencyKey: id, isPrivate } = body.data;
   const now = new Date().toISOString();
-  const { data, error } = await (await supabaseServer()).rpc("push_note", {
+  const { data, error } = await supabase.rpc("push_note", {
     p_note_id: id,
     p_edit_id: id,
     p_base_edit_id: null,

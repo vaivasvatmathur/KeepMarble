@@ -52,6 +52,9 @@ export interface LocalFile {
 export interface LocalTopic { id: string; name: string; colour: GlassColour }
 export interface LocalNoteTopic { noteId: string; topicId: string }
 
+/** The person, as far as this device knows. */
+export interface Me { key: "me"; name: string; welcomed: boolean }
+
 export class LocalDb extends Dexie {
   notes!: EntityTable<LocalNote, "id">;
   outbox!: EntityTable<OutboxEntry, "seq">;
@@ -59,6 +62,7 @@ export class LocalDb extends Dexie {
   files!: EntityTable<LocalFile, "id">;
   topics!: EntityTable<LocalTopic, "id">;
   noteTopics!: EntityTable<LocalNoteTopic, "noteId">;
+  me!: EntityTable<Me, "key">;
   meta!: EntityTable<{ key: string; value: number }, "key">;
 
   /** One database per person, so two accounts in one browser never mix. */
@@ -72,5 +76,6 @@ export class LocalDb extends Dexie {
     });
     this.version(2).stores({ files: "id, noteId" });
     this.version(3).stores({ topics: "id", noteTopics: "noteId, topicId" });
+    this.version(4).stores({ me: "key" });
   }
 }
