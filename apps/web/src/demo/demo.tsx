@@ -1,0 +1,49 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Ask } from "@/components/ask";
+import type { MarbleTrayHandle } from "@/components/marble-tray";
+import { StoreContext, type Store } from "@/components/store";
+import { Tray } from "@/components/tray";
+import { LocalDb } from "@/local/db";
+import { preparedAnswers, sampleNotes } from "./sample";
+
+async function fill(db: LocalDb, again = false): Promise<void> {
+  await db.transaction("rw", db.notes, db.outbox, db.files, db.meta, async () => {
+    if (!again && (await db.meta.get("filled"))) return;
+    await Promise.all([db.notes.clear(), db.outbox.clear(), db.files.clear(), db.meta.clear()]);
+    await db.notes.bulkAdd(sampleNotes(Date.now()));
+    await db.meta.put({ key: "filled", value: 1 });
+  });
+}
+
+/** The real app parts on a local database. Nothing here can reach the server. */
+export function DemoFrame({ children }: { children: ReactNode }) {
+  const store = useMemo<Store>(() => ({ db: new LocalDb("demo"), base: "/demo", email: "", sync: "device", signOut: async () => {} }), []);
+  const [ready, setReady] = useState(false);
+  useEffect(() => void fill(store.db).then(() => setReady(true)), [store]);
+  return (
+    <StoreContext value={store}>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-raised px-4 py-3 md:px-8">
+        <p><strong>Sample tray.</strong> Everything you do here stays on this device.</p>
+        <div className="flex flex-wrap gap-2">
+          <button className="btn" onClick={() => void fill(store.db, true)}>Start over</button>
+          <Link href="/app" className="btn">Use your own tray</Link>
+        </div>
+      </header>
+      <main className="p-4 md:p-8">{ready ? children : <p className="text-quiet">Setting out the marbles…</p>}</main>
+    </StoreContext>
+  );
+}
+
+export function Demo() {
+  const marbles = useRef<MarbleTrayHandle>(null);
+  return (
+    <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <Tray marbles={marbles} />
+      <section aria-label="Ask" className="panel self-start p-4 xl:sticky xl:top-8">
+        <Ask prepared={preparedAnswers} onSources={(ids) => marbles.current?.roll(ids)} />
+      </section>
+    </div>
+  );
+}

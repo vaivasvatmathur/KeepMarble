@@ -1,21 +1,25 @@
 "use client";
 import { useLiveQuery } from "dexie-react-hooks";
-import { Inbox, Settings } from "lucide-react";
+import { Inbox, MessageCircleQuestion, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import type { Notice } from "@/local/db";
+import { Palette } from "./palette";
 import { useStore, type SyncState } from "./store";
+import { Tour } from "./tour";
 
-// Ask, Today and Brief join this list when they work.
+// Today and Brief join this list when they work.
 const places = [
   { href: "/app", label: "Tray", icon: Inbox },
+  { href: "/app/ask", label: "Ask", icon: MessageCircleQuestion },
   { href: "/app/settings", label: "Settings", icon: Settings },
 ];
 const syncText: Record<SyncState, string> = {
   saved: "All changes saved",
   saving: "Saving…",
   offline: "Offline. Changes are kept on this device.",
+  device: "Kept on this device only.",
   problem: "Not synced yet. We will keep trying.",
 };
 const noticeText = ({ kind, title }: Notice) => {
@@ -42,7 +46,11 @@ export function Shell({ children }: { children: ReactNode }) {
         ))}
       </nav>
       <div className="min-w-0 flex-1">
-        <p role="status" className="px-4 pt-3 text-sm text-quiet md:px-8">{syncText[sync]}</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-4 px-4 pt-3 md:px-8">
+          <p role="status" className="text-sm text-quiet">{syncText[sync]}</p>
+          <Palette />
+        </div>
+        <Tour />
         {notices.length > 0 && (
           <ul aria-label="Notices" className="mx-4 mt-3 flex flex-col gap-2 md:mx-8">
             {notices.map((n) => (

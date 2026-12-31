@@ -1,81 +1,91 @@
 "use client";
+import { arrange } from "@keepmarble/marbles/arrange";
 import { useLiveQuery } from "dexie-react-hooks";
 import { LayoutGrid, List, Lock, LockOpen, Pin, PinOff, RotateCcw, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState, type FormEvent, type KeyboardEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useMemo, useRef, useState, type Ref } from "react";
+import { bagName, isDue, marbleOf, marbleOfBag, nameOf, wordsFor } from "@/lib/marble-of";
+import { useNow } from "@/lib/preferences";
 import type { LocalNote } from "@/local/db";
-import { capture, deleteForGood, editNote, moveToBin, restore, searchLocal } from "@/local/notes";
-import { ImageError, shrinkImage } from "@/local/files";
+import { deleteForGood, editNote, moveToBin, restore, searchLocal } from "@/local/notes";
+import { Capture } from "./capture";
 import { Confirm } from "./confirm";
+import { MarbleTray, type MarbleTrayHandle } from "./marble-tray";
 import { NoteImage } from "./note-image";
 import { useStore } from "./store";
 
-const nameOf = (n: LocalNote) => n.title || n.url || n.body_text.slice(0, 80) || (n.kind === "image" ? "Picture" : "Untitled note");
-
-export function Tray() {
-  const { db } = useStore();
+export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
+  const { db, base } = useStore();
+  const router = useRouter();
+  const now = useNow();
+  const own = useRef<MarbleTrayHandle>(null);
+  const picture = marbles ?? own;
   const [view, setView] = useState<"grid" | "list">("grid");
   const [inBin, setInBin] = useState(false);
   const [query, setQuery] = useState("");
-  const [isPrivate, setIsPrivate] = useState(false);
-  const [picture, setPicture] = useState<File | null>(null);
-  const [problem, setProblem] = useState("");
+  const [bagId, setBagId] = useState<string | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
   const [said, setSaid] = useState("");
   const [deleting, setDeleting] = useState<LocalNote | null>(null);
-  const all = useLiveQuery(() => db.notes.orderBy("updated_at").reverse().toArray(), [db]);
-  const here = (all ?? []).filter((n) => Boolean(n.deleted_at) === inBin);
-  const notes = query.trim() ? searchLocal(here, query) : [...here].sort((a, b) => Number(b.is_pinned) - Number(a.is_pinned));
+  const all = useLiveQuery(() => db.notes.toArray(), [db]);
 
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setProblem("");
-    try {
-      const image = picture ? await shrinkImage(picture) : undefined;
-      const note = await capture(db, String(new FormData(form).get("text")), { isPrivate, ...(image ? { image } : {}) });
-      if (!note) return;
-      form.reset();
-      setPicture(null);
-      setSaid(`Saved ${nameOf(note)}`);
-    } catch (error) {
-      if (!(error instanceof ImageError)) throw error;
-      setProblem(error.message);
-    }
-  }
-  const submitOnEnter = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) e.currentTarget.form?.requestSubmit();
+  const { notes, shown, bag, bags } = useMemo(() => {
+    const here = searchLocal((all ?? []).filter((n) => Boolean(n.deleted_at) === inBin), query);
+    const parts = arrange(here.map((note) => ({
+      note, id: note.id, topic: note.marks?.topic?.name ?? null, due: isDue(note, now), pinned: note.is_pinned, updated: note.updated_at,
+    })));
+    const open = parts.bags.find((b) => b.id === bagId);
+    const inside = open ? arrange(open.items) : parts;
+    return {
+      notes: inside.order.map((i) => i.note),
+      shown: [...inside.singles.map((i) => marbleOf(i.note, now)), ...inside.bags.map(marbleOfBag)],
+      bag: open,
+      bags: open ? [] : parts.bags,
+    };
+  }, [all, inBin, query, bagId, now]);
+
+  const pin = (n: LocalNote) => {
+    void editNote(db, n.id, { is_pinned: !n.is_pinned });
+    setSaid(`${n.is_pinned ? "Unpinned" : "Pinned"} ${nameOf(n)}`);
   };
+  const bin = (n: LocalNote) => {
+    void moveToBin(db, n.id);
+    setSaid(`Moved ${nameOf(n)} to the bin`);
+  };
+  const open = (id: string) => (id.startsWith("bag:") ? setBagId(id) : router.push(`${base}/note?id=${id}`));
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
       <h1 className="text-2xl font-semibold">{inBin ? "Bin" : "Tray"}</h1>
-      {!inBin && (
-        <form onSubmit={save} className="panel flex flex-col gap-3 p-4">
-          <label htmlFor="capture" className="font-semibold">Save a thought or a link</label>
-          <textarea id="capture" name="text" rows={2} required={!picture} className="field" onKeyDown={submitOnEnter}
-            onPaste={(e) => { const file = [...e.clipboardData.files].find((f) => f.type.startsWith("image/")); if (file) { e.preventDefault(); setPicture(file); } }} />
-          <div className="flex flex-wrap items-center gap-3">
-            <label htmlFor="picture">Picture (optional)</label>
-            <input id="picture" type="file" accept="image/*" className="max-w-full min-h-11" key={picture ? "set" : "empty"} onChange={(e) => setPicture(e.target.files?.[0] ?? null)} />
-            {picture && <p>{picture.name} is ready. <button type="button" className="underline" onClick={() => setPicture(null)}>Remove it</button></p>}
-          </div>
-          {problem && <p role="alert" className="text-alert">{problem}</p>}
-          <div className="flex flex-wrap items-center gap-4">
-            <button className="btn btn-primary">Save note</button>
-            <label className="flex min-h-11 items-center gap-2">
-              <input type="checkbox" className="size-5" checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)} />
-              Private
-            </label>
-          </div>
-        </form>
+      {!inBin && <Capture onSaved={setSaid} />}
+      {shown.length > 0 && (
+        <MarbleTray ref={picture} marbles={shown} focused={focused} onOpen={open} className={`border-b-2 border-line ${shown.length > 12 ? "h-64 md:h-80" : "h-40"}`}
+          {...(inBin ? {} : { onZone: (id: string, zone: "pin" | "bin") => {
+            const n = notes.find((o) => o.id === id);
+            if (!n) return;
+            if (zone === "bin") bin(n);
+            else if (!n.is_pinned) pin(n);
+          } })} />
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <input type="search" aria-label="Search notes" placeholder="Search notes" value={query} onChange={(e) => setQuery(e.target.value)} className="field min-w-[min(12rem,100%)] flex-1" />
+        <input type="search" aria-label="Search notes" placeholder="Search notes" value={query} onChange={(e) => { setQuery(e.target.value); setBagId(null); }} className="field min-w-[min(12rem,100%)] flex-1" />
         <button className="icon-btn" aria-pressed={view === "list"} aria-label="Show as a list" onClick={() => setView("list")}><List size={20} aria-hidden /></button>
         <button className="icon-btn" aria-pressed={view === "grid"} aria-label="Show as a grid" onClick={() => setView("grid")}><LayoutGrid size={20} aria-hidden /></button>
-        <button className="btn" onClick={() => setInBin(!inBin)}>{inBin ? "Back to the tray" : "Open the bin"}</button>
+        <button className="btn" onClick={() => { setInBin(!inBin); setBagId(null); }}>{inBin ? "Back to the tray" : "Open the bin"}</button>
       </div>
       <p role="status" className="sr-only">{said}</p>
+      {bag && (
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="font-semibold">{bagName(bag)}</h2>
+          <button className="btn" onClick={() => setBagId(null)}>Show all notes</button>
+        </div>
+      )}
+      {bags.length > 0 && (
+        <ul aria-label="Bags" className="flex flex-wrap gap-2">
+          {bags.map((b) => <li key={b.id}><button className="btn" onClick={() => setBagId(b.id)}>{bagName(b)}</button></li>)}
+        </ul>
+      )}
       {all && notes.length === 0 && (
         <p className="text-quiet">
           {query ? "No notes match. Try fewer words." : inBin ? "The bin is empty." : "Nothing here yet. Save your first thought above."}
@@ -84,13 +94,12 @@ export function Tray() {
       <ul aria-label={inBin ? "Notes in the bin" : "Notes"} className={view === "grid" ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" : "flex flex-col gap-2"}>
         {notes.map((n) => {
           const name = nameOf(n);
+          const facts = wordsFor(n, now);
           return (
-            <li key={n.id} className="panel flex min-w-0 flex-col gap-2 p-4">
-              <Link href={`/app/note?id=${n.id}`} className="font-semibold wrap-anywhere hover:underline">{name}</Link>
+            <li key={n.id} className="panel flex min-w-0 flex-col gap-2 p-4" onFocus={() => setFocused(n.id)} onBlur={() => setFocused(null)}>
+              <Link href={`${base}/note?id=${n.id}`} className="font-semibold wrap-anywhere hover:underline">{name}</Link>
               {n.kind === "image" && <NoteImage noteId={n.id} alt="" className="max-h-48 w-full rounded-panel object-cover" />}
-              {(n.is_pinned || n.is_private) && (
-                <p className="text-sm text-quiet">{[n.is_pinned && "Pinned", n.is_private && "Private"].filter(Boolean).join(" · ")}</p>
-              )}
+              {facts.length > 0 && <p className="text-sm text-quiet">{facts.join(" · ")}</p>}
               {n.site_name && <p className="text-sm text-quiet">{n.site_name}</p>}
               {(n.summary || n.body_text) && <p className="line-clamp-3 text-sm wrap-anywhere text-quiet">{n.summary || n.body_text}</p>}
               <div className="mt-auto -mb-2 -ml-2 flex flex-wrap">
@@ -101,13 +110,13 @@ export function Tray() {
                   </>
                 ) : (
                   <>
-                    <button className="icon-btn" aria-label={`${n.is_pinned ? "Unpin" : "Pin"} ${name}`} onClick={() => void editNote(db, n.id, { is_pinned: !n.is_pinned })}>
+                    <button className="icon-btn" data-tour="pin" aria-label={`${n.is_pinned ? "Unpin" : "Pin"} ${name}`} onClick={() => pin(n)}>
                       {n.is_pinned ? <PinOff size={18} aria-hidden /> : <Pin size={18} aria-hidden />}
                     </button>
                     <button className="icon-btn" aria-label={`Make ${name} ${n.is_private ? "not private" : "private"}`} onClick={() => void editNote(db, n.id, { is_private: !n.is_private })}>
                       {n.is_private ? <LockOpen size={18} aria-hidden /> : <Lock size={18} aria-hidden />}
                     </button>
-                    <button className="icon-btn" aria-label={`Move ${name} to the bin`} onClick={() => { void moveToBin(db, n.id); setSaid(`Moved ${name} to the bin`); }}><Trash2 size={18} aria-hidden /></button>
+                    <button className="icon-btn" aria-label={`Move ${name} to the bin`} onClick={() => bin(n)}><Trash2 size={18} aria-hidden /></button>
                   </>
                 )}
               </div>
@@ -118,7 +127,11 @@ export function Tray() {
       {deleting && (
         <Confirm title="Delete this note for good?" detail={`“${nameOf(deleting)}” will be removed from every device. This cannot be undone.`}
           action="Delete for good" onClose={() => setDeleting(null)}
-          onConfirm={() => { void deleteForGood(db, deleting.id); setSaid("Note deleted for good"); }} />
+          onConfirm={() => {
+            if (typeof picture === "object") picture?.current?.shatter(deleting.id);
+            void deleteForGood(db, deleting.id);
+            setSaid("Note deleted for good");
+          }} />
       )}
     </div>
   );

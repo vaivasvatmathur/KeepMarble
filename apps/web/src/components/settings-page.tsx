@@ -3,6 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useState, useSyncExternalStore } from "react";
 import { Confirm } from "./confirm";
 import { useStore } from "./store";
+import { setTourStep } from "./tour";
 
 const themes = [["system", "Same as this device"], ["light", "Light"], ["dark", "Dark"]] as const;
 const onTheme = (done: () => void) => {
@@ -33,6 +34,11 @@ export function SettingsPage() {
           </label>
         ))}
       </fieldset>
+      <section className="panel flex flex-col items-start gap-3 p-4">
+        <h2 className="font-semibold">Tour</h2>
+        <p>Learn the basics by doing them.</p>
+        <button className="btn" onClick={() => void setTourStep(db, 1)}>Start the tour</button>
+      </section>
       <section className="panel flex flex-col items-start gap-3 p-4">
         <h2 className="font-semibold">Account</h2>
         <p className="break-all">{email}</p>

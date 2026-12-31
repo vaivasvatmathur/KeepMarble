@@ -1,0 +1,131 @@
+"use client";
+import type { Marble, Tray } from "@keepmarble/marbles";
+import { Pin, Trash2 } from "lucide-react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import { useDark, useStillness, useTouch } from "@/lib/preferences";
+
+export interface MarbleTrayHandle {
+  shatter(id: string): void;
+  roll(ids: readonly string[]): void;
+}
+type Zone = "pin" | "bin";
+
+interface Props {
+  marbles: readonly Marble[];
+  focused?: string | null;
+  onOpen: (id: string) => void;
+  /** Without this, marbles can be moved but not dropped on an action. */
+  onZone?: (id: string, zone: Zone) => void;
+  largest?: number;
+  className?: string;
+  ref?: Ref<MarbleTrayHandle>;
+}
+
+type OrientationWithPermission = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> };
+
+/** The picture. Everything in it is also in the list beside it, so it is hidden from screen readers. */
+export function MarbleTray({ marbles, focused = null, onOpen, onZone, largest = 34, className = "", ref }: Props) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const overlay = useRef<HTMLDivElement>(null);
+  const zones = useRef<Partial<Record<Zone, HTMLElement | null>>>({});
+  const tray = useRef<Tray | null>(null);
+  const calls = useRef({ onOpen, onZone });
+  const latest = useRef({ marbles, dark: false });
+  const [dragging, setDragging] = useState(false);
+  const [tilting, setTilting] = useState(false);
+  const stillness = useStillness(), dark = useDark(), touch = useTouch();
+
+  useEffect(() => {
+    calls.current = { onOpen, onZone };
+    latest.current = { marbles, dark };
+  });
+
+  useEffect(() => {
+    let gone = false;
+    // Physics is decoration for the list, so it loads after the page can be used.
+    const load = async () => {
+      const { Tray } = await import("@keepmarble/marbles");
+      if (gone || !canvas.current || !overlay.current) return;
+      const made = new Tray({
+        canvas: canvas.current,
+        overlay: overlay.current,
+        stillness,
+        largest,
+        dark: latest.current.dark,
+        onOpen: (id) => calls.current.onOpen(id),
+        onDragStart: () => setDragging(Boolean(calls.current.onZone)),
+        onDragEnd: (id, { x, y }) => {
+          setDragging(false);
+          for (const zone of ["pin", "bin"] as const) {
+            const box = zones.current[zone]?.getBoundingClientRect();
+            if (box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) calls.current.onZone?.(id, zone);
+          }
+        },
+      });
+      made.setMarbles(latest.current.marbles);
+      tray.current = made;
+      canvas.current.dataset.ready = made.kind;
+      // For browser tests and the speed check, which need to know where a marble is.
+      Object.assign(canvas.current, { tray: made });
+    };
+    const idle = "requestIdleCallback" in window ? requestIdleCallback(() => void load(), { timeout: 1500 }) : setTimeout(() => void load(), 200);
+    return () => {
+      gone = true;
+      if ("cancelIdleCallback" in window) cancelIdleCallback(idle as number);
+      else clearTimeout(idle);
+      tray.current?.destroy();
+      tray.current = null;
+    };
+  }, [stillness, largest]);
+
+  useEffect(() => tray.current?.setMarbles(marbles), [marbles]);
+  useEffect(() => tray.current?.focus(focused), [focused]);
+  useEffect(() => tray.current?.setDark(dark), [dark]);
+  useImperativeHandle(ref, () => ({
+    shatter: (id) => tray.current?.shatter(id),
+    roll: (ids) => tray.current?.roll(ids),
+  }), []);
+
+  useEffect(() => {
+    if (!tilting) return;
+    let x = 0, y = 1;
+    const turned = (e: DeviceOrientationEvent) => {
+      const nx = Math.sin(((e.gamma ?? 0) * Math.PI) / 180), ny = Math.sin(((e.beta ?? 90) * Math.PI) / 180);
+      // Small shakes of the hand would keep the marbles awake.
+      if (Math.hypot(nx - x, ny - y) < 0.06) return;
+      [x, y] = [nx, ny];
+      tray.current?.tilt(x, y);
+    };
+    addEventListener("deviceorientation", turned);
+    return () => {
+      removeEventListener("deviceorientation", turned);
+      tray.current?.tilt(0, 1);
+    };
+  }, [tilting]);
+
+  async function toggleTilt() {
+    const ask = (DeviceOrientationEvent as OrientationWithPermission).requestPermission;
+    if (!tilting && ask && (await ask.call(DeviceOrientationEvent).catch(() => "denied")) !== "granted") return;
+    setTilting(!tilting);
+  }
+
+  const zone = (name: Zone) => (
+    <div ref={(el) => { zones.current[name] = el; }} className="flex flex-1 items-center justify-center gap-2 rounded-panel border border-dashed border-quiet bg-raised/90 py-4">
+      {name === "pin" ? <Pin size={18} /> : <Trash2 size={18} />}{name === "pin" ? "Drop to pin" : "Drop to bin"}
+    </div>
+  );
+  return (
+    <div className={`relative ${className}`}>
+      <div aria-hidden className="absolute inset-0 overflow-hidden">
+        <canvas ref={canvas} className="absolute inset-0 size-full touch-pan-y" />
+        <div ref={overlay} className="pointer-events-none absolute inset-0 overflow-hidden" />
+        {dragging && <div className="pointer-events-none absolute inset-x-3 top-3 flex gap-3">{zone("pin")}{zone("bin")}</div>}
+      </div>
+      {touch && !stillness && (
+        <button className="btn absolute top-2 right-2 text-sm" aria-pressed={tilting} onClick={() => void toggleTilt()}>
+          {tilting ? "Stop tilting" : "Tilt to roll"}
+        </button>
+      )}
+    </div>
+  );
+}

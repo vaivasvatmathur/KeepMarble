@@ -20,11 +20,11 @@ const docFromText = (text: string): JSONContent => ({
 
 export function NotePage() {
   const id = useSearchParams().get("id") ?? "";
-  const { db } = useStore();
+  const { db, base } = useStore();
   const note = useLiveQuery(async () => (await db.notes.get(id)) ?? null, [db, id]);
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
-      <Link href="/app" className="self-start underline">Back to the tray</Link>
+      <Link href={base} className="self-start underline">Back to the tray</Link>
       {note === null && <p>This note is not on this device. It may have been deleted.</p>}
       {note && <NoteEditor key={note.id} note={note} />}
       {note && <OtherVersions noteId={note.id} />}

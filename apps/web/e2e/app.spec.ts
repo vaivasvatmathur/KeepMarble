@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { newEmail, note, save, signIn, synced } from "./helpers";
+import { keyboard, newEmail, note, save, signIn, synced } from "./helpers";
 
 test("signed-out visitors are sent to sign in", async ({ page }) => {
   await page.goto("/app");
@@ -28,14 +28,7 @@ test("pin, make private, search and restore", async ({ page }) => {
 
 test("keyboard alone: save, open, write a checklist, go back", async ({ page }) => {
   await signIn(page, newEmail());
-  const tabTo = async (name: string | RegExp, role: "textbox" | "button" | "link") => {
-    const target = page.getByRole(role, { name, exact: true });
-    for (let i = 0; i < 40; i++) {
-      if (await target.evaluate((el) => el === document.activeElement).catch(() => false)) return;
-      await page.keyboard.press("Tab");
-    }
-    throw new Error(`Tab never reached ${String(name)}`);
-  };
+  const tabTo = keyboard(page);
   await tabTo("Save a thought or a link", "textbox");
   await page.keyboard.type("Packing");
   await page.keyboard.press("Control+Enter");
@@ -88,8 +81,9 @@ async function fits(page: Page, label: string) {
 for (const colorScheme of ["light", "dark"] as const) {
   test(`every page passes axe and fits, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    for (const path of ["/", "/sign-in"]) {
+    for (const path of ["/", "/sign-in", "/demo", "/demo/note?id=sample-bread"]) {
       await page.goto(path);
+      if (path !== "/sign-in") await expect(page.locator("canvas, .tiptap").first()).toBeVisible();
       await check(page, path);
       await fits(page, path);
     }
@@ -102,6 +96,15 @@ for (const colorScheme of ["light", "dark"] as const) {
     // 200% text size
     await page.addStyleTag({ content: "html { font-size: 200% }" });
     await fits(page, "tray at 200% text");
+    await page.goto("/app/ask");
+    await page.getByLabel("Ask your notes").fill("short");
+    await page.getByRole("button", { name: "Ask", exact: true }).click();
+    await expect(page.getByText("1 note matches")).toBeVisible();
+    await check(page, "ask");
+    await fits(page, "ask");
+    await page.keyboard.press("Control+k");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await check(page, "palette");
     await page.goto("/app/settings");
     await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
     await check(page, "settings");

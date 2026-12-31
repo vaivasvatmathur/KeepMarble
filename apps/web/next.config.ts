@@ -23,7 +23,7 @@ const csp = [
 
 const config: NextConfig = {
   poweredByHeader: false,
-  transpilePackages: ["@keepmarble/core", "@keepmarble/ui"],
+  transpilePackages: ["@keepmarble/core", "@keepmarble/marbles", "@keepmarble/ui"],
   headers: async () => [
     {
       source: "/:path*",

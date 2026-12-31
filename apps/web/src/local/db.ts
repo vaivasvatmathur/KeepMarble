@@ -1,5 +1,14 @@
 import type { NoteContent } from "@keepmarble/core";
+import type { IconName } from "@keepmarble/marbles";
+import type { GlassColour } from "@keepmarble/ui";
 import Dexie, { type EntityTable } from "dexie";
+
+/** What a marble can show beyond the note itself. Only the demo sets these until topics and reminders exist. */
+export interface Marks {
+  topic?: { name: string; colour: GlassColour; icon: IconName };
+  dueAt?: string;
+  deleteAt?: string;
+}
 
 export interface LocalNote extends NoteContent {
   id: string;
@@ -8,6 +17,7 @@ export interface LocalNote extends NoteContent {
   updated_at: string;
   site_name: string | null;
   summary: string | null;
+  marks?: Marks;
 }
 
 export interface OutboxEntry {

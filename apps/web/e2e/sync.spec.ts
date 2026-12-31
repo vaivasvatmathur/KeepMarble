@@ -81,16 +81,21 @@ test("deleting for good removes the note from every browser", async ({ browser }
   const two = await device(browser, email);
   await expect(note(two, "Old secret")).toBeVisible();
   await one.getByRole("button", { name: "Move Old secret to the bin" }).click();
+  // Browser two sees it in the bin first, so leaving the tray cannot pass for being deleted.
+  await expect(async () => {
+    await refocus(two);
+    await expect(note(two, "Old secret")).toHaveCount(0, { timeout: 1000 });
+  }).toPass();
+  await two.getByRole("button", { name: "Open the bin" }).click();
+  await expect(note(two, "Old secret")).toBeVisible();
   await one.getByRole("button", { name: "Open the bin" }).click();
   await one.getByRole("button", { name: "Delete Old secret for good" }).click();
   await one.getByRole("dialog").getByRole("button", { name: "Delete for good" }).click();
   await expect(note(one, "Old secret")).toHaveCount(0);
   await expect(async () => {
     await refocus(two);
-    await expect(note(two, "Old secret")).toHaveCount(0, { timeout: 1000 });
+    await expect(two.getByText("The bin is empty.")).toBeVisible({ timeout: 1000 });
   }).toPass();
-  await two.getByRole("button", { name: "Open the bin" }).click();
-  await expect(two.getByText("The bin is empty.")).toBeVisible();
 });
 
 test("a picture saved offline reaches a second browser, without its location data", async ({ browser }) => {

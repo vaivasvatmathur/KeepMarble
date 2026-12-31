@@ -8,14 +8,17 @@ import { LocalDb } from "@/local/db";
 import { uploadFiles } from "@/local/files";
 import { syncOnce } from "@/local/sync";
 
-export type SyncState = "saved" | "saving" | "offline" | "problem";
-interface Store {
+/** "device": the demo, which never sends anything. */
+export type SyncState = "saved" | "saving" | "offline" | "problem" | "device";
+export interface Store {
   db: LocalDb;
+  /** Where the pages live: /app or /demo. */
+  base: "/app" | "/demo";
   email: string;
   sync: SyncState;
   signOut: () => Promise<void>;
 }
-const StoreContext = createContext<Store | null>(null);
+export const StoreContext = createContext<Store | null>(null);
 
 export function useStore(): Store {
   const store = useContext(StoreContext);
@@ -127,5 +130,5 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   };
   // Never says saved while a change is still waiting to be sent.
   const shown = waiting && sync === "saved" ? "saving" : sync;
-  return <StoreContext value={{ db, email: person.email, sync: shown, signOut }}>{children}</StoreContext>;
+  return <StoreContext value={{ db, base: "/app", email: person.email, sync: shown, signOut }}>{children}</StoreContext>;
 }

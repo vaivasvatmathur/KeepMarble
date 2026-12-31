@@ -42,3 +42,13 @@ export const synced = (page: Page) => expect(page.getByText("All changes saved")
 /** Coming back to a tab starts a sync, so tests need not wait for the timer. */
 export const refocus = (page: Page) => page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
 export const note = (page: Page, name: string) => page.getByRole("listitem").filter({ has: page.getByRole("link", { name, exact: true }) });
+
+/** Moves with Tab only, as a person would, until the control has focus. */
+export const keyboard = (page: Page) => async (name: string, role: "textbox" | "button" | "link") => {
+  const target = page.getByRole(role, { name, exact: true });
+  for (let i = 0; i < 60; i++) {
+    if (await target.evaluate((el) => el === document.activeElement, undefined, { timeout: 500 }).catch(() => false)) return;
+    await page.keyboard.press("Tab");
+  }
+  throw new Error(`Tab never reached ${name}`);
+};
