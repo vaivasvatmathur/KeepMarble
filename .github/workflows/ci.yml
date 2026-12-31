@@ -8,6 +8,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # Next.js checks its settings even for types. These are placeholders, not real addresses or keys.
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: placeholder
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -26,7 +31,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm db:start
+      - name: Start the database
+        run: |
+          set -o pipefail
+          if ! pnpm db:start 2>&1 | tee start.txt; then
+            # Shown on the run's page, so the reason is readable without the full log. Lines with keys are left out.
+            echo "::error title=Database did not start::$(grep -viE 'key|secret|jwt' start.txt | tail -15 | tr '\n' ' ' | cut -c1-1500)"
+            exit 1
+          fi
       - run: pnpm db:test
       - run: pnpm eval
       - run: pnpm env:local
