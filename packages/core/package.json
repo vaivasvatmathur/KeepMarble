@@ -14,5 +14,8 @@
     "@keepmarble/config": "workspace:*",
     "fast-check": "5.0.1",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
   }
 }

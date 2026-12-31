@@ -1,0 +1,50 @@
+import type { NoteContent } from "@keepmarble/core";
+import Dexie, { type EntityTable } from "dexie";
+
+export interface LocalNote extends NoteContent {
+  id: string;
+  /** The newest edit on this device, sent or not. */
+  edit_id: string;
+  updated_at: string;
+  site_name: string | null;
+  summary: string | null;
+}
+
+export interface OutboxEntry {
+  seq: number;
+  noteId: string;
+  action: "edit" | "purge";
+  editId: string;
+  baseEditId: string | null;
+  editedAt: string;
+  content: NoteContent | null;
+  /** 1 once sent, even if no reply came. Such an entry must not change. */
+  sent: 0 | 1;
+  /** Set when the server refused it. It waits for the person, not for the network. */
+  refused: string | null;
+}
+
+export interface Notice {
+  seq: number;
+  noteId: string;
+  kind: "conflict" | "deleted_elsewhere" | "refused";
+  title: string;
+}
+
+export class LocalDb extends Dexie {
+  notes!: EntityTable<LocalNote, "id">;
+  outbox!: EntityTable<OutboxEntry, "seq">;
+  notices!: EntityTable<Notice, "seq">;
+  meta!: EntityTable<{ key: string; value: number }, "key">;
+
+  /** One database per person, so two accounts in one browser never mix. */
+  constructor(ownerId: string) {
+    super(`keepmarble-${ownerId}`);
+    this.version(1).stores({
+      notes: "id, updated_at",
+      outbox: "++seq, noteId",
+      notices: "++seq",
+      meta: "key",
+    });
+  }
+}

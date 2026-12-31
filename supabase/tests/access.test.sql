@@ -48,12 +48,12 @@ begin
   execute format('select count(*) from public.%I where owner_id = %L', p_table, 'aaaaaaaa-0000-4000-8000-000000000000') into n;
   return n;
 end $$;
--- Rows changed; being refused outright counts as none.
+-- Rows changed. A refusal counts as none; any other error got past the rules, so it counts as one.
 create function pg_temp.try(p_sql text) returns bigint language plpgsql as $$
 declare n bigint;
 begin
   execute p_sql; get diagnostics n = row_count; return n;
-exception when insufficient_privilege then return 0;
+exception when insufficient_privilege then return 0; when others then return 1;
 end $$;
 
 select has_column('public', name, 'owner_id', name || ' has owner_id') from t;

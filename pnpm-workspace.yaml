@@ -2,3 +2,7 @@ packages:
   - "apps/*"
   - "packages/*"
   - "evals"
+# Both ship ready-made binaries, so their install scripts are not needed.
+allowBuilds:
+  "@swc/core": false
+  esbuild: false
