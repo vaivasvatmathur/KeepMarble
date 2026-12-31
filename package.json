@@ -17,6 +17,7 @@
     "db:stop": "supabase stop",
     "db:test": "supabase test db",
     "env:local": "node scripts/local-env.mjs",
+    "push:keys": "node scripts/push-keys.mjs",
     "e2e": "pnpm --filter @keepmarble/web e2e",
     "eval": "pnpm --filter @keepmarble/evals eval",
     "load": "node load/run.mjs"

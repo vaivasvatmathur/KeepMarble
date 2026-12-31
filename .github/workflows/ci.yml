@@ -39,6 +39,7 @@ jobs:
             echo "::error title=Database did not start::$(grep -viE 'key|secret|jwt' start.txt | tail -15 | tr '\n' ' ' | cut -c1-1500)"
             exit 1
           fi
+      - run: pnpm push:keys
       - run: pnpm db:test
       - run: pnpm eval
       - run: pnpm env:local

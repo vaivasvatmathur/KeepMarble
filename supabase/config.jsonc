@@ -458,7 +458,9 @@
 
   "functions": {
     // The function passes the caller's token to the database, which checks it.
-    "embed": { "verify_jwt": false }
+    "embed": { "verify_jwt": false },
+    // Called by the database with a secret, which the database checks.
+    "dispatch": { "verify_jwt": false }
   },
 
   "edge_runtime": {
