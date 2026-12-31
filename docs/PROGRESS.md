@@ -22,7 +22,11 @@
 
 **Ask, more numbers:** of 8 questions with no answer and 4 about private notes, 11 were stopped before any model. The other, "When is my flight to Toronto?", sent a note about airport trains, and only the model can then say that it does not fit. Words alone, without embeddings, found 12 of 24. Topics: 31 of 72 notes placed right, 7 wrong, 34 left without (decision 0008). Embedding 120 notes took 20 to 31 s.
 
-**Many people (decision 0009):** welcome, Today, cards by source, search by meaning, starter topics, shared topics, export, account deletion, new front page, privacy page, error pages, shared limits, health check and load test. 361 database checks pass, also on a new empty database. 42 browser tests and 8 evals pass. 1,029 requests a second at 20 at once, 1,340 at 60 and 523 at 150, no errors, on one PC. The frame rate was not measured again. X, Reddit, Vimeo and YouTube answered with real details on 2026-12-31.
+**Many people (decision 0009):** welcome, Today, cards by source, search by meaning, starter topics, shared topics, export, account deletion, new front page, privacy page, error pages, shared limits, health check and load test. 361 database checks pass, also on a new empty database. 42 browser tests and 8 evals pass. 1,029 requests a second at 20 at once, 1,340 at 60 and 523 at 150, no errors, on one PC. Frame rate over five runs, on battery: 60 and 59.8 fps in two (p95 16.9 ms), 55.1 in three, which fails the 59 limit. The one failed run that was traced had a single gap of 1,000 ms with no work on the page, which fits Edge slowing a covered window; the marbles code did not change. With the CPU slowed 4x it was 12.9 and 19.6 fps, lower than before; measure again on mains power.
+
+**CI:** passed on GitHub on 2026-12-31, on Linux with Chromium: types, lint, unit, database, evals and browser tests. In the first run the type check lacked settings (fixed) and the database did not start. It started in the next run, so the cause is unknown; the workflow now prints the reason if it happens again.
+
+**Sources:** X, Reddit, Vimeo and YouTube answered with real details on 2026-12-31.
 
 **After Phase 3:** 60 fps, p95 17.0 ms, worst 20.0 ms; 33.9 fps with the CPU slowed 4x. 213 unit tests, 336 database checks and 35 browser tests pass. The database tests now also pass when the database already holds other rows.
 
@@ -38,7 +42,6 @@ Also passing: 191 unit tests, 306 database checks, and 26 browser tests run thre
 
 ## Not verified
 - Any real AI model or web search: Groq, Cloudflare and Tavily have not been called.
-- CI: the first run on GitHub failed. The type check lacked settings (fixed, repeated in a clean copy). `pnpm db:start` also failed there, though it works from a clean copy on this PC; the workflow now prints the reason.
 - Browser tests ran only in Edge. Firefox and WebKit are due in Phase 8.
 - Google sign-in, and anything on a hosted Supabase project.
 - Installing the web app, touch, and tilting the marbles on a real phone.
