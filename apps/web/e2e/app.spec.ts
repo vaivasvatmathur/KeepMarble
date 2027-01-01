@@ -34,7 +34,7 @@ test("keyboard alone: save, open, write a checklist, go back", async ({ page }) 
   await expect(note(page, "Packing")).toBeVisible();
   await tabTo("Packing", "link");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("button", { name: "Checklist" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Checklist", exact: true })).toBeVisible();
   await tabTo("Checklist", "button");
   await page.keyboard.press("Enter");
   await page.keyboard.type("Passport");
@@ -48,10 +48,10 @@ test("letters typed straight after a formatting button all arrive, even on a slo
   await signIn(page, newEmail());
   await save(page, "Packing");
   await page.getByRole("link", { name: "Packing", exact: true }).click();
-  await expect(page.getByRole("button", { name: "Checklist" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Checklist", exact: true })).toBeVisible();
   // As if every frame took this long.
   await page.evaluate(() => { window.requestAnimationFrame = (then) => window.setTimeout(() => then(performance.now()), 400); });
-  await page.getByRole("button", { name: "Checklist" }).focus();
+  await page.getByRole("button", { name: "Checklist", exact: true }).focus();
   await page.keyboard.press("Enter");
   await page.keyboard.type("Passport");
   await expect(page.getByRole("textbox", { name: "Note text" })).toContainText("Passport");

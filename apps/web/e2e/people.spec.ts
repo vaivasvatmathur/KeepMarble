@@ -94,15 +94,16 @@ test("a topic is shared by link, without private notes, until it is stopped", as
   expect((await visitor.goto(link))!.status()).toBe(404);
 });
 
-test("search finds a note by its meaning, and kinds filter the tray", async ({ page }) => {
+test("search finds a note by its meaning, and filters narrow the tray", async ({ page }) => {
   await signIn(page, newEmail());
   await save(page, "Red lentil dal\nSimmer lentils with turmeric. Fry cumin and garlic last.");
   await save(page, "Lawnmower\nTakes SAE 30 oil.");
   await save(page, "https://github.com/example/none");
   await synced(page);
-  await page.getByRole("list", { name: "Kinds" }).getByRole("button", { name: /^Code/ }).click();
+  const github = page.getByRole("list", { name: "Filters" }).getByRole("button", { name: "GitHub 1" });
+  await github.click();
   await expect(page.getByRole("list", { name: "Notes" }).getByRole("listitem")).toHaveCount(1);
-  await page.getByRole("list", { name: "Kinds" }).getByRole("button", { name: /^Code/ }).click();
+  await github.click();
   await expect(async () => {
     await page.getByRole("searchbox").fill("");
     await page.getByRole("searchbox").fill("cooking an Indian dinner with pulses");
