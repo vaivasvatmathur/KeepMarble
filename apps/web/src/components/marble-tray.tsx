@@ -29,7 +29,7 @@ interface Props {
 type OrientationWithPermission = typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> };
 
 /** The picture. Everything in it is also in the list beside it, so it is hidden from screen readers. */
-export function MarbleTray({ marbles, focused = null, related = none, onOpen, onZone, largest = 27, className = "", ref }: Props) {
+export function MarbleTray({ marbles, focused = null, related = none, onOpen, onZone, largest = 33, className = "", ref }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const zones = useRef<Partial<Record<Zone, HTMLElement | null>>>({});

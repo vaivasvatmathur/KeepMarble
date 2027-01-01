@@ -52,6 +52,17 @@ interface Effect {
 }
 const plain = { angle: 0, seed: 0, frost: 0 } as const;
 
+/** The most pixels one picture may have. */
+const MOST_PIXELS = 9_000_000;
+/**
+ * Canvas pixels for each CSS pixel. An ordinary screen gets twice its own number, which the browser then
+ * averages, so edges and thin stripes stay clean. A whole multiple keeps them from going soft.
+ */
+export function sharpness(area: number, dpr: number, kind: Painter["kind"]): number {
+  if (kind === "canvas") return Math.min(dpr, 2);
+  return dpr < 2 && area * (dpr * 2) ** 2 <= MOST_PIXELS ? dpr * 2 : Math.min(dpr, 3);
+}
+
 /** Runs the tray. Draws only while something moves, is on screen and is in a visible tab. */
 export class Tray {
   readonly kind: Painter["kind"] | "none";
@@ -272,7 +283,7 @@ export class Tray {
     const changed = w !== this.world.width || h - SHELF !== this.world.height;
     this.world.width = w;
     this.world.height = h - SHELF;
-    this.painter?.resize(w, h, Math.min(devicePixelRatio || 1, 2));
+    this.painter?.resize(w, h, sharpness(w * h, devicePixelRatio || 1, this.painter.kind));
     if (changed) this.placeAll();
     this.draw(performance.now());
   }

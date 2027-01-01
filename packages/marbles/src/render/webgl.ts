@@ -16,15 +16,25 @@ void main() {
 
 const fragment = /* glsl */ `#version 300 es
 precision highp float;
+uniform float uScale;
 in vec2 vP; flat in vec4 vBox; flat in vec4 vTint; flat in vec4 vInfo;
 out vec4 colour;
 
 vec2 turn(vec2 p, float a) { float s = sin(a), c = cos(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
 
+// 1 above the edge, 0 below, one pixel wide.
+float cut(float v, float width) { return smoothstep(-width, width, v); }
+// Turns a direction the way the marble lies.
+vec3 lie(vec3 v, float roll, float lean) {
+  v.xy = turn(v.xy, -roll);
+  v.xz = turn(v.xz, lean);
+  return v;
+}
+
 void main() {
   float shape = vInfo.x, seed = vInfo.y, frost = vInfo.z;
   float d = length(vP);
-  float soft = 1.5 / vBox.z;
+  float pixel = 1.0 / (vBox.z * uScale), soft = 1.5 * pixel;
   float edge = 1.0 - smoothstep(1.0 - soft, 1.0, d);
   float alpha = vTint.a;
 
@@ -45,45 +55,77 @@ void main() {
     return;
   }
 
-  // A clear ball with a twist of coloured glass inside, seen through the curve of the front.
-  float z = sqrt(max(0.0, 1.0 - d * d));
-  vec3 n = vec3(vP, z);
-  vec3 glass = vTint.rgb;
-  vec2 q = turn(vP * (0.62 + 0.38 * z), vBox.w + seed * 6.2832);
-  float gather = pow(max(0.0, dot(normalize(vec3(0.42, 0.62, 0.45)), n)), 3.0);
+  // A glass ball with a ribbon core and fine threads around it. The line of sight bends at the
+  // front (1.45) and meets each layer as real geometry, so every stripe keeps a hard edge.
+  vec2 face = vP * min(1.0, 0.998 / max(d, 0.001));
+  vec3 n = vec3(face, sqrt(max(0.0, 1.0 - dot(face, face))));
+  vec3 into = refract(vec3(0.0, 0.0, -1.0), n, 1.0 / 1.45);
+  float deep = -dot(n, into);
+  vec3 glass = vTint.rgb, white = vec3(1.0);
+  vec3 cream = mix(glass, vec3(1.0, 0.985, 0.95), 0.9);
+  vec3 bright = mix(glass, white, 0.3) * 1.12, dark = glass * glass * 0.55 + glass * 0.12;
 
-  vec3 c = mix(vec3(0.045, 0.085, 0.075), glass, 0.2 + 0.16 * (1.0 - z));
-  c += glass * gather * 0.42;
+  // Light enters at the top left and gathers at the far side.
+  vec3 far = n + into * 2.0 * deep;
+  float gather = smoothstep(0.1, 1.0, dot(far, normalize(vec3(0.5, 0.72, -0.35))));
+  vec3 c = mix(glass * 0.34, glass * 0.72, deep * deep);
+  c += bright * gather * 0.75;
 
-  float along = clamp(q.x / 0.8, -1.0, 1.0);
-  float taper = sqrt(max(0.0, 1.0 - along * along));
-  for (int k = 0; k < 3; k++) {
-    float phase = seed * 17.0 + q.x * (2.3 + seed) + float(k) * 2.094;
-    float facing = cos(phase);
-    float middle = 0.3 * sin(phase) * taper;
-    float wide = (0.045 + 0.17 * abs(facing)) * taper;
-    float at = (q.y - middle) / max(wide, 0.001);
-    float sheet = (1.0 - smoothstep(0.72, 1.0, abs(at))) * step(0.02, taper);
-    vec3 dye = k == 2 ? mix(glass, vec3(1.0), 0.78) : k == 1 ? mix(glass, vec3(1.0), 0.22) : glass * 1.12;
-    // Each sheet is lit along one edge and falls into shade at the other.
-    dye *= 0.62 + 0.38 * facing + 0.3 * at;
-    c = mix(c, max(dye, 0.0), sheet * (0.62 + 0.3 * facing));
+  float lean = (fract(seed * 7.31) - 0.5) * 0.9, twist = mix(1.5, 2.6, fract(seed * 3.77)) * (fract(seed * 5.3) < 0.5 ? -1.0 : 1.0);
+  // Small marbles get fewer, wider ribbons, so they still read at a glance.
+  float small = 1.0 - smoothstep(34.0, 90.0, vBox.z);
+  float stripes = fract(seed * 11.7) < 0.35 + 0.4 * small ? 1.0 : 2.0, start = seed * 40.0;
+  vec3 from = lie(n, vBox.w + seed * 6.2832, lean), way = lie(into, vBox.w + seed * 6.2832, lean);
+  vec3 light = lie(normalize(vec3(-0.5, -0.68, 0.56)), vBox.w + seed * 6.2832, lean);
+  float px = pixel;
+
+  // Back threads, the core, then front threads: far to near.
+  for (int layer = 0; layer < 3; layer++) {
+    float size = layer == 1 ? 0.6 : 0.87;
+    float half_ = dot(from, way), room = half_ * half_ - 1.0 + size * size;
+    float cover = smoothstep(0.0, 1.0, room / max(fwidth(room), 1e-4));
+    vec3 q = (from + way * (-half_ + (layer == 0 ? 1.0 : -1.0) * sqrt(max(room, 0.0)))) / size;
+    float ring = length(q.yz), turnBy = twist * q.x;
+    // cos and sin of a whole number of turns have no seam, unlike an angle.
+    float angle = atan(q.z, q.y + 1e-5) + turnBy;
+    float lit = max(0.0, dot(q, light));
+    if (layer == 1) {
+      float wave = cos(angle * stripes + start), slope = stripes * px / (size * max(ring, 0.12)) * 1.4;
+      float wide = stripes < 1.5 ? 0.3 : 0.0;
+      vec3 band = mix(dark, bright, cut(wave + 0.3 - wide, slope));
+      band = mix(band, cream, cut(wave - 0.5 - wide * 0.7, slope));
+      band = mix(band, glass * 1.1, cut(wave - 0.93 - wide * 0.12, slope) * (1.0 - small));
+      // A second, thin ribbon on the far side keeps the back of the core from looking empty.
+      band = mix(band, glass * 1.15, cut(-wave - 0.72 - wide * 0.4, slope) * 0.85);
+      // Light from the top left, a dark turn at the sides, and a glow where light leaves.
+      float side = smoothstep(0.0, 0.45, sqrt(max(room, 0.0)) / size);
+      float glow = (0.3 + 1.0 * pow(lit, 0.8)) * mix(0.45, 1.0, side) + 0.38 * gather;
+      c = mix(c, band * glow, cover * 0.97);
+    } else {
+      float many = stripes + 1.0;
+      float wave = cos(angle * many + start * 1.7), slope = many * px / (size * max(ring, 0.12)) * 1.4;
+      float thread = cut(wave - 0.955 + 0.03 * small, slope) * smoothstep(0.1, 0.28, ring);
+      c = mix(c, mix(cream, bright, 0.2) * (0.55 + 0.6 * lit), cover * thread * (layer == 0 ? 0.3 : 0.75) * (1.0 - 0.35 * small));
+    }
   }
 
-  // The edge bends in the dark of the room, then catches the light.
-  c *= 1.0 - 0.55 * smoothstep(0.62, 0.95, d);
-  float rim = smoothstep(0.86, 0.97, d);
-  c += mix(glass, vec3(1.0), 0.45) * rim * (0.16 + 0.5 * max(0.0, dot(vP, vec2(0.5, 0.72))) + 0.34 * max(0.0, -vP.y));
-  c += mix(glass, vec3(1.0), 0.35) * smoothstep(0.5, 0.86, d) * (1.0 - smoothstep(0.86, 0.94, d)) * gather * 0.75;
+  // Thick glass darkens just inside the edge, and the very edge catches the room.
+  c *= 1.0 - 0.5 * smoothstep(0.8, 0.985, d);
+  float glance = pow(1.0 - n.z, 4.0);
+  c += mix(glass, white, 0.6) * glance * (0.12 + 0.75 * max(0.0, dot(face, vec2(0.55, 0.8))) + 0.4 * max(0.0, -face.y));
+  c += bright * smoothstep(0.66, 0.9, dot(face, vec2(0.53, 0.78))) * (1.0 - smoothstep(0.93, 0.99, d)) * 0.5;
 
   // Clouded glass hides what is inside.
-  c = mix(c, mix(glass, vec3(0.74, 0.79, 0.77), 0.8) * (0.42 + 0.4 * z + 0.24 * -vP.y), frost);
+  c = mix(c, mix(glass, vec3(0.8, 0.85, 0.83), 0.72) * (0.3 + 0.66 * max(0.0, dot(n, normalize(vec3(-0.4, -0.6, 0.7)))) + 0.22 * gather), frost);
 
-  // One soft window light, and its small echo.
-  float around = atan(vP.y, vP.x) + 2.2;
-  float band = smoothstep(0.55, 0.2, abs(around)) * smoothstep(0.1, 0.02, abs(d - 0.74));
-  float echo = smoothstep(0.06, 0.02, length(vP - vec2(0.46, 0.64)));
-  c = mix(c, vec3(1.0), (band * 0.86 + echo * 0.5) * mix(1.0, 0.28, frost));
+  // A soft-cornered window, bent by the front, and its small echo at the far side.
+  vec2 w = turn(vP - vec2(-0.4, -0.5), 0.68);
+  w.y -= w.x * w.x * 0.55;
+  vec2 pane = abs(w) - vec2(0.2, 0.055);
+  float pan = length(max(pane, 0.0)) + min(max(pane.x, pane.y), 0.0) - 0.06;
+  float window = 1.0 - smoothstep(-px, px, pan);
+  float echo = 1.0 - smoothstep(0.03, 0.05 + px, length((vP - vec2(0.45, 0.61)) * vec2(1.0, 1.3)));
+  c = mix(c, white, (window * (0.95 - 0.5 * smoothstep(-0.11, 0.13, w.y)) + echo * 0.6) * mix(1.0, 0.3, frost));
 
   colour = vec4(clamp(c, 0.0, 1.0), 1.0) * edge * alpha;
 }`;
@@ -103,10 +145,10 @@ export function webglPainter(canvas: HTMLCanvasElement): Painter | null {
     aTint: instances(),
     aInfo: instances(),
   });
-  const size = { value: [1, 1] };
+  const size = { value: [1, 1] }, scale = { value: 1 };
   const program = new Program(gl, {
     vertex, fragment, transparent: true, depthTest: false, depthWrite: false, cullFace: false,
-    uniforms: { uSize: size },
+    uniforms: { uSize: size, uScale: scale },
   });
   program.setBlendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   const mesh = new Mesh(gl, { geometry, program, mode: gl.TRIANGLE_STRIP, frustumCulled: false });
@@ -116,6 +158,7 @@ export function webglPainter(canvas: HTMLCanvasElement): Painter | null {
     kind: "webgl",
     resize(width, height, dpr) {
       renderer.dpr = dpr;
+      scale.value = dpr;
       renderer.setSize(width, height);
       size.value = [width, height];
     },

@@ -42,26 +42,46 @@ export function canvasPainter(canvas: HTMLCanvasElement): Painter | null {
           c.fillStyle = css(s.colour);
           c.fillRect(-s.r * 0.5, -s.r * 0.4, s.r, s.r * 0.8);
         } else {
-          const base = mix(s.colour, cloud, s.frost * 0.68);
-          const g = c.createRadialGradient(s.r * 0.3, s.r * 0.4, s.r * 0.1, 0, 0, s.r);
-          g.addColorStop(0, css(mix(base, white, 0.35)));
-          g.addColorStop(0.6, css(base));
-          g.addColorStop(1, css(mix(base, black, 0.6)));
-          c.fillStyle = g;
+          const base = mix(s.colour, cloud, s.frost * 0.68), { r } = s;
+          const ball = c.createRadialGradient(r * 0.35, r * 0.5, r * 0.1, 0, 0, r);
+          ball.addColorStop(0, css(mix(base, white, 0.25)));
+          ball.addColorStop(0.7, css(mix(base, black, 0.35)));
+          ball.addColorStop(0.9, css(mix(base, black, 0.5)));
+          ball.addColorStop(1, css(mix(base, white, 0.2)));
+          c.fillStyle = ball;
           c.fill();
           if (s.frost < 0.5) {
-            c.rotate(s.angle + s.seed * 6.28);
-            c.strokeStyle = css(mix(base, white, 0.7), 0.85);
-            c.lineWidth = s.r * 0.16;
+            // The ribbon core: curved bands across a smaller ball, then its light and shade.
+            c.save();
             c.beginPath();
-            c.moveTo(-s.r * 0.6, 0);
-            c.bezierCurveTo(-s.r * 0.2, -s.r * 0.6, s.r * 0.2, s.r * 0.6, s.r * 0.6, 0);
-            c.stroke();
+            c.arc(0, 0, r * 0.82, 0, Math.PI * 2);
+            c.clip();
+            c.rotate(s.angle + s.seed * 6.28);
+            c.fillStyle = css(mix(base, black, 0.3));
+            c.fillRect(-r, -r, r * 2, r * 2);
+            for (const [at, wide, colour] of [[-0.52, 0.3, base], [0.08, 0.62, mix(base, white, 0.3)], [0.08, 0.34, mix(base, white, 0.88)], [0.66, 0.22, base]] as const) {
+              c.strokeStyle = css(colour);
+              c.lineWidth = r * wide;
+              c.beginPath();
+              c.moveTo(-r, r * (at + 0.34));
+              c.bezierCurveTo(-r * 0.4, r * (at - 0.5), r * 0.4, r * (at + 0.5), r, r * (at - 0.34));
+              c.stroke();
+            }
             c.rotate(-s.angle - s.seed * 6.28);
+            const shade = c.createRadialGradient(-r * 0.3, -r * 0.4, r * 0.1, 0, 0, r * 0.84);
+            shade.addColorStop(0, "rgb(255 255 255 / 0.22)");
+            shade.addColorStop(0.5, "rgb(0 0 0 / 0.08)");
+            shade.addColorStop(1, "rgb(0 0 0 / 0.6)");
+            c.fillStyle = shade;
+            c.fillRect(-r, -r, r * 2, r * 2);
+            c.restore();
           }
-          c.fillStyle = `rgb(255 255 255 / ${0.8 - s.frost * 0.5})`;
+          c.fillStyle = `rgb(255 255 255 / ${0.85 - s.frost * 0.55})`;
           c.beginPath();
-          c.ellipse(-s.r * 0.36, -s.r * 0.46, s.r * 0.2, s.r * 0.13, -0.6, 0, Math.PI * 2);
+          c.ellipse(-r * 0.4, -r * 0.5, r * 0.24, r * 0.1, -0.68, 0, Math.PI * 2);
+          c.fill();
+          c.beginPath();
+          c.arc(r * 0.45, r * 0.61, r * 0.045, 0, Math.PI * 2);
           c.fill();
         }
         c.restore();
