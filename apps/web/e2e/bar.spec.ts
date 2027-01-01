@@ -46,8 +46,18 @@ test("the filter bar can be changed by keyboard, is kept, and can go back to the
   await tabTo("Done", "button");
   await page.keyboard.press("Enter");
   await expect(dialog).toHaveCount(0);
+  // The usual bar must not show first, not even for one frame.
+  await page.addInitScript(() => {
+    const look = () => {
+      const pinned = [...document.querySelectorAll(".filters-row button")].find((b) => b.textContent?.startsWith("Pinned"));
+      if (pinned?.checkVisibility({ visibilityProperty: true })) document.documentElement.dataset.flashed = "yes";
+      requestAnimationFrame(look);
+    };
+    look();
+  });
   await page.reload();
-  await expect(filters.getByRole("button", { name: /^Pinned/ })).toHaveCount(0);
+  await expect(filters.getByRole("button", { name: "rye 1" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.dataset.flashed)).toBeUndefined();
   const names = await filters.getByRole("button").allTextContents();
   expect(names.slice(-4)).toEqual(["rye 1", "Checklists 0", "The New York Times 0", "Edit bar"]);
   await filters.getByRole("button", { name: "rye 1" }).click();

@@ -7,10 +7,10 @@ import type { LocalNote } from "@/local/db";
 import { glowOf, Tile } from "./site-logo";
 import { useStore } from "./store";
 
-/** The bar this person set up on this device, or undefined while they use the usual one. */
-export function useOwnBar(): FilterId[] | undefined {
+/** The bar this person set up on this device, null while they use the usual one, or undefined until that is known. */
+export function useOwnBar(): FilterId[] | null | undefined {
   const { db } = useStore();
-  return useLiveQuery(async () => (await db.bar.get("filters"))?.ids, [db]);
+  return useLiveQuery(async () => (await db.bar.get("filters"))?.ids ?? null, [db]);
 }
 
 /** `notes` are all that could show now, before this filter. */
@@ -23,7 +23,7 @@ export function FilterBar({ notes, every, chosen, onChoose }: { notes: readonly 
   useEffect(() => { if (gone) onChoose("all"); }, [gone, onChoose]);
   return (
     <div className="filters">
-      <ul aria-label="Filters" className="filters-row">
+      <ul aria-label="Filters" className={own === undefined ? "filters-row invisible" : "filters-row"}>
         {bar.map((f) => {
           const count = notes.filter(f.test).length;
           return (

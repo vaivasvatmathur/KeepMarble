@@ -63,7 +63,7 @@ export function savedSites(notes: readonly LocalNote[]): FilterId[] {
   return [...counts].sort(([a, x], [b, y]) => y - x || a.localeCompare(b)).map(([id]) => `site:${id}`);
 }
 /** The person's own bar, or the usual one with up to three more sites they save from. */
-export function barOf(own: readonly FilterId[] | undefined, notes: readonly LocalNote[]): Filter[] {
+export function barOf(own: readonly FilterId[] | null | undefined, notes: readonly LocalNote[]): Filter[] {
   const ids = own ?? [...usualBar, ...savedSites(notes).filter((id) => !usualBar.includes(id)).slice(0, 3)];
   return ["all", ...ids].flatMap((id) => filterOf(id) ?? []);
 }
