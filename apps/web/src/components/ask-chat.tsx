@@ -8,6 +8,7 @@ import { emptyPart, readPart, type NoteSource, type Outcome, type Part, type Web
 import { nameOf } from "@/lib/marble-of";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { capture } from "@/local/notes";
+import { Loader, Spin } from "./loader";
 import { useStore } from "./store";
 
 interface Turn { key: string; question: string; notes: Part<NoteSource>; web: Part<WebSource> | null }
@@ -102,8 +103,8 @@ function Answer({ turn, latest, onAsk, onWeb, onKeep }: { turn: Turn; latest: bo
   const href = (s: NoteSource) => `/app/note?id=${s.noteId}`;
   return (
     <article aria-label={question} className="flex flex-col gap-4 border-t border-line pt-6">
-      <h2 className="text-xl">{question}</h2>
-      {waiting && !notes.text && <p className="text-quiet">Looking in your notes…</p>}
+      <h2 className="text-2xl">{question}</h2>
+      {waiting && !notes.text && <Loader>Looking in your notes…</Loader>}
       {notes.text && <Cited text={notes.text} links={new Map(notes.sources.map((s) => [s.number, <Link key={s.number} href={href(s)} aria-label={`Source ${s.number}: ${s.title || "Untitled note"}`} className="cite">{s.number}</Link>]))} />}
       {notes.outcome === "not_covered" && <p>Your notes don’t cover this.</p>}
       {notes.outcome && reasons[notes.outcome] && <p className="text-quiet">{notes.outcome === "failed" && !shown.length ? "The answer did not arrive. Check your connection, then ask again." : reasons[notes.outcome]}</p>}
@@ -158,7 +159,7 @@ function WebAnswer({ web }: { web: Part<WebSource> }) {
   return (
     <section aria-label="From the web" className="flex flex-col gap-3 rounded-panel border border-edge p-4">
       <h3 className="flex items-center gap-2 font-semibold"><Globe size={16} aria-hidden />From the web</h3>
-      {web.outcome === null && !web.text && <p className="text-quiet">Searching…</p>}
+      {web.outcome === null && !web.text && <Loader>Searching the web…</Loader>}
       {web.text && <Cited text={web.text} links={new Map(web.sources.map((s) => [s.number, link(s, s.number, "cite", `Web source ${s.number}: ${s.title}`)]))} />}
       {web.outcome === "no_search" && <p>Web search is not set up on this server.</p>}
       {web.outcome === "limit" && <p>You have used today’s web lookups. They start again at midnight UTC.</p>}
@@ -179,13 +180,16 @@ interface SavedMessage { id: string; role: string; content: string; web_content:
 /** Earlier threads, from the server. */
 function Earlier({ reload, hidden, onOpen }: { reload: number; hidden: string | null; onOpen: (id: string, turns: Turn[]) => void }) {
   const [chats, setChats] = useState<{ id: string; title: string }[]>([]);
+  const [opening, setOpening] = useState<string | null>(null);
   useEffect(() => {
     let live = true;
     void supabaseBrowser().from("chats").select("id, title").order("created_at", { ascending: false }).limit(10).then(({ data }) => { if (live && data) setChats(data); });
     return () => { live = false; };
   }, [reload]);
   async function open(id: string) {
+    setOpening(id);
     const { data } = await supabaseBrowser().from("messages").select("id, role, content, web_content, redacted_at, citations(number, source, note_id, url, quote, notes(title))").eq("chat_id", id).order("created_at");
+    setOpening(null);
     const all = (data ?? []) as unknown as SavedMessage[];
     onOpen(id, all.flatMap((m, i) => {
       if (m.role !== "assistant") return [];
@@ -203,8 +207,8 @@ function Earlier({ reload, hidden, onOpen }: { reload: number; hidden: string | 
   if (!list.length) return null;
   return (
     <section aria-labelledby="earlier" className="border-t border-line pt-6">
-      <h2 id="earlier" className="mb-1 text-sm text-quiet">Earlier threads</h2>
-      <ul className="divide-y divide-line">{list.map((c) => <li key={c.id}><button className="min-h-11 w-full py-2 text-left wrap-anywhere hover:underline" onClick={() => void open(c.id)}>{c.title}</button></li>)}</ul>
+      <h2 id="earlier" className="font-sans mb-1 text-sm text-quiet font-semibold">Earlier threads</h2>
+      <ul className="divide-y divide-line">{list.map((c) => <li key={c.id}><button className="flex min-h-11 w-full items-center gap-3 py-2 text-left wrap-anywhere hover:underline" disabled={opening !== null} onClick={() => void open(c.id)}>{opening === c.id && <Spin />}{c.title}</button></li>)}</ul>
     </section>
   );
 }

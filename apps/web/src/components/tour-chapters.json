@@ -10,17 +10,17 @@
     "where": "The pin under a note"
   },
   {
-    "at": 13.2,
+    "at": 13.3,
     "title": "Ask your notes",
     "where": "Ask, in the bar on the left"
   },
   {
-    "at": 23.5,
+    "at": 23.6,
     "title": "Get a reminder",
     "where": "The clock under a note"
   },
   {
-    "at": 35.9,
+    "at": 36,
     "title": "Let a note go by itself",
     "where": "Open the note, then Set a deletion rule"
   },
@@ -30,7 +30,7 @@
     "where": "The search box above your notes"
   },
   {
-    "at": 51,
+    "at": 51.1,
     "title": "Keep it private",
     "where": "The lock under a note. AI never sees it"
   },

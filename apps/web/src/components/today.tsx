@@ -11,6 +11,7 @@ import { editNote, moveToBin, restore } from "@/local/notes";
 import { notesWithTopics } from "@/local/topics";
 import { TopicDot } from "./brand";
 import { Capture } from "./capture";
+import { Loader } from "./loader";
 import { useStore } from "./store";
 import { Toast, useToast } from "./toast";
 import { Week } from "./week";
@@ -46,24 +47,24 @@ export function Today() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
       <header>
         <p className="text-quiet">{date.format(now)}</p>
-        <h1 className="mt-1 text-3xl tracking-[-0.025em]">{greeting(now, name)}</h1>
+        <h1 className="mt-1 text-4xl">{greeting(now, name)}</h1>
       </header>
       <section aria-labelledby="prompt" className="flex flex-col gap-3">
-        <h2 id="prompt" className="text-xl">{prompt}</h2>
+        <h2 id="prompt" className="text-2xl">{prompt}</h2>
         <Capture heading={prompt} onSaved={toast.show} />
       </section>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[3fr_2fr]">
         <section aria-labelledby="week" className="panel flex flex-col gap-5 p-5 md:p-6">
-          <div><h2 id="week" className="text-lg">Your week</h2>{all && <p className="mt-0.5 text-quiet">{weekLine(total, week)}</p>}</div>
+          <div><h2 id="week" className="text-2xl">Your week</h2>{all && <p className="mt-0.5 text-quiet">{weekLine(total, week)}</p>}</div>
           <Week days={days} />
         </section>
         <section aria-labelledby="look" className="panel flex flex-col gap-4 p-5 md:p-6">
-          <h2 id="look" className="text-lg">Worth another look</h2>
+          <h2 id="look" className="text-2xl">Worth another look</h2>
           {old ? (
             <>
               <div className="flex-1">
                 <p className="flex items-center gap-2 text-sm text-quiet"><TopicDot colour={old.marks?.topic?.colour} />Last touched {ago(old.updated_at, now)}</p>
-                <p className="mt-2 text-xl font-semibold wrap-anywhere"><Link href={href(old)} className="hover:underline">{nameOf(old)}</Link></p>
+                <p className="display mt-2 text-2xl wrap-anywhere"><Link href={href(old)} className="hover:underline">{nameOf(old)}</Link></p>
                 <p className="mt-1 line-clamp-4 wrap-anywhere text-quiet">{old.summary || old.body_text}</p>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -72,12 +73,12 @@ export function Today() {
                 <button className="btn border-transparent" onClick={() => setSkipped(skipped + 1)}>Show another</button>
               </div>
             </>
-          ) : <p className="text-quiet">Each day, one note you haven’t touched for two weeks comes back here. You can keep it or let it go.</p>}
+          ) : !all ? <Loader>Looking through your notes…</Loader> : <p className="text-quiet">Each day, one note you haven’t touched for two weeks comes back here. You can keep it or let it go.</p>}
         </section>
       </div>
       {recent.length > 0 && (
         <section aria-labelledby="recent">
-          <h2 id="recent" className="mb-3 text-lg">Pick up where you left off</h2>
+          <h2 id="recent" className="mb-3 text-2xl">Pick up where you left off</h2>
           <ul className="panel divide-y divide-line">
             {recent.map((n) => (
               <li key={n.id}><Link href={href(n)} className="flex min-h-12 items-center gap-3 px-4 py-2 hover:bg-surface">

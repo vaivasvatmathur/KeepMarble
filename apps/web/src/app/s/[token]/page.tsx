@@ -22,14 +22,14 @@ export default async function Page({ params }: { params: Promise<{ token: string
       <header><Link href="/"><Brand /></Link></header>
       <main className="flex flex-1 flex-col gap-6">
         <div>
-          <h1 className="flex items-center gap-3 text-3xl tracking-[-0.025em]"><TopicDot colour={shared.colour} />{shared.name}</h1>
+          <h1 className="flex items-center gap-3 text-4xl"><TopicDot colour={shared.colour} />{shared.name}</h1>
           <p className="mt-2 text-quiet">{shared.notes.length} shared {shared.notes.length === 1 ? "note" : "notes"}. This link works until {until.format(new Date(shared.expiresAt))}.</p>
         </div>
         {shared.notes.length === 0 && <p>These notes are no longer shared.</p>}
         <ul className="flex flex-col gap-3">
           {shared.notes.map((n, i) => (
             <li key={i} className="panel p-5">
-              <h2 className="text-lg wrap-anywhere">{n.title || (n.url ? hostOf(n.url) : "Untitled note")}</h2>
+              <h2 className="text-2xl wrap-anywhere">{n.title || (n.url ? hostOf(n.url) : "Untitled note")}</h2>
               {n.url && /^https?:/i.test(n.url) && <p className="mt-1 text-sm"><a href={n.url} rel="noopener noreferrer nofollow" className="break-all underline">{n.siteName || hostOf(n.url)}</a></p>}
               {(n.text || n.summary) && <p className="mt-2 wrap-anywhere whitespace-pre-wrap text-quiet">{n.text || n.summary}</p>}
             </li>

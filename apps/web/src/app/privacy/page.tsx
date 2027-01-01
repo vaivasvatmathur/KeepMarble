@@ -22,7 +22,7 @@ export default function Page() {
     <div id="top" className="mx-auto flex max-w-3xl flex-col gap-12 px-5 py-8 md:py-10">
       <header><Link href="/"><Brand /></Link></header>
       <main>
-        <h1 className="text-4xl tracking-[-0.03em] md:text-5xl">Privacy, in plain words</h1>
+        <h1 className="text-5xl md:text-6xl">Privacy, in plain words</h1>
         <dl className="mt-12 divide-y divide-line border-t border-line">
           {parts.map(([name, text]) => <div key={name} className="grid gap-x-8 gap-y-1 py-6 md:grid-cols-[1fr_2fr]"><dt className="text-lg font-semibold">{name}</dt><dd className="text-quiet">{text}</dd></div>)}
         </dl>

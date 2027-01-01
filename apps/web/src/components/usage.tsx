@@ -10,7 +10,7 @@ export function Usage() {
   }, []);
   return (
     <section className="flex flex-col gap-3 p-5">
-      <div><h2 className="font-semibold">Used today</h2><p className="text-quiet">Counts start again at midnight UTC. Matching passages are never counted.</p></div>
+      <div><h2 className="text-xl">Used today</h2><p className="text-quiet">Counts start again at midnight UTC. Matching passages are never counted.</p></div>
       {rows?.length === 0 && <p>Your use could not be read. Check your connection.</p>}
       {rows?.map((r) => (
         <div key={r.kind} className="flex flex-col gap-1.5">

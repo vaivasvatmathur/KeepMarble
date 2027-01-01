@@ -13,7 +13,7 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-5 pt-16 pb-6 md:px-8 md:pt-24">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-[3fr_4fr]">
           <div>
-            <p className="text-4xl leading-[1.05] font-medium tracking-[-0.04em]">Small notes.<br />A clearer head.</p>
+            <p className="display text-4xl md:text-5xl">Small notes.<br />A clearer head.</p>
             <p className="mt-5 max-w-sm text-quiet">A home for the things you’d hate to forget. Save them in a second, and ask for them later.</p>
           </div>
           <nav aria-label="Footer" className="grid grid-cols-2 gap-8 sm:grid-cols-3">

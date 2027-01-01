@@ -2,6 +2,7 @@
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { env } from "@/env";
+import { Spin } from "./loader";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 
 export function SignIn() {
@@ -31,7 +32,7 @@ export function SignIn() {
         <label htmlFor="email">Email</label>
         <input id="email" name="email" type="email" required autoComplete="email" className="field" />
         <button className="btn btn-primary" disabled={state === "sending"}>
-          {state === "sending" ? "Sending…" : "Email me a sign-in link"}
+          {state === "sending" && <Spin />}{state === "sending" ? "Sending…" : "Email me a sign-in link"}
         </button>
         {state === "failed" && (
           <p role="alert" className="text-alert">The email was not sent. Wait a minute, then try again.</p>

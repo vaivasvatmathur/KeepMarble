@@ -2,6 +2,7 @@
 import { Check, Copy } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
+import { Spin } from "./loader";
 
 interface Shared { id: string; expires_at: string; note_ids: string[] }
 const until = new Intl.DateTimeFormat("en", { day: "numeric", month: "long" });
@@ -12,6 +13,7 @@ export function ShareTopic({ topicId, name, onClose }: { topicId: string; name: 
   const [made, setMade] = useState("");
   const [copied, setCopied] = useState(false);
   const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
     const { data } = await supabaseBrowser().from("share_links").select("id, expires_at, note_ids").eq("topic_id", topicId).gt("expires_at", new Date().toISOString()).order("created_at");
     return data ?? [];
@@ -25,7 +27,9 @@ export function ShareTopic({ topicId, name, onClose }: { topicId: string; name: 
     e.preventDefault();
     setProblem("");
     const days = Number(new FormData(e.currentTarget).get("days"));
+    setBusy(true);
     const { data, error } = await supabaseBrowser().rpc("create_share", { p_topic_id: topicId, p_days: days });
+    setBusy(false);
     if (error) {
       return setProblem(error.code === "KM003" ? "Every note in this topic is private or in the bin, so there is nothing to share."
         : error.code === "KM001" ? "You have many links already. Stop one, then try again." : "The link was not made. Check your connection, then try again.");
@@ -41,7 +45,7 @@ export function ShareTopic({ topicId, name, onClose }: { topicId: string; name: 
   }
   return (
     <dialog ref={dialog} aria-labelledby="share-title" onClose={onClose} className="panel m-auto w-[min(30rem,calc(100vw-2rem))] p-6 text-text shadow-2xl backdrop:bg-black/50">
-      <h2 id="share-title" className="text-xl">Share {name}</h2>
+      <h2 id="share-title" className="text-2xl">Share {name}</h2>
       <p className="mt-2 text-quiet">Anyone with the link can read the notes that are in this topic now. Private notes stay out, and notes you add later are not shared.</p>
       {made ? (
         <div className="mt-5 flex flex-col gap-2">
@@ -66,7 +70,7 @@ export function ShareTopic({ topicId, name, onClose }: { topicId: string; name: 
               ))}
             </div>
           </fieldset>
-          <button className="btn btn-primary self-start">Make a link</button>
+          <button className="btn btn-primary self-start" disabled={busy}>{busy && <Spin />}Make a link</button>
         </form>
       )}
       {problem && <p role="alert" className="mt-3 text-alert">{problem}</p>}

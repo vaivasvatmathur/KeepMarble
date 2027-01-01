@@ -9,6 +9,7 @@ import { readWhen } from "@/lib/when";
 import type { LocalNote, LocalReminder } from "@/local/db";
 import { deviceZone } from "@/local/me";
 import { openingHours, removeReminder, saveReminder } from "@/local/time";
+import { Spin } from "./loader";
 import { PushSwitch } from "./push-switch";
 import { useStore } from "./store";
 
@@ -72,7 +73,7 @@ function Form({ note, old, onClose, onSaved }: { note: LocalNote; old: LocalRemi
   return (
     <dialog ref={dialog} aria-labelledby="remind-title" onClose={onClose} className="panel m-auto w-[min(32rem,calc(100vw-2rem))] p-6 text-text shadow-2xl backdrop:bg-black/50">
       <form onSubmit={submit} className="flex flex-col gap-5">
-        <div><h2 id="remind-title" className="text-xl">Remind me</h2><p className="mt-1 truncate text-quiet">{nameOf(note)}</p></div>
+        <div><h2 id="remind-title" className="text-2xl">Remind me</h2><p className="mt-1 truncate text-quiet">{nameOf(note)}</p></div>
         <div className="flex flex-col gap-2">
           <label htmlFor="remind-words" className="font-semibold">When? Say it your way</label>
           <input id="remind-words" className="field" autoComplete="off" placeholder="friday at 5, or every weekday at 8:30" value={words} aria-describedby="remind-exact"
@@ -89,7 +90,7 @@ function Form({ note, old, onClose, onSaved }: { note: LocalNote; old: LocalRemi
             </select></div>
         </div>
         <div id="remind-exact" role="status" className="rounded-control bg-surface px-4 py-3">
-          <p className="font-medium">{unread ? "I can’t read that as a time. Try “tomorrow at 8”, or use the date below the words." : exact}</p>
+          <p className="flex items-center gap-2.5 font-medium">{reading && <Spin />}{unread ? "I can’t read that as a time. Try “tomorrow at 8”, or use the date below the words." : exact}</p>
           {!unread && tooLate(at, deleteAt ? Date.parse(deleteAt) : null) && <p className="mt-1 text-alert">This note will be deleted on {dayOf(deleteAt!)}, before the reminder.</p>}
           {note.is_private && <p className="mt-1 text-sm text-quiet">This note is private, so the notification says only “You have a reminder”.</p>}
         </div>

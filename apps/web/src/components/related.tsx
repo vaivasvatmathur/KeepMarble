@@ -36,7 +36,7 @@ export function Related({ noteId }: { noteId: string }) {
   if (!notes.length) return null;
   return (
     <section aria-labelledby="related">
-      <h2 id="related" className="mb-2 font-semibold">Related notes</h2>
+      <h2 id="related" className="mb-2 text-xl">Related notes</h2>
       <ul className="panel divide-y divide-line">
         {notes.map((n) => n && <li key={n.id}><Link href={`${base}/note?id=${n.id}`} className="flex min-h-11 items-center px-4 py-2 wrap-anywhere hover:underline">{nameOf(n)}</Link></li>)}
       </ul>

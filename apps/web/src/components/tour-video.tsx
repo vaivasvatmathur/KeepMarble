@@ -1,6 +1,7 @@
 "use client";
 import { Play, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Loader } from "./loader";
 import chapters from "./tour-chapters.json";
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -9,6 +10,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60))
 export function TourVideo({ play = false }: { play?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const jump = (at: number) => {
     const v = video.current;
     if (!v) return;
@@ -19,8 +21,11 @@ export function TourVideo({ play = false }: { play?: boolean }) {
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
       <div>
         {failed ? <p role="alert" className="panel p-6">The video did not load. It needs a connection. The steps are all written here.</p> : (
-          <video ref={video} src="/tour/tour.mp4" poster="/tour/poster.jpg" controls muted playsInline autoPlay={play} preload="metadata" onError={() => setFailed(true)}
+          <div className="relative">
+          <video ref={video} src="/tour/tour.mp4" poster="/tour/poster.jpg" controls muted playsInline autoPlay={play} preload="metadata" onError={() => setFailed(true)} onWaiting={() => setWaiting(true)} onPlaying={() => setWaiting(false)} onCanPlay={() => setWaiting(false)}
             aria-label="Tour of Keepmarble" className="aspect-[16/10] w-full rounded-panel border border-line bg-[#0e1916]" />
+          {waiting && <div className="pointer-events-none absolute inset-0 grid place-items-center"><div className="rounded-panel bg-raised px-5 py-3"><Loader>Loading the video…</Loader></div></div>}
+          </div>
         )}
         <p className="mt-2 text-sm text-quiet">No sound. The words are in the picture and in the list.</p>
       </div>
@@ -53,7 +58,7 @@ function Film({ onClose }: { onClose: () => void }) {
   return (
     <dialog ref={dialog} aria-labelledby="film-title" onClose={onClose} className="panel m-auto max-h-[calc(100dvh-2rem)] w-[min(72rem,calc(100vw-2rem))] overflow-y-auto p-5 text-text shadow-2xl backdrop:bg-black/60 md:p-6">
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 id="film-title" className="text-xl">Where everything is</h2>
+        <h2 id="film-title" className="text-2xl">Where everything is</h2>
         <button type="button" className="icon-btn" aria-label="Close the video" onClick={() => dialog.current?.close()}><X size={20} aria-hidden /></button>
       </div>
       <TourVideo play />

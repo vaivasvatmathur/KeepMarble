@@ -5,7 +5,7 @@ import { useStore } from "./store";
 
 const none: readonly string[] = [];
 /** Notes that mean something similar, even with other words. Asks our own database; no AI provider is involved. */
-export function useMeaning(query: string): readonly string[] {
+export function useMeaning(query: string): { ids: readonly string[]; looking: boolean } {
   const { base, sync } = useStore();
   const [found, setFound] = useState<{ query: string; ids: string[] } | null>(null);
   const text = query.trim();
@@ -15,15 +15,17 @@ export function useMeaning(query: string): readonly string[] {
     let live = true;
     const timer = setTimeout(async () => {
       const supabase = supabaseBrowser();
+      const finish = (ids: string[]) => { if (live) setFound({ query: text, ids }); };
       const { data } = await supabase.functions.invoke("embed", { body: { query: text } });
-      if (!live || !data?.embedding) return;
+      if (!data?.embedding) return finish([]);
       const { data: rows } = await supabase.rpc("search_notes", { p_query: text, p_embedding: JSON.stringify(data.embedding), p_limit: 12 });
-      if (live && rows) setFound({ query: text, ids: (rows as { note_id: string }[]).map((r) => r.note_id) });
+      finish(((rows ?? []) as { note_id: string }[]).map((r) => r.note_id));
     }, 450);
     return () => {
       live = false;
       clearTimeout(timer);
     };
   }, [text, on]);
-  return on && found?.query === text ? found.ids : none;
+  const done = found?.query === text;
+  return { ids: on && done ? found.ids : none, looking: on && !done };
 }

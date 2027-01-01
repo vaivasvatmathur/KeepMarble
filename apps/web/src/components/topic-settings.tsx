@@ -23,7 +23,7 @@ export function TopicSettings() {
   if (!topics.length) return null;
   return (
     <section className="flex flex-col gap-3 p-5">
-      <div><h2 className="font-semibold">Topics</h2><p className="text-quiet">Change a name, or remove a topic. Its notes stay.</p></div>
+      <div><h2 className="text-xl">Topics</h2><p className="text-quiet">Change a name, or remove a topic. Its notes stay.</p></div>
       <ul className="flex flex-col gap-2">
         {topics.map((t) => (
           <li key={t.id} className="flex items-center gap-3">

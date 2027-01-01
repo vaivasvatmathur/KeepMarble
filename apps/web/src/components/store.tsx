@@ -11,6 +11,7 @@ import { uploadFiles } from "@/local/files";
 import { syncOnce } from "@/local/sync";
 import { copyTimes, countOpening, waitingSince } from "@/local/time";
 import { organise } from "@/local/topics";
+import { Opening } from "./loader";
 
 /** "device": the demo, which never sends anything. */
 export type SyncState = "saved" | "saving" | "offline" | "problem" | "device";
@@ -165,7 +166,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  if (!db || !person) return <p className="p-6 text-quiet">Opening your notes…</p>;
+  if (!db || !person) return <Opening>Opening your notes…</Opening>;
   const signOut = async () => {
     await turnOffPush(supabaseBrowser()).catch(() => undefined);
     await supabaseBrowser().auth.signOut({ scope: "local" });

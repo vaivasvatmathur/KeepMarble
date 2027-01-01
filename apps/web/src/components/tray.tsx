@@ -16,6 +16,7 @@ import { notesWithTopics } from "@/local/topics";
 import { TopicDot } from "./brand";
 import { Capture } from "./capture";
 import { Confirm } from "./confirm";
+import { BlankNotes, Loader } from "./loader";
 import { MarbleTray, type MarbleTrayHandle, type Zone } from "./marble-tray";
 import { useMeaning } from "./meaning";
 import { NoteImage } from "./note-image";
@@ -47,7 +48,7 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
   const all = useLiveQuery(() => notesWithTopics(db), [db]);
   const me = useLiveQuery(async () => (await db.me.get("me"))?.name ?? "", [db]) ?? "";
   const related = useRelated(focused);
-  const meaning = useMeaning(inBin ? "" : query);
+  const { ids: meaning, looking } = useMeaning(inBin ? "" : query);
 
   const { notes, shown, bag, bags, topics, kinds, similar } = useMemo(() => {
     const here0 = (all ?? []).filter((n) => Boolean(n.deleted_at) === inBin);
@@ -103,9 +104,9 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
-      {inBin ? <h1 className="text-2xl">Bin</h1> : base === "/demo" ? <h1 className="text-2xl">Tray</h1> : (
+      {inBin ? <h1 className="text-4xl">Bin</h1> : base === "/demo" ? <h1 className="text-4xl">Tray</h1> : (
         <header>
-          <h1 className="text-3xl tracking-[-0.025em]">{greeting(now, me)}</h1>
+          <h1 className="text-4xl">{greeting(now, me)}</h1>
           {all && <p className="mt-1 text-quiet">{weekLine(all.filter((n) => !n.deleted_at).length, all.filter((n) => !n.deleted_at && Date.parse(n.created_at) >= weekBounds(now)[0]!).length)}</p>}
         </header>
       )}
@@ -150,7 +151,7 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
       {topic && base === "/app" && !inBin && <button className="btn self-start" onClick={() => setSharing(true)}><Share2 size={16} aria-hidden />Share {topic}</button>}
       {bag && (
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="font-semibold">{bagName(bag)}</h2>
+          <h2 className="text-xl">{bagName(bag)}</h2>
           <button className="btn" onClick={() => setBagId(null)}>Show all notes</button>
         </div>
       )}
@@ -159,7 +160,9 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
           {bags.map((b) => <li key={b.id}><button className="btn" onClick={() => setBagId(b.id)}>{bagName(b)}</button></li>)}
         </ul>
       )}
-      {all && notes.length === 0 && similar.length === 0 && (
+      {!all && <BlankNotes />}
+      {all && notes.length === 0 && looking && <div className="flex justify-center py-10"><Loader>Looking for notes that mean the same…</Loader></div>}
+      {all && notes.length === 0 && similar.length === 0 && !looking && (
         <p className="py-10 text-center text-quiet">
           {query ? "No notes match. Try fewer words." : inBin ? "The bin is empty." : "Your tray is empty, for now. Write one line above: a plan, a link, something someone said."}
         </p>
@@ -169,7 +172,7 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
       </ul>}
       {similar.length > 0 && (
         <section aria-labelledby="similar">
-          <h2 id="similar" className="mb-3 font-semibold">Close in meaning</h2>
+          <h2 id="similar" className="mb-3 text-xl">Close in meaning</h2>
           <ul aria-label="Close in meaning" className={view === "grid" ? board : "panel divide-y divide-line"}>
             {similar.map((n, i) => <NoteItem key={n.id} at={i} note={n} href={`${base}/note?id=${n.id}`} grid={view === "grid"} now={now} onFocus={setFocused} actions={actionsFor(n)} />)}
           </ul>

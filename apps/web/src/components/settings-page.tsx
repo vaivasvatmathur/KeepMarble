@@ -31,11 +31,11 @@ export function SettingsPage() {
   const [asking, setAsking] = useState(false);
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <h1 className="text-2xl">Settings</h1>
+      <h1 className="text-4xl">Settings</h1>
       <div className="panel divide-y divide-line">
         <NameSetting />
         <fieldset className="p-5">
-          <legend className="float-left mb-3 w-full font-semibold">Theme</legend>
+          <legend className="float-left mb-3 w-full display text-xl">Theme</legend>
           <div className="clear-both flex flex-wrap gap-2">
             {themes.map(([value, label]) => (
               <label key={value} className="btn cursor-pointer has-checked:border-accent has-checked:bg-surface has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)">
@@ -62,7 +62,7 @@ export function SettingsPage() {
 function Row({ title, text, children }: { title: string; text: string; children: ReactNode }) {
   return (
     <section className="flex flex-wrap items-center justify-between gap-4 p-5">
-      <div className="min-w-0"><h2 className="font-semibold">{title}</h2><p className="wrap-anywhere text-quiet">{text}</p></div>
+      <div className="min-w-0"><h2 className="text-xl">{title}</h2><p className="wrap-anywhere text-quiet">{text}</p></div>
       {children}
     </section>
   );

@@ -8,6 +8,7 @@ import { supabaseBrowser } from "@/lib/supabase-browser";
 import type { Notice } from "@/local/db";
 import { loadMe } from "@/local/me";
 import { Brand } from "./brand";
+import { Opening } from "./loader";
 import { Palette } from "./palette";
 import { useStore, type SyncState } from "./store";
 import { Tour } from "./tour";
@@ -48,7 +49,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [unknown, setUnknown] = useState(false);
   // Without an answer from the server the app opens anyway.
   useEffect(() => void loadMe(db, supabaseBrowser()).catch(() => setUnknown(true)), [db]);
-  if (me === undefined || (me === null && !unknown)) return <p className="p-6 text-quiet">Opening your notes…</p>;
+  if (me === undefined || (me === null && !unknown)) return <Opening>Opening your notes…</Opening>;
   if (me && !me.welcomed) return <Welcome />;
   return (
     <div className="flex min-h-dvh flex-col-reverse md:flex-row">

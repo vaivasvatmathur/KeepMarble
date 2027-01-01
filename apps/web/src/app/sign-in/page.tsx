@@ -13,7 +13,7 @@ export default function Page() {
         <Link href="/" className="self-start"><Brand /></Link>
         <div className="m-auto flex w-full max-w-sm flex-col gap-6 py-12">
           <div>
-            <h1 className="text-3xl">Sign in to Keepmarble</h1>
+            <h1 className="text-4xl">Sign in to Keepmarble</h1>
             <p className="mt-2 text-quiet">We email you a link. There is no password to remember.</p>
           </div>
           <Suspense><SignIn /></Suspense>

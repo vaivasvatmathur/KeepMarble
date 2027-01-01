@@ -31,7 +31,7 @@ export function AlertSettings() {
   const quiet = me.quietStart !== null;
   return (
     <section className="flex flex-col gap-4 p-5">
-      <h2 className="font-semibold">Reminders and notifications</h2>
+      <h2 className="text-xl">Reminders and notifications</h2>
       <PushSwitch onChange={() => void load()} />
       {devices.length > 0 && (
         <ul aria-label="Devices that notify you" className="divide-y divide-line border-y border-line">

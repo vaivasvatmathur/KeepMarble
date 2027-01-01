@@ -9,6 +9,9 @@ import { Week } from "@/components/week";
 import { HeroTray } from "@/demo/hero-tray";
 import { preparedAnswers } from "@/demo/sample";
 import { sources, type Source } from "@/lib/source";
+// Imported, so a new picture gets a new address and no cache can show the old one.
+import trayDark from "../../public/shots/tray-dark.jpg";
+import trayLight from "../../public/shots/tray-light.jpg";
 
 export const metadata: Metadata = {
   title: { absolute: "Keepmarble: keep every thought, lose no marbles" },
@@ -40,8 +43,8 @@ const monday = Date.UTC(2027, 0, 4, 12);
 
 function Shot() {
   const common = { alt: "The sample tray: a shelf of glass marbles above a grid of notes, with a question answered beside it.", width: 1440, height: 900, sizes: "(min-width: 1200px) 1120px, 100vw", quality: 85 };
-  const { props: { srcSet: dark } } = getImageProps({ ...common, src: "/shots/tray-dark.jpg" });
-  const { props: light } = getImageProps({ ...common, src: "/shots/tray-light.jpg" });
+  const { props: { srcSet: dark } } = getImageProps({ ...common, src: trayDark });
+  const { props: light } = getImageProps({ ...common, src: trayLight });
   return (
     <picture>
       <source media="(prefers-color-scheme: dark)" srcSet={dark} sizes={common.sizes} />
@@ -52,7 +55,7 @@ function Shot() {
 const Kind = ({ icon: Icon, name, text }: { icon: LucideIcon; name: string; text: string }) => (
   <li className="flex gap-4 border-t border-line py-5"><Icon size={20} strokeWidth={1.75} aria-hidden className="mt-0.5 flex-none" /><div><h3 className="font-semibold">{name}</h3><p className="mt-0.5 text-quiet">{text}</p></div></li>
 );
-const Title = ({ children }: { children: ReactNode }) => <h2 className="text-3xl tracking-[-0.03em] md:text-[2.75rem] md:leading-[1.08]">{children}</h2>;
+const Title = ({ children }: { children: ReactNode }) => <h2 className="text-4xl md:text-[3.25rem] md:leading-[1.06]">{children}</h2>;
 
 export default function Home() {
   const sample = preparedAnswers[1]!;
@@ -71,7 +74,7 @@ export default function Home() {
                 <Link href="/app" className="btn on-stage">Sign in</Link>
               </nav>
             </header>
-            <h1 className="mt-8 max-w-4xl text-[clamp(2.75rem,7.5vw,5.5rem)] leading-[0.98] font-medium tracking-[-0.045em] md:mt-14">
+            <h1 className="mt-8 max-w-4xl text-[clamp(2.75rem,8vw,6rem)] leading-none md:mt-14">
               Keep every thought. Lose no marbles.
             </h1>
             <p className="mt-6 max-w-lg text-lg text-stage-quiet">Save the things you’d hate to forget. Later, just ask, and get the answer from your own notes.</p>
@@ -106,7 +109,7 @@ export default function Home() {
               </div>
               <figure className="self-end">
                 <p className="text-lg text-quiet">{sample.question}</p>
-                <blockquote className="mt-3 text-xl leading-relaxed md:text-2xl md:leading-relaxed">{sample.answer}</blockquote>
+                <blockquote className="mt-3 text-xl leading-relaxed font-medium md:text-2xl md:leading-relaxed">{sample.answer}</blockquote>
                 <figcaption className="mt-4 text-sm text-quiet">A sample answer we wrote for the demo. You can open its source notes there.</figcaption>
               </figure>
             </div>
@@ -121,13 +124,13 @@ export default function Home() {
           </div>
           <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-[3fr_2fr]">
             <figure className="panel flex flex-col gap-5 p-5 md:p-7">
-              <figcaption><p className="text-lg font-semibold">Your week</p><p className="text-quiet">A sample week. Each marble is something kept.</p></figcaption>
+              <figcaption><p className="display text-2xl">Your week</p><p className="text-quiet">A sample week. Each marble is something kept.</p></figcaption>
               <Week days={sampleDays.map((colours, i) => ({ at: monday + i * 86_400_000, colours }))} />
             </figure>
             <figure className="panel flex flex-col p-5 md:p-7">
-              <figcaption className="text-lg font-semibold">Worth another look</figcaption>
+              <figcaption className="display text-2xl">Worth another look</figcaption>
               <p className="mt-4 flex items-center gap-2 text-sm text-quiet"><TopicDot colour="amber" />Last touched 3 months ago</p>
-              <p className="mt-2 text-2xl font-semibold tracking-tight">Turn the shed into a studio</p>
+              <p className="mt-2 text-xl font-semibold">Turn the shed into a studio</p>
               <p className="mt-2 text-quiet">Measure the window first. Needs a heater and one good lamp.</p>
               <p className="mt-auto pt-6 text-sm text-quiet">A sample note. You choose: still useful, or let it go.</p>
             </figure>
@@ -138,7 +141,7 @@ export default function Home() {
           <div className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-32">
             <Title>What you can count on</Title>
             <dl className="mt-12 grid grid-cols-1 gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-              {promises.map(([name, text]) => <div key={name}><dt className="text-lg font-semibold">{name}</dt><dd className="mt-2 text-quiet">{text}</dd></div>)}
+              {promises.map(([name, text]) => <div key={name}><dt className="display text-2xl">{name}</dt><dd className="mt-2 text-quiet">{text}</dd></div>)}
             </dl>
           </div>
         </section>
@@ -154,7 +157,7 @@ export default function Home() {
 
         <section className="stage">
           <div className="mx-auto flex max-w-6xl flex-col items-start gap-8 px-5 py-24 md:flex-row md:items-end md:justify-between md:px-8 md:py-32">
-            <h2 className="max-w-2xl text-4xl leading-[1.02] font-medium tracking-[-0.04em] md:text-6xl">What’s on your mind right now?</h2>
+            <h2 className="max-w-2xl text-5xl md:text-7xl md:leading-none">What’s on your mind right now?</h2>
             <Link href="/app" className="btn on-stage-primary min-h-13 px-7 text-base">Save your first thought</Link>
           </div>
         </section>

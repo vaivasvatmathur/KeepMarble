@@ -61,7 +61,7 @@ function Form({ note, old, reminder, onClose, onSaved }: { note: LocalNote; old:
   return (
     <dialog ref={dialog} aria-labelledby="expiry-title" onClose={(e) => { if (e.target === dialog.current) onClose(); }} className="panel m-auto w-[min(32rem,calc(100vw-2rem))] p-6 text-text shadow-2xl backdrop:bg-black/50">
       <form onSubmit={submit} className="flex flex-col gap-5">
-        <div><h2 id="expiry-title" className="text-xl">When should this note go?</h2><p className="mt-1 truncate text-quiet">{nameOf(note)}</p></div>
+        <div><h2 id="expiry-title" className="text-2xl">When should this note go?</h2><p className="mt-1 truncate text-quiet">{nameOf(note)}</p></div>
         <fieldset className="divide-y divide-line border-y border-line">
           <legend className="sr-only">Deletion rule</legend>
           {choice("never", "Never. Keep it")}

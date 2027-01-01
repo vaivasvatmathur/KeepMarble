@@ -109,7 +109,7 @@ export function Tour() {
           <>
             <div aria-hidden className="mb-2.5 flex gap-1.5">{numbers.map((n) => <span key={n} className="tour-bead" data-state={n < current ? "done" : n === current ? "now" : "next"} />)}</div>
             <p className="text-sm text-stage-quiet">Step {numbers.indexOf(current) + 1} of {numbers.length}</p>
-            <p className="mt-0.5 text-xl font-semibold tracking-tight">{step.title}</p>
+            <p className="mt-0.5 display text-2xl">{step.title}</p>
             <p className="text-stage-quiet">{step.text}</p>
           </>
         ) : (

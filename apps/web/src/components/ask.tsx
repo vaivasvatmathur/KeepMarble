@@ -62,7 +62,7 @@ export function Ask({ prepared = [], onSources, first = "" }: { prepared?: reado
       <div role="status" className="flex flex-col gap-3">
         {result && "prepared" in result && (
           <>
-            <h2 className="font-semibold">{result.question}</h2>
+            <h2 className="text-xl">{result.question}</h2>
             <p className="leading-relaxed">
               {result.prepared.answer.split(/(\[\d+\])/).map((part, i) => {
                 const id = /^\[\d+\]$/.test(part) ? result.prepared.sources[Number(part.slice(1, -1)) - 1] : undefined;
@@ -74,7 +74,7 @@ export function Ask({ prepared = [], onSources, first = "" }: { prepared?: reado
         )}
         {result && "passages" in result && (result.passages.length ? (
           <>
-            <h2 className="font-semibold">{result.passages.length === 1 ? "1 note matches" : `${result.passages.length} notes match`}</h2>
+            <h2 className="text-xl">{result.passages.length === 1 ? "1 note matches" : `${result.passages.length} notes match`}</h2>
             <ol className="panel divide-y divide-line">
               {result.passages.map((p) => (
                 <li key={p.noteId} className="p-4">

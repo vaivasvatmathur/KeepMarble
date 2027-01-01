@@ -3,6 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { deviceZone, setTimezone } from "@/local/me";
+import { Spin } from "./loader";
 import { useStore } from "./store";
 
 /** A person who travels decides what 9:00 means. Reminders never move by themselves. */
@@ -26,7 +27,7 @@ export function ZoneNotice() {
   return (
     <section aria-label="Time zone" className="panel mx-4 mt-6 flex flex-wrap items-center gap-3 p-4 md:mx-8">
       <p className="flex-1 basis-64">This device is on {name} time. Should your reminders move with you, so that 9:00 stays 9:00 here?</p>
-      <button className="btn btn-primary" disabled={busy} onClick={() => choose(true)}>Move them</button>
+      <button className="btn btn-primary" disabled={busy} onClick={() => choose(true)}>{busy && <Spin />}Move them</button>
       <button className="btn" disabled={busy} onClick={() => choose(false)}>Leave them</button>
     </section>
   );

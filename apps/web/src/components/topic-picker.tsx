@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { copyTopics, nextColour, organise } from "@/local/topics";
 import { TopicDot } from "./brand";
+import { Spin } from "./loader";
 import { useStore } from "./store";
 
 /** Topics change on the server first, because placing a note may move others too. */
@@ -53,13 +54,14 @@ export function TopicPicker({ noteId }: { noteId: string }) {
           <option value="">None</option>
           {topics.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
         </select>
+        {busy && !adding && <Spin />}
         {!adding && <button className="btn" disabled={!ready} onClick={() => setAdding(true)}>New topic</button>}
       </div>
       {adding && (
         <form onSubmit={add} className="flex flex-wrap items-center gap-2">
           <label htmlFor={`${id}-name`}>Topic name</label>
           <input id={`${id}-name`} name="name" required maxLength={80} autoFocus autoComplete="off" className="field w-auto! min-w-0 flex-1" />
-          <button className="btn btn-primary" disabled={!ready}>Add topic</button>
+          <button className="btn btn-primary" disabled={!ready}>{busy && <Spin />}Add topic</button>
           <button type="button" className="btn" onClick={() => setAdding(false)}>Cancel</button>
         </form>
       )}

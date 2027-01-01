@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Ask } from "@/components/ask";
 import { Brand } from "@/components/brand";
 import type { MarbleTrayHandle } from "@/components/marble-tray";
+import { Loader } from "@/components/loader";
 import { StoreContext, type Store } from "@/components/store";
 import { Tray } from "@/components/tray";
 import { Wordmark } from "@/components/wordmark";
@@ -38,7 +39,7 @@ export function DemoFrame({ children }: { children: ReactNode }) {
           <Link href="/app" className="btn btn-primary">Use your own tray</Link>
         </div>
       </header>
-      <main className="px-4 py-6 md:p-8">{ready ? children : <p className="text-quiet">Setting out the marbles…</p>}</main>
+      <main className="px-4 py-6 md:p-8">{ready ? children : <div role="status" className="grid min-h-[60dvh] place-items-center"><Loader big>Setting out the marbles…</Loader></div>}</main>
       <div className="px-4 pt-10 pb-8 md:px-8"><Wordmark className="mx-auto max-w-6xl" /></div>
     </StoreContext>
   );

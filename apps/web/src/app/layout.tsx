@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans, Shantell_Sans } from "next/font/google";
+import { Figtree, Gloock, Shantell_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { env } from "@/env";
 import "./globals.css";
 
-const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
+const sans = Figtree({ subsets: ["latin"], variable: "--font-body" });
+// Headings and the name. It has one weight.
+const display = Gloock({ subsets: ["latin"], weight: "400", variable: "--font-title" });
 // Only for notes on the board, which look handwritten.
 const hand = Shantell_Sans({ subsets: ["latin"], variable: "--font-hand" });
 
@@ -26,7 +28,7 @@ const applyTheme = `try{const t=localStorage.getItem("theme");if(t==="light"||t=
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${hand.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${display.variable} ${hand.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: applyTheme }} />
       </head>

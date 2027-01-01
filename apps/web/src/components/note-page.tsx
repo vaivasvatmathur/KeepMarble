@@ -11,6 +11,7 @@ import { supabaseBrowser } from "@/lib/supabase-browser";
 import type { LocalNote } from "@/local/db";
 import { editNote, type NotePatch } from "@/local/notes";
 import { noteOpened } from "@/local/time";
+import { Loader } from "./loader";
 import { Related } from "./related";
 import { TopicPicker } from "./topic-picker";
 import { NoteImage } from "./note-image";
@@ -33,6 +34,7 @@ export function NotePage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-4">
       <Link href={base} className="btn self-start"><ArrowLeft size={16} aria-hidden />Back to the tray</Link>
+      {note === undefined && <div role="status" className="grid min-h-[50dvh] place-items-center"><Loader big>Opening the note…</Loader></div>}
       {note === null && <p>This note is not on this device. It may have been deleted.</p>}
       {note && <NoteEditor key={note.id} note={note} />}
       {note && base === "/app" && <Related noteId={note.id} />}
@@ -103,7 +105,7 @@ function NoteEditor({ note }: { note: LocalNote }) {
       <h1 className="sr-only">{note.title || "Untitled note"}</h1>
       <label htmlFor="title" className="sr-only">Title</label>
       <input id="title" value={title} maxLength={500} placeholder="Title" onChange={(e) => { setTitle(e.target.value); change({ title: e.target.value }); }}
-        className="w-full bg-transparent text-[1.75rem] leading-tight font-semibold tracking-tight" />
+        className="w-full bg-transparent font-display text-[2.25rem] leading-tight" />
       {!note.deleted_at && <NoteTimes note={note} />}
       {base === "/app" && <TopicPicker noteId={note.id} />}
       {note.url && <a href={note.url} target="_blank" rel="noopener noreferrer" className="break-all underline">{note.url}</a>}
@@ -145,7 +147,7 @@ function OtherVersions({ noteId }: { noteId: string }) {
   if (!versions.length) return null;
   return (
     <section aria-labelledby="versions" className="flex flex-col gap-2">
-      <h2 id="versions" className="text-lg font-semibold">Other versions</h2>
+      <h2 id="versions" className="text-2xl">Other versions</h2>
       <p className="text-quiet">This note was edited in two places. These versions are kept for 30 days.</p>
       {versions.map((v) => (
         <details key={v.id} className="panel p-4">
