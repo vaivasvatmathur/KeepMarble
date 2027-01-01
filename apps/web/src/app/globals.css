@@ -61,7 +61,7 @@
   /* Everything that can be pressed: it lifts and takes colour under the pointer, sinks when pressed, and
      light spreads from the spot (::after, started in press.tsx). */
   .btn, .icon-btn, .filter, .chip, .nav-link, .site-link { position: relative; -webkit-tap-highlight-color: transparent; transition: background-color 160ms, border-color 160ms, color 160ms, box-shadow 200ms, translate 200ms cubic-bezier(0.2, 0.9, 0.3, 1.4), scale 140ms; }
-  /* Only the pressed one is clipped and gets the light: doing it for every button on a full board halves the frame rate. */
+  /* Only the pressed one is clipped and gets the light: doing it for every button slows a full board by about a third. */
   [data-pressed] { overflow: hidden; isolation: isolate; }
   [data-pressed]::after { content: ""; position: absolute; z-index: -1; left: calc(var(--px, 50%) - 9rem); top: calc(var(--py, 50%) - 9rem); width: 18rem; height: 18rem; border-radius: 50%; background: radial-gradient(circle, var(--ring, var(--tone, var(--tile, #2b7f59))) 20%, transparent 68%); opacity: 0; pointer-events: none; }
   :is(.btn, .filter, .chip):active:not(:disabled) { translate: 0 1px; scale: 0.97; }
