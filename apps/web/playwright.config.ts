@@ -17,7 +17,8 @@ export default defineConfig({
     trace: "retain-on-failure",
     // On a developer's PC, the installed Edge saves a browser download.
     // It also uses the graphics card, as people's browsers do. CI has none and gets the 2D painter.
-    ...(ci ? {} : { channel: "msedge", launchOptions: { args: ["--enable-gpu", "--use-angle=d3d11", "--ignore-gpu-blocklist"] } }),
+    // There, "chromium" is the whole browser. The default is a cut-down one without notifications.
+    ...(ci ? { channel: "chromium" } : { channel: "msedge", launchOptions: { args: ["--enable-gpu", "--use-angle=d3d11", "--ignore-gpu-blocklist"] } }),
   },
   webServer: [
     { command: "pnpm start", url: "http://localhost:3000", reuseExistingServer: !ci, env: { AI_FAKE: "on" }, timeout: 30_000 },
