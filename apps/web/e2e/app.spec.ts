@@ -44,6 +44,20 @@ test("keyboard alone: save, open, write a checklist, go back", async ({ page }) 
   await expect(note(page, "Packing")).toContainText("Passport");
 });
 
+test("letters typed straight after a formatting button all arrive, even on a slow device", async ({ page }) => {
+  await signIn(page, newEmail());
+  await save(page, "Packing");
+  await page.getByRole("link", { name: "Packing", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Checklist" })).toBeVisible();
+  // As if every frame took this long.
+  await page.evaluate(() => { window.requestAnimationFrame = (then) => window.setTimeout(() => then(performance.now()), 400); });
+  await page.getByRole("button", { name: "Checklist" }).focus();
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Passport");
+  await expect(page.getByRole("textbox", { name: "Note text" })).toContainText("Passport");
+  await expect(page.getByRole("checkbox")).toHaveCount(1);
+});
+
 test("the capture API repeats safely and refuses other sites", async ({ page }) => {
   await signIn(page, newEmail());
   const data = { idempotencyKey: crypto.randomUUID(), text: "From the API" };

@@ -117,6 +117,7 @@ function NoteEditor({ note }: { note: LocalNote }) {
   );
 }
 
+/** The editor's own focus() waits for the next frame, and letters typed before it are lost. So each button focuses at once. */
 function Toolbar({ editor }: { editor: Editor }) {
   const tools = [
     { label: "Bold", icon: Bold, mark: "bold", run: () => editor.chain().focus().toggleBold().run() },
@@ -126,7 +127,7 @@ function Toolbar({ editor }: { editor: Editor }) {
   return (
     <div role="group" aria-label="Formatting" className="flex gap-1 border-y border-line py-1">
       {tools.map(({ label, icon: Icon, mark, run }) => (
-        <button key={label} className="icon-btn" aria-label={label} aria-pressed={editor.isActive(mark)} onClick={run}><Icon size={18} aria-hidden /></button>
+        <button key={label} className="icon-btn" aria-label={label} aria-pressed={editor.isActive(mark)} onClick={() => { editor.view.focus(); run(); }}><Icon size={18} aria-hidden /></button>
       ))}
     </div>
   );
