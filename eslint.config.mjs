@@ -4,7 +4,7 @@ const clock = "Pass time in as an argument.";
 const random = "Pass a seed in as an argument.";
 
 export default tseslint.config(
-  { ignores: ["**/node_modules/**", "**/.next/**", "**/dist/**", "**/target/**", "trials/**"] },
+  { ignores: ["**/node_modules/**", "**/.next/**", "**/test-results/**", "**/dist/**", "**/target/**", "trials/**"] },
   ...tseslint.configs.recommended,
   {
     files: ["packages/core/src/**/*.ts", "packages/marbles/src/solver/**/*.ts"],
