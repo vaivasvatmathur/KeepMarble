@@ -51,6 +51,9 @@ Read `docs/PROGRESS.md` first: it holds the current state. `docs/BRIEF.md` is th
 - Anything that leaves the database about a note reads `private.shareable_notes`.
 - After changing a screen that the tour shows, film it again: the script writes the video, its poster and the chapter times together.
 - Every wait uses `Loader`, `Opening`, `Spin` or `BlankNotes` from `apps/web/src/components/loader.tsx`, with words that say what it waits for.
+- `src/lib/logos.ts` is generated: change `scripts/logos.mjs` and run `pnpm --filter @keepmarble/web logos`. Never fetch a site's own icon.
+- Filter choices are text ids (`src/lib/filters.ts`), kept only on the device. What a link is comes from `readLink()`, without a request.
+- Never give every button `overflow`, `isolation` or a filter: each becomes a layer, and a full board has hundreds.
 - Headings use Gloock, which has one weight: never make them bold or smaller than 20 px.
 - Tour steps live in `apps/web/src/components/tour.tsx`. A step must be a real action that works; Phase 6 adds the last one.
 - Every API route starts with `guard()` in `apps/web/src/server/guard.ts`. A new kind needs a `<kind>_per_minute` row in `private.settings`.
