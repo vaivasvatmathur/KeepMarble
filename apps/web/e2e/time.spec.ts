@@ -91,7 +91,8 @@ test("one occurrence is one notification, however often it arrives", async ({ pa
   await cdp.send("ServiceWorker.enable");
   const registrationId = await found;
   const push = (data: object) => cdp.send("ServiceWorker.deliverPushMessage", { origin: "http://localhost:3000", registrationId, data: JSON.stringify(data) });
-  const message = { tag: "r:1", title: "Feed the cat", body: "Your reminder", note: crypto.randomUUID(), reminder: crypto.randomUUID(), occurrence: "2027-01-01T09:00:00Z" };
+  // No reminder id: a sync rightly closes the notification of a reminder that does not exist.
+  const message = { tag: "r:1", title: "Feed the cat", body: "Your reminder", note: crypto.randomUUID(), reminder: null, occurrence: "2027-01-01T09:00:00Z" };
   await push(message);
   await push(message);
   const shown = () => page.evaluate(async () => (await (await navigator.serviceWorker.ready).getNotifications()).map((n) => n.title));

@@ -1,6 +1,8 @@
 import { defineConfig } from "@playwright/test";
 
 const ci = Boolean(process.env.CI);
+// SOFT=1 leaves the graphics card out, so a PC sees what GitHub sees.
+const card = process.env.SOFT ? ["--disable-gpu"] : ["--enable-gpu", "--use-angle=d3d11", "--ignore-gpu-blocklist"];
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
@@ -18,7 +20,7 @@ export default defineConfig({
     // On a developer's PC, the installed Edge saves a browser download.
     // It also uses the graphics card, as people's browsers do. CI has none and gets the 2D painter.
     // There, "chromium" is the whole browser. The default is a cut-down one without notifications.
-    ...(ci ? { channel: "chromium" } : { channel: "msedge", launchOptions: { args: ["--enable-gpu", "--use-angle=d3d11", "--ignore-gpu-blocklist"] } }),
+    ...(ci ? { channel: "chromium" } : { channel: "msedge", launchOptions: { args: card } }),
   },
   webServer: [
     { command: "pnpm start", url: "http://localhost:3000", reuseExistingServer: !ci, env: { AI_FAKE: "on" }, timeout: 30_000 },

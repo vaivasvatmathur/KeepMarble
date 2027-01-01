@@ -95,6 +95,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     await save(page, `Averylongwordwithoutanyspaces${"x".repeat(80)}`);
     await save(page, "Short\nbody");
     await synced(page);
+    // The tour scrolls once to the pin it shows next. Checked from the top, where nothing is under the menu.
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await check(page, "tray");
     await fits(page, "tray");
     // 200% text size
