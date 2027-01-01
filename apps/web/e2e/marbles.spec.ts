@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { note, save } from "./helpers";
 
 interface Handle { where(id: string): { x: number; y: number; r: number } | null; resting: boolean }
-const canvas = (page: Page) => page.locator("canvas");
+const canvas = (page: Page) => page.locator(".stage canvas");
 const at = async (page: Page, id: string) => {
   const spot = await canvas(page).evaluate((el, i) => (el as unknown as { tray: Handle }).tray.where(i), id);
   const box = (await canvas(page).boundingBox())!;

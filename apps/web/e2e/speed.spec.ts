@@ -7,7 +7,7 @@ test.use({ headless: false, viewport: { width: 1280, height: 800 } });
 test("60 marbles, pointer always moving", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/demo");
-  await expect(page.locator("canvas")).toHaveAttribute("data-ready", "webgl");
+  await expect(page.locator(".stage canvas")).toHaveAttribute("data-ready", "webgl");
   await page.evaluate(async () => {
     const ask = <T>(r: IDBRequest<T>) => new Promise<T>((done, fail) => { r.onsuccess = () => done(r.result); r.onerror = () => fail(r.error); });
     const db = await ask(indexedDB.open("keepmarble-demo"));
@@ -17,15 +17,15 @@ test("60 marbles, pointer always moving", async ({ page }) => {
     db.close();
   });
   await page.reload();
-  await expect(page.locator("canvas")).toHaveAttribute("data-ready", "webgl");
+  await expect(page.locator(".stage canvas")).toHaveAttribute("data-ready", "webgl");
   await expect(page.getByRole("list", { name: "Notes" }).getByRole("listitem")).toHaveCount(60);
   await expect(page.getByRole("list", { name: "Bags" })).toHaveCount(0);
-  await page.locator("canvas").scrollIntoViewIfNeeded();
+  await page.locator(".stage canvas").scrollIntoViewIfNeeded();
   await page.waitForTimeout(1500);
   const cdp = await page.context().newCDPSession(page);
 
   const run = (seconds: number, moving: boolean) => page.evaluate(async ({ seconds, moving }) => {
-    const canvas = document.querySelector("canvas") as HTMLCanvasElement & { tray: { resting: boolean } };
+    const canvas = document.querySelector(".stage canvas") as HTMLCanvasElement & { tray: { resting: boolean } };
     const box = canvas.getBoundingClientRect();
     const gaps: number[] = [];
     let last = 0, awake = 0;
