@@ -8,6 +8,8 @@ export default defineConfig({
   // Retries would hide timing faults in sync.
   retries: 0,
   workers: 4,
+  // On GitHub, a failed test shows its reason on the page of the run.
+  reporter: ci ? [["list"], ["github"]] : "list",
   timeout: 30_000,
   expect: { timeout: 7_000 },
   use: {
