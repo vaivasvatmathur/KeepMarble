@@ -1,9 +1,10 @@
 "use client";
+import { glass } from "@keepmarble/ui";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Inbox, MessageCircleQuestion, Settings, Sun } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import type { Notice } from "@/local/db";
 import { loadMe } from "@/local/me";
@@ -19,10 +20,10 @@ import { ZoneNotice } from "./zone-notice";
 
 // Brief joins this list when it works.
 const places = [
-  { href: "/app", label: "Tray", icon: Inbox },
-  { href: "/app/today", label: "Today", icon: Sun },
-  { href: "/app/ask", label: "Ask", icon: MessageCircleQuestion },
-  { href: "/app/settings", label: "Settings", icon: Settings },
+  { href: "/app", label: "Tray", icon: Inbox, colour: glass.leaf },
+  { href: "/app/today", label: "Today", icon: Sun, colour: "#b9801c" },
+  { href: "/app/ask", label: "Ask", icon: MessageCircleQuestion, colour: glass.cobalt },
+  { href: "/app/settings", label: "Settings", icon: Settings, colour: glass.plum },
 ];
 const syncText: Record<SyncState, string> = {
   saved: "All changes saved",
@@ -43,6 +44,8 @@ const noticeText = ({ kind, title }: Notice) => {
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
+  // An open note belongs to the tray.
+  const at = places.findIndex((p) => p.href === (path === "/app/note" ? "/app" : path));
   const { db, sync } = useStore();
   const notices = useLiveQuery(() => db.notices.toArray(), [db]) ?? [];
   const me = useLiveQuery(async () => (await db.me.get("me")) ?? null, [db]);
@@ -52,24 +55,22 @@ export function Shell({ children }: { children: ReactNode }) {
   if (me === undefined || (me === null && !unknown)) return <Opening>Opening your notes…</Opening>;
   if (me && !me.welcomed) return <Welcome />;
   return (
-    <div className="flex min-h-dvh flex-col-reverse md:flex-row">
-      <a href="#main" className="btn sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-10">Skip to content</a>
-      <div className="sticky bottom-0 z-10 border-t border-line bg-raised md:top-0 md:flex md:h-dvh md:w-18 md:flex-none md:flex-col md:border-t-0 md:border-r xl:w-56">
-        <Link href="/app" className="hidden h-16 items-center justify-center md:flex xl:justify-start xl:px-5"><span className="xl:hidden"><Brand compact /></span><span className="hidden xl:inline"><Brand /></span></Link>
-        <nav aria-label="Main" className="flex justify-around md:flex-col md:gap-1 md:px-2 xl:px-3">
-          {places.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
-              className="flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-control text-xs font-medium text-quiet transition-colors hover:text-text aria-[current=page]:text-text md:flex-none md:aria-[current=page]:bg-surface xl:min-h-10 xl:flex-row xl:justify-start xl:gap-3 xl:px-3 xl:text-sm">
-              <Icon size={18} strokeWidth={1.75} aria-hidden />{label}
+    <div className="min-h-dvh pb-24 md:pb-0">
+      <a href="#main" className="btn sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-30">Skip to content</a>
+      <header className="top-bar">
+        <Link href="/app" aria-label="Keepmarble" className="flex-none rounded-full"><span className="lg:hidden"><Brand compact /></span><span className="hidden lg:inline"><Brand /></span></Link>
+        <nav aria-label="Main" className="nav" style={{ "--at": at, "--tile": places[at]?.colour } as CSSProperties}>
+          {at >= 0 && <span aria-hidden className="nav-ink" />}
+          {places.map(({ href, label, icon: Icon, colour }) => (
+            <Link key={href} href={href} aria-current={path === href ? "page" : undefined} className="nav-link" style={{ "--tile": colour } as CSSProperties}>
+              <span className="nav-icon"><Icon size={17} strokeWidth={2} aria-hidden /></span>{label}
             </Link>
           ))}
         </nav>
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line bg-raised px-4 py-2 md:px-8">
-          <Palette />
-          <p role="status" className="flex items-center gap-2 text-sm text-quiet"><span aria-hidden className="dot size-2!" style={{ background: syncDot[sync] }} />{syncText[sync]}</p>
-        </div>
+        <Palette />
+        <p role="status" className="flex flex-none items-center gap-2 text-[0.8125rem] text-quiet"><span aria-hidden className="dot size-2!" data-busy={sync === "saving" || undefined} style={{ background: syncDot[sync] }} /><span className={sync === "saved" || sync === "saving" ? "sr-only xl:not-sr-only" : "max-w-32 leading-tight"}>{syncText[sync]}</span></p>
+      </header>
+      <div>
         <Tour />
         <ZoneNotice />
         <Waiting most={path === "/app/today" ? Infinity : 2} />
@@ -84,7 +85,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </ul>
         )}
         <main id="main" tabIndex={-1} className="px-4 py-6 outline-none md:px-8 md:py-8">{children}</main>
-        <div className="px-4 pt-16 pb-8 md:px-8"><Wordmark className="mx-auto max-w-6xl" /></div>
+        <div className="px-4 pt-16 pb-8 md:px-8"><Wordmark className="mx-auto max-w-7xl" /></div>
       </div>
     </div>
   );

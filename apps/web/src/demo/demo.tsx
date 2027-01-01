@@ -31,16 +31,16 @@ export function DemoFrame({ children }: { children: ReactNode }) {
   useEffect(() => void fill(store.db).then(() => setReady(true)), [store]);
   return (
     <StoreContext value={store}>
-      <header className="flex min-h-16 flex-wrap items-center gap-x-6 gap-y-2 border-b border-line bg-raised px-4 py-3 md:px-8">
+      <header className="top-bar flex-wrap max-md:relative max-md:top-0">
         <Link href="/"><Brand /></Link>
-        <p className="text-sm text-quiet"><strong className="font-semibold text-text">Sample tray.</strong> Everything you do here stays on this device.</p>
-        <div className="flex md:ml-auto flex-wrap gap-2">
+        <p className="order-last w-full text-sm text-quiet lg:order-none lg:w-auto"><strong className="font-semibold text-text">Sample tray.</strong> Everything you do here stays on this device.</p>
+        <div className="ml-auto flex flex-wrap gap-2">
           <button className="btn" onClick={() => void fill(store.db, true)}>Start over</button>
           <Link href="/app" className="btn btn-primary">Use your own tray</Link>
         </div>
       </header>
       <main className="px-4 py-6 md:p-8">{ready ? children : <div role="status" className="grid min-h-[60dvh] place-items-center"><Loader big>Setting out the marbles…</Loader></div>}</main>
-      <div className="px-4 pt-10 pb-8 md:px-8"><Wordmark className="mx-auto max-w-6xl" /></div>
+      <div className="px-4 pt-10 pb-8 md:px-8"><Wordmark className="mx-auto max-w-7xl" /></div>
     </StoreContext>
   );
 }
@@ -51,7 +51,7 @@ export function Demo() {
   return (
     <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
       <Tray marbles={marbles} />
-      <section aria-label="Ask" className="panel self-start p-5 xl:sticky xl:top-8">
+      <section aria-label="Ask" className="panel self-start p-5 xl:sticky xl:top-24">
         <Ask first={first} prepared={preparedAnswers} onSources={(ids) => marbles.current?.roll(ids)} />
       </section>
     </div>

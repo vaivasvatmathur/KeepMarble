@@ -103,7 +103,7 @@ export function Tour() {
   return (
     <>
     {step && <Spotlight key={current} target={step.target} point={step.point} way={step.way} wayPoint={step.wayPoint} />}
-    <section aria-label="Tour" className="tour stage relative mx-4 mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-panel px-5 py-4 md:sticky md:top-3 md:mx-8">
+    <section aria-label="Tour" className="tour stage relative mx-4 mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-panel px-5 py-4 md:sticky md:top-22 md:mx-8">
       <div role="status" className="min-w-[min(16rem,100%)] flex-1">
         {step ? (
           <>

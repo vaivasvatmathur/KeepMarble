@@ -3,11 +3,15 @@ import type { Metadata } from "next";
 import { getImageProps } from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Brand, TopicDot } from "@/components/brand";
+import { TopicDot } from "@/components/brand";
 import { Footer } from "@/components/footer";
+import { SiteHeader } from "@/components/site-header";
+import { Tile } from "@/components/site-logo";
 import { Week } from "@/components/week";
 import { HeroTray } from "@/demo/hero-tray";
 import { preparedAnswers } from "@/demo/sample";
+import { kindColour } from "@/lib/filters";
+import { siteById } from "@/lib/links";
 import { sources, type Source } from "@/lib/source";
 // Imported, so a new picture gets a new address and no cache can show the old one.
 import trayDark from "../../public/shots/tray-dark.jpg";
@@ -24,6 +28,7 @@ const kept: [Source, string][] = [
   ["video", "YouTube and Vimeo, with the title and who made it."], ["post", "A post from X with its words, or from Reddit with its title."],
   ["picture", "Made smaller, and the hidden location is removed."], ["checklist", "Tick things off on any device."],
 ];
+const shown = ["youtube", "x", "reddit", "github", "instagram", "spotify", "wikipedia", "docs", "figma", "notion", "medium", "stackoverflow", "linkedin", "maps", "pinterest", "goodreads"].map(siteById);
 const promises = [
   ["Works with no signal", "Save, edit and search on a plane. Everything syncs when you land. If two edits clash, both are kept."],
   ["Private means private", "Mark a note private and it never goes to an AI service, a web search or a shared link."],
@@ -52,8 +57,8 @@ function Shot() {
     </picture>
   );
 }
-const Kind = ({ icon: Icon, name, text }: { icon: LucideIcon; name: string; text: string }) => (
-  <li className="flex gap-4 border-t border-line py-5"><Icon size={20} strokeWidth={1.75} aria-hidden className="mt-0.5 flex-none" /><div><h3 className="font-semibold">{name}</h3><p className="mt-0.5 text-quiet">{text}</p></div></li>
+const Kind = ({ icon, colour, name, text }: { icon: LucideIcon; colour: string; name: string; text: string }) => (
+  <li className="lift flex gap-4 rounded-panel border border-line bg-raised p-5"><Tile colour={colour} icon={icon} size="2.25rem" /><div><h3 className="font-semibold">{name}</h3><p className="mt-0.5 text-quiet">{text}</p></div></li>
 );
 const Title = ({ children }: { children: ReactNode }) => <h2 className="text-4xl md:text-[3.25rem] md:leading-[1.06]">{children}</h2>;
 
@@ -61,19 +66,11 @@ export default function Home() {
   const sample = preparedAnswers[1]!;
   return (
     <>
+      <SiteHeader />
       <main>
         <section id="top" className="stage relative flex min-h-[min(50rem,100dvh)] flex-col">
           <HeroTray className="absolute inset-0" />
-          <div className="pointer-events-none relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pb-60 md:px-8">
-            <header className="flex h-20 items-center justify-between gap-4">
-              <Brand />
-              <nav aria-label="Main" className="pointer-events-auto flex items-center gap-2 text-sm font-medium">
-                <Link href="/demo" className="hidden px-3 py-2 hover:underline sm:block">Demo</Link>
-                <Link href="/tour" className="hidden px-3 py-2 hover:underline sm:block">Tour video</Link>
-                <Link href="/privacy" className="hidden px-3 py-2 hover:underline sm:block">Privacy</Link>
-                <Link href="/app" className="btn on-stage">Sign in</Link>
-              </nav>
-            </header>
+          <div className="pointer-events-none relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pt-24 pb-60 md:px-8">
             <h1 className="mt-8 max-w-4xl text-[clamp(2.75rem,8vw,6rem)] leading-none md:mt-14">
               Keep every thought. Lose no marbles.
             </h1>
@@ -82,7 +79,7 @@ export default function Home() {
               <label htmlFor="q" className="sr-only">Ask the sample notes</label>
               <span className="flex min-w-0 flex-1 items-center gap-2 pl-3 text-[#111614]"><Search size={18} aria-hidden className="flex-none" />
                 <input id="q" name="q" required maxLength={300} autoComplete="off" defaultValue={sample.question} className="min-h-11 w-full min-w-0 bg-transparent outline-offset-4 outline-[#3a5cd6]" /></span>
-              <button className="btn min-h-11 border-[#111614] bg-[#111614] px-5 text-white">Ask</button>
+              <button className="btn btn-primary min-h-11 px-6">Ask</button>
             </form>
             <p className="pointer-events-auto mt-4 text-sm text-stage-quiet">These are sample notes. <Link href="/app" className="font-medium text-[#edf1ef] underline underline-offset-4">Start your own, free</Link></p>
           </div>
@@ -94,8 +91,15 @@ export default function Home() {
               <Title>One place for the things in your head and your forty open tabs.</Title>
               <p className="mt-5 max-w-md text-lg text-quiet">Paste it, type it or drop it in. There is no form to fill in and nothing to file.</p>
             </div>
-            <ul className="grid grid-cols-1 gap-x-10 sm:grid-cols-2">
-              {kept.map(([k, text]) => <Kind key={k} icon={sources[k].icon} name={sources[k].many} text={text} />)}
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {kept.map(([k, text]) => <Kind key={k} icon={sources[k].icon} colour={kindColour[k]} name={sources[k].many} text={text} />)}
+            </ul>
+          </div>
+          <div className="mt-14 border-t border-line pt-10">
+            <h3 className="text-xl">Paste a link. It knows where it’s from.</h3>
+            <p className="mt-1 text-quiet">A video, a repository, a post: each gets its own logo, and its own place on your filter bar.</p>
+            <ul aria-label="Some sites it knows" className="mt-5 flex flex-wrap gap-2.5">
+              {shown.map((s) => <li key={s.id} className="lift flex items-center gap-2 rounded-full border border-line bg-raised py-1.5 pr-4 pl-1.5 text-sm font-medium"><Tile colour={s.colour} site={s} />{s.name}</li>)}
             </ul>
           </div>
         </section>

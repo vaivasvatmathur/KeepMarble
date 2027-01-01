@@ -30,7 +30,7 @@ export function Spotlight({ target, point, way, wayPoint }: { target: string; po
       if (el) {
         brought = true;
         const { top, bottom } = el.getBoundingClientRect();
-        if (top < 0 || bottom > innerHeight - 90) el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        if (top < 90 || bottom > innerHeight - 90) el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       }
       const next = look(target, point, way, wayPoint), key = JSON.stringify(next);
       if (key === last) return;

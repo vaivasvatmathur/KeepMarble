@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Figtree, Gloock, Shantell_Sans } from "next/font/google";
 import type { ReactNode } from "react";
+import { Press } from "@/components/press";
 import { env } from "@/env";
 import "./globals.css";
 
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: applyTheme }} />
       </head>
-      <body>{children}</body>
+      <body>{children}<Press /></body>
     </html>
   );
 }

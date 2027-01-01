@@ -12,7 +12,7 @@ export function Confirm(props: { title: string; detail: string; action: string; 
       <p className="mt-2 text-quiet">{props.detail}</p>
       <div className="mt-5 flex justify-end gap-2">
         <button className="btn" autoFocus onClick={() => ref.current?.close()}>Cancel</button>
-        <button className="btn font-semibold text-alert" onClick={() => { props.onConfirm(); ref.current?.close(); }}>{props.action}</button>
+        <button className="btn btn-danger" onClick={() => { props.onConfirm(); ref.current?.close(); }}>{props.action}</button>
       </div>
     </dialog>
   );

@@ -61,7 +61,7 @@ export function Palette() {
   };
   return (
     <>
-      <button className="btn min-w-0 flex-1 justify-start bg-surface font-normal text-quiet sm:max-w-md" onClick={() => dialog.current?.showModal()}><Search size={16} aria-hidden />Find a note or do something<kbd className="ml-auto hidden font-sans text-xs sm:inline">Ctrl K</kbd></button>
+      <button className="btn find min-w-0 flex-[1_1_9rem] justify-start overflow-hidden rounded-full font-normal text-quiet" onClick={() => dialog.current?.showModal()}><Search size={16} aria-hidden /><span className="truncate">Find a note or do something</span><kbd className="ml-auto hidden flex-none rounded-md border border-line px-1.5 py-0.5 font-sans text-xs lg:inline">Ctrl K</kbd></button>
       <dialog ref={dialog} aria-label="Find a note or do something" onClose={() => { setQuery(""); setAt(0); }}
         onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
         className="panel mx-auto mt-[12vh] w-[min(36rem,calc(100vw-2rem))] p-0 text-text shadow-2xl backdrop:bg-black/50">

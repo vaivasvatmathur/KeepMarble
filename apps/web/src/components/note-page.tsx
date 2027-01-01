@@ -3,7 +3,7 @@ import { TaskItem, TaskList } from "@tiptap/extension-list";
 import { EditorContent, useEditor, type Editor, type JSONContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useLiveQuery } from "dexie-react-hooks";
-import { ArrowLeft, Bold, List, ListChecks } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Bold, List, ListChecks } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -11,7 +11,9 @@ import { supabaseBrowser } from "@/lib/supabase-browser";
 import type { LocalNote } from "@/local/db";
 import { editNote, type NotePatch } from "@/local/notes";
 import { noteOpened } from "@/local/time";
+import { readLink } from "@/lib/links";
 import { Loader } from "./loader";
+import { Tile } from "./site-logo";
 import { Related } from "./related";
 import { TopicPicker } from "./topic-picker";
 import { NoteImage } from "./note-image";
@@ -108,7 +110,7 @@ function NoteEditor({ note }: { note: LocalNote }) {
         className="w-full bg-transparent font-display text-[2.25rem] leading-tight" />
       {!note.deleted_at && <NoteTimes note={note} />}
       {base === "/app" && <TopicPicker noteId={note.id} />}
-      {note.url && <a href={note.url} target="_blank" rel="noopener noreferrer" className="break-all underline">{note.url}</a>}
+      {note.url && <NoteLink url={note.url} siteName={note.site_name} />}
       {note.kind === "image" && <NoteImage noteId={note.id} alt={note.title || "Saved picture"} className="max-h-[70vh] self-start rounded-panel" />}
       {note.summary && <p className="text-quiet">{note.summary}</p>}
       {editor && <Toolbar editor={editor} />}
@@ -118,6 +120,17 @@ function NoteEditor({ note }: { note: LocalNote }) {
 }
 
 /** The editor's own focus() waits for the next frame, and letters typed before it are lost. So each button focuses at once. */
+function NoteLink({ url, siteName }: { url: string; siteName: string | null }) {
+  const link = readLink(url);
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" className="link-row">
+      {link && <Tile colour={link.site.colour} site={link.site} size="2.5rem" />}
+      <span className="min-w-0 flex-1">{link && <span className="block font-semibold">{link.site.letters && siteName ? siteName : link.site.name}<span className="font-normal text-quiet"> · {link.what}{link.detail && ` · ${link.detail}`}</span></span>}<span className="block truncate text-sm text-quiet underline">{url}</span></span>
+      <ArrowUpRight size={18} aria-hidden className="flex-none text-quiet" />
+    </a>
+  );
+}
+
 function Toolbar({ editor }: { editor: Editor }) {
   const tools = [
     { label: "Bold", icon: Bold, mark: "bold", run: () => editor.chain().focus().toggleBold().run() },

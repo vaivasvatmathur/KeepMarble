@@ -25,10 +25,10 @@ describe.each([
     }
   });
 });
-it("uses the text colour for the main action, readable in each theme", () => {
+it("keeps the accent and the main action readable in each theme", () => {
   for (const [selector, theme] of [[":root", surfaces.light], ['[data-theme="dark"]', surfaces.dark]] as const) {
     expect(value(block(selector), "accent")).toBe(theme.text);
-    expect(contrast(value(block(selector), "accent"), value(block(selector), "on-accent"))).toBeGreaterThanOrEqual(4.5);
+    for (const name of ["accent", "primary"]) expect(contrast(value(block(selector), name), value(block(selector), `on-${name}`))).toBeGreaterThanOrEqual(4.5);
   }
   expect(value(block(":root"), "stage")).toBe(stage.back);
   expect(value(block(":root"), "paper")).toBe(paper.light);

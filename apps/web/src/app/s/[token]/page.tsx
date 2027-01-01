@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Brand, TopicDot } from "@/components/brand";
+import { Tile } from "@/components/site-logo";
+import { siteById, siteIdOf } from "@/lib/links";
 import { hostOf } from "@/lib/source";
 import { supabaseServer } from "@/lib/supabase-server";
 
@@ -30,7 +32,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
           {shared.notes.map((n, i) => (
             <li key={i} className="panel p-5">
               <h2 className="text-2xl wrap-anywhere">{n.title || (n.url ? hostOf(n.url) : "Untitled note")}</h2>
-              {n.url && /^https?:/i.test(n.url) && <p className="mt-1 text-sm"><a href={n.url} rel="noopener noreferrer nofollow" className="break-all underline">{n.siteName || hostOf(n.url)}</a></p>}
+              {n.url && /^https?:/i.test(n.url) && <p className="mt-1 text-sm"><a href={n.url} rel="noopener noreferrer nofollow" className="inline-flex max-w-full items-center gap-2 underline"><Tile colour={siteById(siteIdOf(n.url)).colour} site={siteById(siteIdOf(n.url))} /><span className="truncate">{n.siteName || hostOf(n.url)}</span></a></p>}
               {(n.text || n.summary) && <p className="mt-2 wrap-anywhere whitespace-pre-wrap text-quiet">{n.text || n.summary}</p>}
             </li>
           ))}

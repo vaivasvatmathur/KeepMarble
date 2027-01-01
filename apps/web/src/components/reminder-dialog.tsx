@@ -100,7 +100,7 @@ function Form({ note, old, onClose, onSaved }: { note: LocalNote; old: LocalRemi
         </div>
         {base === "/app" && <div className="border-t border-line pt-4"><PushSwitch /></div>}
         <div className="flex flex-wrap justify-end gap-2">
-          {old && <button type="button" className="btn mr-auto text-alert" onClick={() => { void removeReminder(db, note.id); onSaved("Reminder removed"); dialog.current?.close(); }}>Remove reminder</button>}
+          {old && <button type="button" className="btn btn-danger mr-auto" onClick={() => { void removeReminder(db, note.id); onSaved("Reminder removed"); dialog.current?.close(); }}>Remove reminder</button>}
           <button type="button" className="btn" onClick={() => dialog.current?.close()}>Cancel</button>
           <button className="btn btn-primary" disabled={at === null || unread || reading}>Save reminder</button>
         </div>

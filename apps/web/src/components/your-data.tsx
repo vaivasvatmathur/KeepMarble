@@ -43,7 +43,7 @@ export function YourData() {
       <section className="flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="min-w-0"><h2 className="text-xl">Delete your account</h2><p className="text-quiet">Removes your notes, pictures, answers and shared links from our server and this device.</p>
           {problem && <p role="alert" className="mt-1 text-alert">{problem}</p>}</div>
-        <button className="btn text-alert" disabled={busy} onClick={() => setAsking(true)}>{busy && <Spin />}{busy ? "Deleting…" : "Delete account"}</button>
+        <button className="btn btn-danger" disabled={busy} onClick={() => setAsking(true)}>{busy && <Spin />}{busy ? "Deleting…" : "Delete account"}</button>
       </section>
       {asking && <Confirm title="Delete your account for good?" detail="All your notes, pictures, answers and shared links will be removed. This cannot be undone. Save a copy first if you want one."
         action="Delete everything" onClose={() => setAsking(false)} onConfirm={() => void leave()} />}
