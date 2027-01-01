@@ -42,7 +42,7 @@ Read `docs/PROGRESS.md` first: it holds the current state. `docs/BRIEF.md` is th
 | `pnpm db:test` | pgTAP |
 | `pnpm eval` | Ask: 120 notes, 40 questions. With `GROQ_API_KEY` set it uses the real model. `$env:TUNE=1; pnpm eval tune` prints distances |
 | `pnpm load` | Load test, local stack only. Removes the people it makes |
-| `pnpm --filter @keepmarble/web build`, then `pnpm e2e` | Browser tests, on the production build. In `apps/web`: `$env:SPEED=1; pnpm e2e speed` measures the frame rate, `$env:LOOK=1; pnpm e2e look` takes pictures, `$env:RECORD=1; pnpm e2e film` films the tour again |
+| `pnpm --filter @keepmarble/web build`, then `pnpm e2e` | Browser tests, on the production build. In `apps/web`: `$env:SOFT=1; pnpm e2e` leaves the graphics card out, as GitHub does, `$env:SPEED=1; pnpm e2e speed` measures the frame rate, `$env:LOOK=1; pnpm e2e look` takes pictures, `$env:RECORD=1; pnpm e2e film` films the tour again |
 
 ## Easy to get wrong
 
@@ -65,4 +65,5 @@ Read `docs/PROGRESS.md` first: it holds the current state. `docs/BRIEF.md` is th
 - Browser code may import `@keepmarble/ai/query`, never `@keepmarble/ai`.
 - The browser tests start two servers: port 3000 with a scripted model, port 3001 with no AI keys.
 - Anything the marbles show must also be in `wordsFor()`.
+- The 2D marbles are painted once and copied at whole pixels. Turning or scaling a copy is about four times slower without a graphics card.
 - A new public table needs a seeded row in `supabase/tests/access.test.sql`; the test fails without one.
