@@ -50,6 +50,8 @@ Read `docs/PROGRESS.md` first: it holds the current state. `docs/BRIEF.md` is th
 - The merge rule lives twice and must match: `packages/core/src/sync.ts` and `push_note` in SQL.
 - Anything that leaves the database about a note reads `private.shareable_notes`.
 - After changing a screen that the tour shows, film it again: the script writes the video, its poster and the chapter times together.
+- Every wait uses `Loader`, `Opening`, `Spin` or `BlankNotes` from `apps/web/src/components/loader.tsx`, with words that say what it waits for.
+- Headings use Gloock, which has one weight: never make them bold or smaller than 20 px.
 - Tour steps live in `apps/web/src/components/tour.tsx`. A step must be a real action that works; Phase 6 adds the last one.
 - Every API route starts with `guard()` in `apps/web/src/server/guard.ts`. A new kind needs a `<kind>_per_minute` row in `private.settings`.
 - A share link lists its notes when it is made. Never let later notes join by themselves.

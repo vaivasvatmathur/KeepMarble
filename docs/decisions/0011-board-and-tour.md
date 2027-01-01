@@ -8,5 +8,5 @@
 - **Softer surfaces.** The near-white and near-black became a soft sage and a dark green-grey, with faint marble outlines behind them. Words on paper are tested at 4.5:1 for every topic colour in both themes.
 - **The tour** dims the page and rings the next thing to press. It takes no clicks and no focus, and the light returns at the first click or key. Its card says the same in words.
 - **The film** is made from the real app by `e2e/film.spec.ts`, in the browser, with no other program. It has no sound. Every part is also a line of text that jumps to its place. It is not kept for offline use.
-- **The name at the foot of the page** is made of marbles. They swell near the pointer, which is decoration and carries no information.
+- **The name at the foot of the page** was made of marbles. Replaced in 0012.
 - With reduced motion, none of this moves.
