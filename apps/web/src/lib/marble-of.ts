@@ -1,4 +1,5 @@
 import type { Marble } from "@keepmarble/marbles";
+import { readLink } from "./links";
 import type { Bag } from "@keepmarble/marbles/arrange";
 import type { LocalNote } from "@/local/db";
 import { shortTime } from "./time-words";
@@ -6,8 +7,13 @@ import { shortTime } from "./time-words";
 const HOUR = 3_600_000;
 const FADE_HOURS = 72;
 
+/** Until the page's own title arrives: “Issue 12 · ada/engine” when the address says that much. */
+function linkName(url: string): string {
+  const link = readLink(url);
+  return link?.detail ? `${link.what} · ${link.detail}` : url;
+}
 export const nameOf = (n: LocalNote) =>
-  n.title || n.url || n.body_text.slice(0, 80) || (n.kind === "image" ? "Picture" : "Untitled note");
+  n.title || (n.url && linkName(n.url)) || n.body_text.slice(0, 80) || (n.kind === "image" ? "Picture" : "Untitled note");
 
 /** Due today, or overdue. */
 export function isDue(n: LocalNote, now: number): boolean {

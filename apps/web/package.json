@@ -9,7 +9,8 @@
     "start": "next start",
     "typecheck": "next typegen && tsc",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "logos": "node scripts/logos.mjs"
   },
   "dependencies": {
     "@keepmarble/ai": "workspace:*",
@@ -49,6 +50,7 @@
     "esbuild": "0.28.2",
     "fake-indexeddb": "6.2.9",
     "serwist": "9.6.0",
+    "simple-icons": "16.42.0",
     "tailwindcss": "4.3.5",
     "vitest": "5.1.2"
   }

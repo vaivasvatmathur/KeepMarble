@@ -5,11 +5,12 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { AlarmClock, LayoutGrid, List, Lock, LockOpen, Pin, PinOff, RotateCcw, Search, Share2, Trash2, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
+import { useCallback, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
 import { bagName, isDue, marbleOf, marbleOfBag, nameOf, wordsFor } from "@/lib/marble-of";
 import { greeting, weekBounds, weekLine } from "@/lib/kind-words";
 import { useNow } from "@/lib/preferences";
-import { hostOf, sourceOf, sources, type Source } from "@/lib/source";
+import { filterOf, type FilterId } from "@/lib/filters";
+import { readLink } from "@/lib/links";
 import type { LocalNote } from "@/local/db";
 import { deleteForGood, editNote, moveToBin, restore, searchLocal } from "@/local/notes";
 import { notesWithTopics } from "@/local/topics";
@@ -18,12 +19,14 @@ import { Capture } from "./capture";
 import { Confirm } from "./confirm";
 import { BlankNotes, Loader } from "./loader";
 import { MarbleTray, type MarbleTrayHandle, type Zone } from "./marble-tray";
+import { FilterBar } from "./filter-bar";
 import { useMeaning } from "./meaning";
 import { NoteImage } from "./note-image";
 import { dropNote, tiltOf, usePinMoves } from "./pins";
 import { useRelated } from "./related";
 import { ReminderDialog } from "./reminder-dialog";
 import { ShareTopic } from "./share";
+import { glowOf, Tile } from "./site-logo";
 import { useStore } from "./store";
 import { Toast, useToast } from "./toast";
 
@@ -39,7 +42,7 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
   const [topic, setTopic] = useState<string | null>(null);
   const [bagId, setBagId] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
-  const [kind, setKind] = useState<Source | null>(null);
+  const [filter, setFilter] = useState<FilterId>("all");
   const [sharing, setSharing] = useState(false);
   const toast = useToast();
   const setSaid = toast.show;
@@ -50,12 +53,10 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
   const related = useRelated(focused);
   const { ids: meaning, looking } = useMeaning(inBin ? "" : query);
 
-  const { notes, shown, bag, bags, topics, kinds, similar } = useMemo(() => {
+  const { notes, shown, bag, bags, topics, matching, similar } = useMemo(() => {
     const here0 = (all ?? []).filter((n) => Boolean(n.deleted_at) === inBin);
     const matching = searchLocal(here0, query);
-    const kindCounts = new Map<Source, number>();
-    for (const n of matching) kindCounts.set(sourceOf(n), (kindCounts.get(sourceOf(n)) ?? 0) + 1);
-    const found = kind && kindCounts.has(kind) ? matching.filter((n) => sourceOf(n) === kind) : matching;
+    const found = matching.filter(filterOf(filter)?.test ?? (() => true));
     const names = new Map<string, { colour: GlassColour; count: number }>();
     for (const { marks } of found) if (marks?.topic) names.set(marks.topic.name, { colour: marks.topic.colour, count: (names.get(marks.topic.name)?.count ?? 0) + 1 });
     const here = topic && names.has(topic) ? found.filter((n) => n.marks?.topic?.name === topic) : found;
@@ -69,12 +70,13 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
       shown: [...inside.singles.map((i) => marbleOf(i.note, now)), ...inside.bags.map(marbleOfBag)],
       bag: open,
       bags: open ? [] : parts.bags,
-      kinds: [...kindCounts],
-      similar: meaning.filter((id) => !matching.some((n) => n.id === id)).flatMap((id) => here0.find((n) => n.id === id) ?? []),
+      matching,
+      similar: meaning.filter((id) => !matching.some((n) => n.id === id)).flatMap((id) => here0.find((n) => n.id === id) ?? []).filter(filterOf(filter)?.test ?? (() => true)),
       topics: [...names].sort(([a], [b]) => a.localeCompare(b)),
     };
-  }, [all, inBin, query, topic, kind, meaning, bagId, now]);
+  }, [all, inBin, query, topic, filter, meaning, bagId, now]);
 
+  const choose = useCallback((id: FilterId) => { setFilter(id); setBagId(null); }, []);
   const pin = (n: LocalNote) => {
     void editNote(db, n.id, { is_pinned: !n.is_pinned });
     setSaid(`${n.is_pinned ? "Unpinned" : "Pinned"} ${nameOf(n)}`);
@@ -91,28 +93,29 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
   const actionsFor = (n: LocalNote): Action[] => {
     const name = nameOf(n);
     if (inBin) return [
-      { label: `Restore ${name}`, icon: RotateCcw, run: () => { void restore(db, n.id); setSaid(`Restored ${name}`); } },
-      { label: `Delete ${name} for good`, icon: Trash2, run: () => setDeleting(n) },
+      { tone: "good", label: `Restore ${name}`, icon: RotateCcw, run: () => { void restore(db, n.id); setSaid(`Restored ${name}`); } },
+      { tone: "bin", label: `Delete ${name} for good`, icon: Trash2, run: () => setDeleting(n) },
     ];
     return [
-      { label: `${n.is_pinned ? "Unpin" : "Pin"} ${name}`, icon: n.is_pinned ? PinOff : Pin, tour: "pin", run: () => pin(n) },
-      { label: `${n.marks?.dueAt ? "Change the reminder for" : "Set a reminder for"} ${name}`, icon: AlarmClock, tour: "remind", run: () => setReminding(n) },
-      { label: `Make ${name} ${n.is_private ? "not private" : "private"}`, icon: n.is_private ? LockOpen : Lock, run: () => void editNote(db, n.id, { is_private: !n.is_private }) },
-      { label: `Move ${name} to the bin`, icon: Trash2, run: () => bin(n) },
+      { tone: "pin", label: `${n.is_pinned ? "Unpin" : "Pin"} ${name}`, icon: n.is_pinned ? PinOff : Pin, tour: "pin", run: () => pin(n) },
+      { tone: "time", label: `${n.marks?.dueAt ? "Change the reminder for" : "Set a reminder for"} ${name}`, icon: AlarmClock, tour: "remind", run: () => setReminding(n) },
+      { tone: "private", label: `Make ${name} ${n.is_private ? "not private" : "private"}`, icon: n.is_private ? LockOpen : Lock, run: () => void editNote(db, n.id, { is_private: !n.is_private }) },
+      { tone: "bin", label: `Move ${name} to the bin`, icon: Trash2, run: () => bin(n) },
     ];
   };
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
+    <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-5">
       {inBin ? <h1 className="text-4xl">Bin</h1> : base === "/demo" ? <h1 className="text-4xl">Tray</h1> : (
         <header>
           <h1 className="text-4xl">{greeting(now, me)}</h1>
           {all && <p className="mt-1 text-quiet">{weekLine(all.filter((n) => !n.deleted_at).length, all.filter((n) => !n.deleted_at && Date.parse(n.created_at) >= weekBounds(now)[0]!).length)}</p>}
         </header>
       )}
+      <div className={`grid grid-cols-1 gap-4 ${inBin ? "" : "@4xl:grid-cols-[2fr_3fr]"}`}>
       {!inBin && <Capture onSaved={setSaid} />}
       {shown.length > 0 && (
-        <MarbleTray ref={picture} marbles={shown} focused={focused} related={related} onOpen={open} className={`rounded-panel ${shown.length > 12 ? "h-56 md:h-60" : "h-40"}`}
+        <MarbleTray ref={picture} marbles={shown} focused={focused} related={related} onOpen={open} className={`rounded-panel ${shown.length > 12 ? "h-56 md:h-64" : "h-44 md:h-52"}`}
           {...(inBin ? {} : { onZone: (id: string, zone: Zone) => {
             const n = notes.find((o) => o.id === id);
             if (!n) return;
@@ -121,6 +124,7 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
             else if (!n.is_pinned) pin(n);
           } })} />
       )}
+      </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-3">
         <div className="relative min-w-[min(12rem,100%)] flex-1">
           <Search size={16} aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-quiet" />
@@ -130,22 +134,15 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
         <button className="icon-btn" aria-pressed={view === "grid"} aria-label="Show as a grid" onClick={() => setView("grid")}><LayoutGrid size={18} strokeWidth={1.75} aria-hidden /></button>
         <button className="btn" onClick={() => { setInBin(!inBin); setBagId(null); setTopic(null); }}>{inBin ? "Back to the tray" : "Open the bin"}</button>
       </div>
+      {all && <FilterBar notes={matching} every={all} chosen={filter} onChoose={choose} />}
       {topics.length > 0 && (
         <ul aria-label="Topics" className="-mx-1 flex flex-wrap gap-1">
           <li><button className="chip" aria-pressed={topic === null} onClick={() => { setTopic(null); setBagId(null); }}>All</button></li>
           {topics.map(([name, { colour, count }]) => (
-            <li key={name}><button className="chip" aria-pressed={topic === name} onClick={() => { setTopic(topic === name ? null : name); setBagId(null); }}>
+            <li key={name}><button className="chip" style={{ "--tile": glass[colour] } as CSSProperties} aria-pressed={topic === name} onClick={() => { setTopic(topic === name ? null : name); setBagId(null); }}>
               <TopicDot colour={colour} />{name}<span className="tabular-nums opacity-80">{count}</span>
             </button></li>
           ))}
-        </ul>
-      )}
-      {kinds.length > 1 && (
-        <ul aria-label="Kinds" className="-mx-1 -mt-3 flex flex-wrap gap-1">
-          {kinds.map(([k, count]) => {
-            const { many, icon: Icon } = sources[k];
-            return <li key={k}><button className="chip" aria-pressed={kind === k} onClick={() => { setKind(kind === k ? null : k); setBagId(null); }}><Icon size={15} strokeWidth={1.75} aria-hidden />{many}<span className="tabular-nums opacity-80">{count}</span></button></li>;
-          })}
         </ul>
       )}
       {topic && base === "/app" && !inBin && <button className="btn self-start" onClick={() => setSharing(true)}><Share2 size={16} aria-hidden />Share {topic}</button>}
@@ -164,7 +161,7 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
       {all && notes.length === 0 && looking && <div className="flex justify-center py-10"><Loader>Looking for notes that mean the same…</Loader></div>}
       {all && notes.length === 0 && similar.length === 0 && !looking && (
         <p className="py-10 text-center text-quiet">
-          {query ? "No notes match. Try fewer words." : inBin ? "The bin is empty." : "Your tray is empty, for now. Write one line above: a plan, a link, something someone said."}
+          {query ? "No notes match. Try fewer words." : filter !== "all" ? `Nothing under ${filterOf(filter)?.name} yet.` : inBin ? "The bin is empty." : "Your tray is empty, for now. Write one line above: a plan, a link, something someone said."}
         </p>
       )}
       {notes.length > 0 && <ul ref={wall} aria-label={inBin ? "Notes in the bin" : "Notes"} className={view === "grid" ? board : "panel divide-y divide-line"}>
@@ -194,20 +191,20 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
   );
 }
 
-interface Action { label: string; icon: LucideIcon; tour?: string; run: () => void }
+interface Action { tone: "good" | "pin" | "time" | "private" | "bin"; label: string; icon: LucideIcon; tour?: string; run: () => void }
 interface ItemProps { at: number; note: LocalNote; href: string; grid: boolean; now: number; onFocus: (id: string | null) => void; actions: Action[] }
-const board = "board grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3";
+const board = "board grid grid-cols-1 gap-x-4 gap-y-7 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4";
 const day = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
 
 function NoteItem({ at, note: n, href, grid, now, onFocus, actions }: ItemProps) {
-  const source = sourceOf(n), SourceIcon = sources[source].icon;
+  const link = n.url ? readLink(n.url) : null;
   const facts = [...wordsFor(n, now), ...(n.site_name && !grid ? [n.site_name] : [])];
   const text = n.summary || n.body_text;
   const title = <Link href={href} data-tour="open" className={`font-semibold wrap-anywhere hover:underline ${grid ? "" : "md:truncate"}`}>{nameOf(n)}</Link>;
   const buttons = (
     <div className="flex flex-wrap">
-      {actions.map(({ label, icon: Icon, tour, run }) => (
-        <button key={label} className="icon-btn" data-tour={tour} aria-label={label} title={label} onClick={run}><Icon size={16} strokeWidth={1.75} aria-hidden /></button>
+      {actions.map(({ tone, label, icon: Icon, tour, run }) => (
+        <button key={label} className="icon-btn" data-tone={tone} data-tour={tour} aria-label={label} title={label} onClick={run}><Icon size={16} strokeWidth={1.75} aria-hidden /></button>
       ))}
     </div>
   );
@@ -222,6 +219,7 @@ function NoteItem({ at, note: n, href, grid, now, onFocus, actions }: ItemProps)
   if (!grid) {
     return (
       <li {...focus} className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 py-2 pr-2 pl-4 hover:bg-surface md:flex-nowrap">
+        {link && <Tile colour={link.site.colour} site={link.site} />}
         <div className="flex min-w-0 flex-1 basis-60 flex-col md:flex-row md:items-baseline md:gap-3">
           {title}
           {text && <span className="truncate text-sm text-quiet">{text}</span>}
@@ -235,9 +233,9 @@ function NoteItem({ at, note: n, href, grid, now, onFocus, actions }: ItemProps)
     <li {...focus} data-note={n.id} className="paper" style={{ "--tilt": `${tiltOf(n.id)}deg`, "--i": Math.min(at, 9), ...(colour ? { "--dot": colour } : {}) } as CSSProperties}>
       <span aria-hidden className={`pin ${n.is_pinned ? "pin-first" : ""}`} style={{ "--glass": colour ?? "#8a9691" } as CSSProperties} />
       {n.kind === "image" && <NoteImage noteId={n.id} alt="" className="max-h-48 w-full rounded-t-[3px] object-cover" />}
-      {n.url && (
-        <div className="cover" style={{ "--dot": n.marks?.topic ? glass[n.marks.topic.colour] : "var(--edge)" } as CSSProperties}>
-          <SourceIcon size={18} strokeWidth={1.75} aria-hidden /><span className="truncate">{n.site_name || hostOf(n.url)}</span><span className="ml-auto text-quiet">{sources[source].one}</span>
+      {link && (
+        <div className="cover" style={{ "--dot": glowOf(link.site.colour) } as CSSProperties}>
+          <Tile colour={link.site.colour} site={link.site} /><span className="min-w-0 truncate font-semibold">{link.site.letters && n.site_name ? n.site_name : link.site.name}</span><span className="ml-auto min-w-0 truncate text-quiet">{link.detail || link.what}</span>
         </div>
       )}
       <div className={`flex flex-1 flex-col px-4 pt-6 ${n.url ? "" : "paper-words"}`}>

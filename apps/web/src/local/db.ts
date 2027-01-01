@@ -78,6 +78,8 @@ export class LocalDb extends Dexie {
   reminders!: EntityTable<LocalReminder, "noteId">;
   expiries!: EntityTable<LocalExpiry, "noteId">;
   calls!: EntityTable<TimeCall, "seq">;
+  /** Choices for the look of this device only. They never sync. */
+  bar!: EntityTable<{ key: string; ids: string[] }, "key">;
   meta!: EntityTable<{ key: string; value: number }, "key">;
 
   /** One database per person, so two accounts in one browser never mix. */
@@ -93,5 +95,6 @@ export class LocalDb extends Dexie {
     this.version(3).stores({ topics: "id", noteTopics: "noteId, topicId" });
     this.version(4).stores({ me: "key" });
     this.version(5).stores({ reminders: "noteId", expiries: "noteId", calls: "++seq, noteId, name" });
+    this.version(6).stores({ bar: "key" });
   }
 }
