@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Sans } from "next/font/google";
+import { Instrument_Sans, Shantell_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { env } from "@/env";
 import "./globals.css";
 
 const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-body" });
+// Only for notes on the board, which look handwritten.
+const hand = Shantell_Sans({ subsets: ["latin"], variable: "--font-hand" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
@@ -14,8 +16,8 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F6F7F6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0A0D0C" },
+    { media: "(prefers-color-scheme: light)", color: "#ECEFE8" },
+    { media: "(prefers-color-scheme: dark)", color: "#121715" },
   ],
 };
 
@@ -24,7 +26,7 @@ const applyTheme = `try{const t=localStorage.getItem("theme");if(t==="light"||t=
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={sans.variable} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${hand.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: applyTheme }} />
       </head>

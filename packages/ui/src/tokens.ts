@@ -1,7 +1,11 @@
 export const surfaces = {
-  light: { surface: "#F6F7F6", raised: "#FFFFFF", text: "#111614", quiet: "#59625F", line: "#E2E6E4", edge: "#858F8B" },
-  dark: { surface: "#0A0D0C", raised: "#131817", text: "#EDF1EF", quiet: "#9AA5A1", line: "#252D2A", edge: "#6B7672" },
+  light: { surface: "#ECEFE8", raised: "#FAFBF7", text: "#1A2320", quiet: "#505A55", line: "#D9DED5", edge: "#77817C" },
+  dark: { surface: "#121715", raised: "#1B2220", text: "#E4EAE7", quiet: "#A3AEA9", line: "#2D3633", edge: "#7A8681" },
 } as const;
+
+/** Notes on the board. Paper takes a little of its topic's colour, never more than PAPER_TINT. */
+export const paper = { light: "#FFFCF2", dark: "#252E2A" } as const;
+export const PAPER_TINT = 0.1;
 
 /** The shelf the marbles sit on. Dark in both themes, so the glass can glow. */
 export const stage = { back: "#0E1916", text: "#EDF1EF", quiet: "#A3B0AB" } as const;

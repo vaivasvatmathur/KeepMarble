@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
+import { Footer } from "@/components/footer";
 
 export const metadata: Metadata = { title: "Privacy", description: "What Keepmarble stores, who sees it, and how to remove it." };
 const parts = [
@@ -17,7 +18,8 @@ const parts = [
 
 export default function Page() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-12 px-5 py-8 md:py-10">
+    <>
+    <div id="top" className="mx-auto flex max-w-3xl flex-col gap-12 px-5 py-8 md:py-10">
       <header><Link href="/"><Brand /></Link></header>
       <main>
         <h1 className="text-4xl tracking-[-0.03em] md:text-5xl">Privacy, in plain words</h1>
@@ -26,5 +28,7 @@ export default function Page() {
         </dl>
       </main>
     </div>
+    <Footer />
+    </>
   );
 }

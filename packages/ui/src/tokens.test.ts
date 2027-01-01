@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrast, glass, inkOn, stage, surfaces, type GlassColour } from "./tokens";
+import { contrast, glass, inkOn, paper, PAPER_TINT, stage, surfaces, type GlassColour } from "./tokens";
 
 describe("contrast", () => {
   it("matches the WCAG reference values", () => {
@@ -27,4 +27,12 @@ describe("contrast", () => {
 it("field borders are at least 3:1, and stage text at least 4.5:1", () => {
   for (const s of Object.values(surfaces)) for (const back of [s.surface, s.raised]) expect(contrast(s.edge, back)).toBeGreaterThanOrEqual(3);
   for (const text of [stage.text, stage.quiet]) expect(contrast(text, stage.back)).toBeGreaterThanOrEqual(4.5);
+});
+
+it("words on paper are at least 4.5:1, whatever the topic", () => {
+  const mix = (a: string, b: string, part: number) =>
+    "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * part + parseInt(b.slice(i, i + 2), 16) * (1 - part)).toString(16).padStart(2, "0")).join("");
+  for (const theme of ["light", "dark"] as const)
+    for (const colour of Object.values(glass))
+      for (const words of [surfaces[theme].text, surfaces[theme].quiet]) expect(contrast(words, mix(colour, paper[theme], PAPER_TINT))).toBeGreaterThanOrEqual(4.5);
 });

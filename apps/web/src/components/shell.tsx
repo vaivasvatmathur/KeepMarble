@@ -13,6 +13,7 @@ import { useStore, type SyncState } from "./store";
 import { Tour } from "./tour";
 import { Waiting } from "./waiting";
 import { Welcome } from "./welcome";
+import { Wordmark } from "./wordmark";
 import { ZoneNotice } from "./zone-notice";
 
 // Brief joins this list when it works.
@@ -82,6 +83,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </ul>
         )}
         <main id="main" tabIndex={-1} className="px-4 py-6 outline-none md:px-8 md:py-8">{children}</main>
+        <div className="px-4 pt-16 pb-8 md:px-8"><Wordmark className="mx-auto max-w-6xl" /></div>
       </div>
     </div>
   );

@@ -28,7 +28,7 @@ export function wordsFor(n: LocalNote, now: number): string[] {
   const out: string[] = [];
   if (isDue(n, now)) out.push("Due today");
   else if (n.marks?.dueAt) out.push(`Reminder ${shortTime(n.marks.dueAt)}`);
-  if (n.is_pinned) out.push("Pinned");
+  if (n.is_pinned) out.push("Pinned first");
   if (n.is_private) out.push("Private");
   if (n.marks?.topic) out.push(n.marks.topic.name);
   if (n.marks?.deleteAt && fadingOf(n, now) > 0) {

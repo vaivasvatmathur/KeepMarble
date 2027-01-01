@@ -19,6 +19,7 @@ import { Confirm } from "./confirm";
 import { MarbleTray, type MarbleTrayHandle, type Zone } from "./marble-tray";
 import { useMeaning } from "./meaning";
 import { NoteImage } from "./note-image";
+import { dropNote, tiltOf, usePinMoves } from "./pins";
 import { useRelated } from "./related";
 import { ReminderDialog } from "./reminder-dialog";
 import { ShareTopic } from "./share";
@@ -77,7 +78,9 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
     void editNote(db, n.id, { is_pinned: !n.is_pinned });
     setSaid(`${n.is_pinned ? "Unpinned" : "Pinned"} ${nameOf(n)}`);
   };
+  const wall = usePinMoves(`${view} ${notes.map((n) => n.id).join()}`);
   const bin = (n: LocalNote) => {
+    dropNote(n.id);
     void moveToBin(db, n.id);
     setSaid(`Moved ${nameOf(n)} to the bin`, () => void restore(db, n.id));
   };
@@ -161,14 +164,14 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
           {query ? "No notes match. Try fewer words." : inBin ? "The bin is empty." : "Your tray is empty, for now. Write one line above: a plan, a link, something someone said."}
         </p>
       )}
-      <ul aria-label={inBin ? "Notes in the bin" : "Notes"} className={view === "grid" ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" : "panel divide-y divide-line"}>
-        {notes.map((n) => <NoteItem key={n.id} note={n} href={`${base}/note?id=${n.id}`} grid={view === "grid"} now={now} onFocus={setFocused} actions={actionsFor(n)} />)}
-      </ul>
+      {notes.length > 0 && <ul ref={wall} aria-label={inBin ? "Notes in the bin" : "Notes"} className={view === "grid" ? board : "panel divide-y divide-line"}>
+        {notes.map((n, i) => <NoteItem key={n.id} at={i} note={n} href={`${base}/note?id=${n.id}`} grid={view === "grid"} now={now} onFocus={setFocused} actions={actionsFor(n)} />)}
+      </ul>}
       {similar.length > 0 && (
         <section aria-labelledby="similar">
           <h2 id="similar" className="mb-3 font-semibold">Close in meaning</h2>
-          <ul aria-label="Close in meaning" className={view === "grid" ? "grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" : "panel divide-y divide-line"}>
-            {similar.map((n) => <NoteItem key={n.id} note={n} href={`${base}/note?id=${n.id}`} grid={view === "grid"} now={now} onFocus={setFocused} actions={actionsFor(n)} />)}
+          <ul aria-label="Close in meaning" className={view === "grid" ? board : "panel divide-y divide-line"}>
+            {similar.map((n, i) => <NoteItem key={n.id} at={i} note={n} href={`${base}/note?id=${n.id}`} grid={view === "grid"} now={now} onFocus={setFocused} actions={actionsFor(n)} />)}
           </ul>
         </section>
       )}
@@ -189,14 +192,15 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
 }
 
 interface Action { label: string; icon: LucideIcon; tour?: string; run: () => void }
-interface ItemProps { note: LocalNote; href: string; grid: boolean; now: number; onFocus: (id: string | null) => void; actions: Action[] }
+interface ItemProps { at: number; note: LocalNote; href: string; grid: boolean; now: number; onFocus: (id: string | null) => void; actions: Action[] }
+const board = "board grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3";
 const day = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
 
-function NoteItem({ note: n, href, grid, now, onFocus, actions }: ItemProps) {
+function NoteItem({ at, note: n, href, grid, now, onFocus, actions }: ItemProps) {
   const source = sourceOf(n), SourceIcon = sources[source].icon;
   const facts = [...wordsFor(n, now), ...(n.site_name && !grid ? [n.site_name] : [])];
   const text = n.summary || n.body_text;
-  const title = <Link href={href} className={`font-semibold wrap-anywhere hover:underline ${grid ? "" : "md:truncate"}`}>{nameOf(n)}</Link>;
+  const title = <Link href={href} data-tour="open" className={`font-semibold wrap-anywhere hover:underline ${grid ? "" : "md:truncate"}`}>{nameOf(n)}</Link>;
   const buttons = (
     <div className="flex flex-wrap">
       {actions.map(({ label, icon: Icon, tour, run }) => (
@@ -210,6 +214,7 @@ function NoteItem({ note: n, href, grid, now, onFocus, actions }: ItemProps) {
       <span>{facts.length ? facts.join(" · ") : day.format(new Date(n.updated_at))}</span>
     </p>
   );
+  const colour = n.marks?.topic && glass[n.marks.topic.colour];
   const focus = { onFocus: () => onFocus(n.id), onBlur: () => onFocus(null) };
   if (!grid) {
     return (
@@ -224,16 +229,17 @@ function NoteItem({ note: n, href, grid, now, onFocus, actions }: ItemProps) {
     );
   }
   return (
-    <li {...focus} className="panel flex min-w-0 flex-col transition-shadow hover:shadow-(--lift)">
-      {n.kind === "image" && <NoteImage noteId={n.id} alt="" className="max-h-48 w-full rounded-t-[9px] object-cover" />}
+    <li {...focus} data-note={n.id} className="paper" style={{ "--tilt": `${tiltOf(n.id)}deg`, "--i": Math.min(at, 9), ...(colour ? { "--dot": colour } : {}) } as CSSProperties}>
+      <span aria-hidden className={`pin ${n.is_pinned ? "pin-first" : ""}`} style={{ "--glass": colour ?? "#8a9691" } as CSSProperties} />
+      {n.kind === "image" && <NoteImage noteId={n.id} alt="" className="max-h-48 w-full rounded-t-[3px] object-cover" />}
       {n.url && (
         <div className="cover" style={{ "--dot": n.marks?.topic ? glass[n.marks.topic.colour] : "var(--edge)" } as CSSProperties}>
           <SourceIcon size={18} strokeWidth={1.75} aria-hidden /><span className="truncate">{n.site_name || hostOf(n.url)}</span><span className="ml-auto text-quiet">{sources[source].one}</span>
         </div>
       )}
-      <div className="flex flex-1 flex-col gap-1 px-4 pt-3.5">
+      <div className={`flex flex-1 flex-col px-4 pt-6 ${n.url ? "" : "paper-words"}`}>
         {title}
-        {text && <p className="line-clamp-3 text-sm wrap-anywhere text-quiet">{text}</p>}
+        {text && <p className="line-clamp-4 text-[0.9375rem] leading-6 wrap-anywhere text-quiet">{text}</p>}
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-2 py-1.5 pr-1.5 pl-4">{meta}<div className="ml-auto">{buttons}</div></div>
     </li>

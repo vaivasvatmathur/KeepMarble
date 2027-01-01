@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { contrast, stage, surfaces } from "@keepmarble/ui";
+import { contrast, paper, PAPER_TINT, stage, surfaces } from "@keepmarble/ui";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8").toUpperCase();
@@ -31,4 +31,7 @@ it("uses the text colour for the main action, readable in each theme", () => {
     expect(contrast(value(block(selector), "accent"), value(block(selector), "on-accent"))).toBeGreaterThanOrEqual(4.5);
   }
   expect(value(block(":root"), "stage")).toBe(stage.back);
+  expect(value(block(":root"), "paper")).toBe(paper.light);
+  for (const dark of ['[data-theme="dark"]', ':root:not([data-theme="light"])']) expect(value(block(dark), "paper")).toBe(paper.dark);
+  expect(css).toContain(`VAR(--DOT) ${PAPER_TINT * 100}%, VAR(--PAPER)`);
 });

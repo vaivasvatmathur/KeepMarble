@@ -7,6 +7,7 @@ import { NameSetting } from "./name-setting";
 import { useStore } from "./store";
 import { TopicSettings } from "./topic-settings";
 import { setTourStep } from "./tour";
+import { WatchTour } from "./tour-video";
 import { Usage } from "./usage";
 import { YourData } from "./your-data";
 
@@ -46,7 +47,7 @@ export function SettingsPage() {
         <AlertSettings />
         <TopicSettings />
         <Usage />
-        <Row title="Tour" text="Learn the basics by doing them."><button className="btn" onClick={() => void setTourStep(db, 1)}>Start the tour</button></Row>
+        <Row title="Tour" text="Learn the basics by doing them."><div className="flex flex-wrap gap-2"><WatchTour /><button className="btn" onClick={() => void setTourStep(db, 1)}>Start the tour</button></div></Row>
         <Row title="Account" text={email}><button className="btn" onClick={() => (unsent ? setAsking(true) : void signOut())}>Sign out</button></Row>
         <YourData />
       </div>

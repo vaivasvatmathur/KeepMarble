@@ -4,6 +4,7 @@ import { getImageProps } from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Brand, TopicDot } from "@/components/brand";
+import { Footer } from "@/components/footer";
 import { Week } from "@/components/week";
 import { HeroTray } from "@/demo/hero-tray";
 import { preparedAnswers } from "@/demo/sample";
@@ -58,13 +59,14 @@ export default function Home() {
   return (
     <>
       <main>
-        <section className="stage relative flex min-h-[min(50rem,100dvh)] flex-col">
+        <section id="top" className="stage relative flex min-h-[min(50rem,100dvh)] flex-col">
           <HeroTray className="absolute inset-0" />
           <div className="pointer-events-none relative mx-auto flex w-full max-w-6xl flex-1 flex-col px-5 pb-60 md:px-8">
             <header className="flex h-20 items-center justify-between gap-4">
               <Brand />
               <nav aria-label="Main" className="pointer-events-auto flex items-center gap-2 text-sm font-medium">
                 <Link href="/demo" className="hidden px-3 py-2 hover:underline sm:block">Demo</Link>
+                <Link href="/tour" className="hidden px-3 py-2 hover:underline sm:block">Tour video</Link>
                 <Link href="/privacy" className="hidden px-3 py-2 hover:underline sm:block">Privacy</Link>
                 <Link href="/app" className="btn on-stage">Sign in</Link>
               </nav>
@@ -157,14 +159,7 @@ export default function Home() {
           </div>
         </section>
       </main>
-      <footer>
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 md:px-8">
-          <Brand />
-          <nav aria-label="Footer" className="flex gap-6 text-sm">
-            <Link href="/demo" className="py-2 hover:underline">Demo</Link><Link href="/privacy" className="py-2 hover:underline">Privacy</Link><Link href="/app" className="py-2 hover:underline">Sign in</Link>
-          </nav>
-        </div>
-      </footer>
+      <Footer />
     </>
   );
 }

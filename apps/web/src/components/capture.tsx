@@ -36,7 +36,7 @@ export function Capture({ onSaved, heading }: { onSaved: (message: string) => vo
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) e.currentTarget.form?.requestSubmit();
   };
   return (
-    <form onSubmit={save} className="panel focus-within:border-edge">
+    <form data-spot onSubmit={save} className="panel focus-within:border-edge">
       <label htmlFor="capture" className="sr-only">{heading ? "Your answer" : "Save a thought or a link"}</label>
       <textarea id="capture" name="text" rows={2} required={!picture} placeholder={heading ? "A few words are enough" : "Write a thought or paste a link"}
         className="block w-full resize-none rounded-t-panel bg-transparent px-4 pt-3.5 pb-2 placeholder:text-quiet placeholder:opacity-100 field-sizing-content" onKeyDown={submitOnEnter}

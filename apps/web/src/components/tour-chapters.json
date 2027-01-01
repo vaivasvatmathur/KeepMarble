@@ -1,0 +1,47 @@
+[
+  {
+    "at": 0,
+    "title": "Save a thought",
+    "where": "The box at the top of your tray"
+  },
+  {
+    "at": 9.6,
+    "title": "Pin it first",
+    "where": "The pin under a note"
+  },
+  {
+    "at": 13.2,
+    "title": "Ask your notes",
+    "where": "Ask, in the bar on the left"
+  },
+  {
+    "at": 23.5,
+    "title": "Get a reminder",
+    "where": "The clock under a note"
+  },
+  {
+    "at": 35.9,
+    "title": "Let a note go by itself",
+    "where": "Open the note, then Set a deletion rule"
+  },
+  {
+    "at": 45.1,
+    "title": "Find anything",
+    "where": "The search box above your notes"
+  },
+  {
+    "at": 51,
+    "title": "Keep it private",
+    "where": "The lock under a note. AI never sees it"
+  },
+  {
+    "at": 54.4,
+    "title": "Throw it away",
+    "where": "The bin under a note. Undo brings it back"
+  },
+  {
+    "at": 60.9,
+    "title": "See this again",
+    "where": "Settings, in the bar on the left"
+  }
+]

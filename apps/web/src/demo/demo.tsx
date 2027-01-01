@@ -7,6 +7,7 @@ import { Brand } from "@/components/brand";
 import type { MarbleTrayHandle } from "@/components/marble-tray";
 import { StoreContext, type Store } from "@/components/store";
 import { Tray } from "@/components/tray";
+import { Wordmark } from "@/components/wordmark";
 import { LocalDb } from "@/local/db";
 import { deviceZone } from "@/local/me";
 import { preparedAnswers, sampleNotes, sampleTimes } from "./sample";
@@ -38,6 +39,7 @@ export function DemoFrame({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main className="px-4 py-6 md:p-8">{ready ? children : <p className="text-quiet">Setting out the marbles…</p>}</main>
+      <div className="px-4 pt-10 pb-8 md:px-8"><Wordmark className="mx-auto max-w-6xl" /></div>
     </StoreContext>
   );
 }
