@@ -14,7 +14,7 @@ Read `docs/PROGRESS.md` first: it holds the current state. `docs/BRIEF.md` is th
 6. **No invented facts.** Report only measured numbers; otherwise write `[to measure]`.
 7. **No secrets in the client or git.** `.env.example` is complete; env is validated with zod at startup.
 8. **WCAG 2.2 AA** in every phase.
-9. **Original design.** No corkboard, pushpins, yellow-and-black outlines or hard offset shadows.
+9. **Original design.** Notes hang on our own felt board, held by glass marbles (owner's request, decision 0011). No cork, office pushpins, yellow-and-black outlines or hard offset shadows.
 
 ## Conventions
 
@@ -42,13 +42,14 @@ Read `docs/PROGRESS.md` first: it holds the current state. `docs/BRIEF.md` is th
 | `pnpm db:test` | pgTAP |
 | `pnpm eval` | Ask: 120 notes, 40 questions. With `GROQ_API_KEY` set it uses the real model. `$env:TUNE=1; pnpm eval tune` prints distances |
 | `pnpm load` | Load test, local stack only. Removes the people it makes |
-| `pnpm --filter @keepmarble/web build`, then `pnpm e2e` | Browser tests, on the production build. In `apps/web`: `$env:SPEED=1; pnpm e2e speed` measures the frame rate, `$env:LOOK=1; pnpm e2e look` takes pictures |
+| `pnpm --filter @keepmarble/web build`, then `pnpm e2e` | Browser tests, on the production build. In `apps/web`: `$env:SPEED=1; pnpm e2e speed` measures the frame rate, `$env:LOOK=1; pnpm e2e look` takes pictures, `$env:RECORD=1; pnpm e2e film` films the tour again |
 
 ## Easy to get wrong
 
 - Change notes only through `apps/web/src/local/notes.ts`. An outbox entry that was sent must never be edited.
 - The merge rule lives twice and must match: `packages/core/src/sync.ts` and `push_note` in SQL.
 - Anything that leaves the database about a note reads `private.shareable_notes`.
+- After changing a screen that the tour shows, film it again: the script writes the video, its poster and the chapter times together.
 - Tour steps live in `apps/web/src/components/tour.tsx`. A step must be a real action that works; Phase 6 adds the last one.
 - Every API route starts with `guard()` in `apps/web/src/server/guard.ts`. A new kind needs a `<kind>_per_minute` row in `private.settings`.
 - A share link lists its notes when it is made. Never let later notes join by themselves.

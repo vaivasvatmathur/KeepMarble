@@ -1,5 +1,7 @@
 # 0007: A new look, replacing parts of section 5 of the brief
 
+*Surface colours and the note cards changed again in 0011.*
+
 **Why.** The owner saw the first design on 31 December 2026 and called it "very simple, basic and kiddish", and asked for "modern, professional and stylish". That request replaces the brief's palette, typefaces and icons-on-marbles. The rest of section 5 still holds: 1 px lines, no glassmorphism, no gradient text, no blobs, no emoji, circles belong to marbles.
 
 **What changed**

@@ -28,6 +28,8 @@
 
 **Faults found and fixed on the way:** The sender was sometimes woken before the due reminders were recorded, so they waited one more minute: 200 of 200 still passed, but the slowest took 89.3 s. It is now woken in the same job. Save could keep the time shown before the typed words were read. A new reminder waited for topic sorting before it was sent. Enter in Ask did nothing in the first moment, before the notes had loaded (older than this phase). With text at 200%, the new clock button made a card too wide.
 
+**Board and tour (decision 0011, 2027-01-01):** notes on a pin board, softer backgrounds with a pattern, a tour that rings the next thing to press, a 67 s silent film of the tour (5.8 MB, made from the real app), and the name in marbles at the foot of the page. 268 unit tests and 52 browser tests pass. 60 fps, p95 16.9 ms, worst frame 19.4 ms. With the CPU slowed 4x: 29.6 and 26.2 fps in two runs (30.9 before), so slow phones may drop frames. Found on the way: with reduced motion, endless animations restarted every 0.01 ms; they now run once. On a phone the tour card was dimmed with the rest of the page. The keyboard tour test ran out of its 30 s in two full runs, at least one on a PC busy with other checks. The ring's pulse changed its size, so the page was laid out on every frame; it now only fades. After that the test took 19.6 s in a full run on battery power.
+
 **Ask, more numbers:** of 8 questions with no answer and 4 about private notes, 11 were stopped before any model. The other, "When is my flight to Toronto?", sent a note about airport trains, and only the model can then say that it does not fit. Words alone, without embeddings, found 12 of 24. Topics: 31 of 72 notes placed right, 7 wrong, 34 left without (decision 0008). Embedding 120 notes took 20 to 31 s.
 
 **Many people (decision 0009):** welcome, Today, cards by source, search by meaning, starter topics, shared topics, export, account deletion, new front page, privacy page, error pages, shared limits, health check and load test. 361 database checks pass, also on a new empty database. 42 browser tests and 8 evals pass. 1,029 requests a second at 20 at once, 1,340 at 60 and 523 at 150, no errors, on one PC. Frame rate over five runs, on battery: 60 and 59.8 fps in two (p95 16.9 ms), 55.1 in three, which fails the 59 limit. The one failed run that was traced had a single gap of 1,000 ms with no work on the page, which fits Edge slowing a covered window; the marbles code did not change. With the CPU slowed 4x it was 12.9 and 19.6 fps, lower than before; measure again on mains power.
@@ -53,6 +55,7 @@ Also passing: 191 unit tests, 306 database checks, and 26 browser tests run thre
 - Any real AI model or web search: Groq, Cloudflare and Tavily have not been called.
 - Browser tests ran only in Edge. Firefox and WebKit are due in Phase 8.
 - Google sign-in, and anything on a hosted Supabase project.
+- The tour film in Firefox and Safari. It is H.264 in an MP4 file, made and played only in Edge here.
 - Installing the web app, touch, and tilting the marbles on a real phone.
 - A real screen reader. Only axe and keyboard tests ran.
 - Transparency and always-on-bottom of the widget on Windows 11.
