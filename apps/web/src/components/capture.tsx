@@ -15,6 +15,7 @@ export function Capture({ onSaved, heading }: { onSaved: (message: string) => vo
   const [isPrivate, setIsPrivate] = useState(false);
   const [picture, setPicture] = useState<File | null>(null);
   const [problem, setProblem] = useState("");
+  const [over, setOver] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
   const link = url ? readLink(url) : null;
 
@@ -42,9 +43,20 @@ export function Capture({ onSaved, heading }: { onSaved: (message: string) => vo
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) e.currentTarget.form?.requestSubmit();
   };
   return (
-    <form data-spot onSubmit={save} className="capture panel flex flex-col focus-within:border-edge">
+    <form data-spot data-drop={over || undefined} onSubmit={save}
+      onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setOver(true); } }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false); }}
+      onDrop={(e) => {
+        setOver(false);
+        if (!e.dataTransfer.types.includes("Files")) return;
+        e.preventDefault();
+        const file = [...e.dataTransfer.files].find((f) => f.type.startsWith("image/"));
+        setProblem(file ? "" : "Only pictures can be dropped here.");
+        if (file) setPicture(file);
+      }}
+      className="capture panel flex flex-col focus-within:border-edge">
       <label htmlFor="capture" className="sr-only">{heading ? "Your answer" : "Save a thought or a link"}</label>
-      <textarea id="capture" name="text" rows={2} required={!picture} placeholder={heading ? "A few words are enough" : "Write a thought or paste a link"}
+      <textarea id="capture" name="text" rows={2} required={!picture} placeholder={over ? "Drop the picture here" : heading ? "A few words are enough" : "Write a thought or paste a link"}
         className="block w-full flex-1 resize-none rounded-t-panel bg-transparent px-4 pt-3.5 pb-2 placeholder:text-quiet placeholder:opacity-100 field-sizing-content" onKeyDown={submitOnEnter}
         onChange={(e) => setUrl(heading ? null : readCapture(e.target.value)?.url ?? null)}
         onPaste={(e) => {

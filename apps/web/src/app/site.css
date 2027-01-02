@@ -1,0 +1,118 @@
+/* The public pages. What follows the scrollbar uses the browser's own scroll timelines: no script runs while
+   scrolling, and without them everything simply stands in its final place. Text is never hidden before it is reached. */
+.glass { display: block; width: 100%; height: auto; border-radius: 50%; user-select: none; filter: drop-shadow(0 10px 12px rgb(6 14 11 / 0.35)); }
+.site-wide { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: 1.25rem; }
+@media (min-width: 48rem) { .site-wide { padding-inline: 2rem; } }
+
+.rising { display: inline-block; overflow: clip; overflow-clip-margin: 0.04em; padding: 0.06em 0.04em 0.2em; margin: -0.06em -0.04em -0.2em; vertical-align: top; }
+.rising > span { display: inline-block; animation: rise-word 760ms calc(var(--n) * 70ms + 60ms) cubic-bezier(0.2, 0.9, 0.25, 1) backwards; }
+@keyframes rise-word { from { translate: 0 115%; rotate: 4deg; } }
+.arriving { display: inline-block; animation: arrive-words 300ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes arrive-words { from { opacity: 0; translate: 0 0.4rem; } }
+
+/* The phone's menu. The browser closes it on Escape and on a press outside. */
+.site-menu { position: fixed; inset: 5rem 0.75rem auto; width: auto; margin: 0; padding: 0.5rem; border: 1px solid rgb(255 255 255 / 0.14); border-radius: 1.5rem; background: #14231f; color: #edf1ef; box-shadow: 0 24px 48px -20px rgb(0 0 0 / 0.8); transform-origin: 80% 0; transition: opacity 180ms, scale 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2), overlay 220ms allow-discrete, display 220ms allow-discrete; opacity: 0; scale: 0.94; }
+.site-menu:popover-open { opacity: 1; scale: 1; }
+@starting-style { .site-menu:popover-open { opacity: 0; scale: 0.94; } }
+.site-menu a { display: flex; align-items: center; justify-content: space-between; min-height: 3.25rem; padding: 0 1.125rem; border-radius: 1rem; font-size: 1.0625rem; font-weight: 500; }
+.site-menu a:hover, .site-menu a[aria-current="page"] { background: rgb(255 255 255 / 0.09); }
+.site-menu :focus-visible { outline-color: #fff; }
+
+/* One thought, from a note to an answer. The scene stays while the words pass. */
+.story { position: relative; }
+.scene { position: sticky; z-index: 2; top: 0; height: max(19rem, 50svh); margin-inline: -1.25rem; container-type: size; overflow: hidden; color: #edf1ef; background: linear-gradient(transparent calc(100% - 26px), #1b2b26 0, #14211d), radial-gradient(120% 120% at 30% -10%, #26453b, var(--stage) 68%); }
+.chapter { display: flex; flex-direction: column; justify-content: center; min-height: 46svh; padding-block: 2rem; }
+.chapter h3 { transition: color 300ms; } .story .chapter:not([data-now]) h3 { color: var(--quiet); }
+.rail { display: none; }
+@media (min-width: 48rem) { .scene { margin-inline: -2rem; } }
+@media (min-width: 64rem) {
+  .story { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 5rem; align-items: start; }
+  .scene { order: 2; top: 6rem; height: min(38rem, calc(100svh - 8rem)); margin-inline: 0; border-radius: 1.75rem; box-shadow: 0 40px 70px -50px rgb(8 20 15 / 0.9); }
+  .chapters { position: relative; padding-left: 3.25rem; }
+  .chapter { min-height: min(36rem, 78svh); }
+  .rail { display: block; position: absolute; inset: 12svh auto 12svh 0; width: 1.5rem; }
+  .rail::before { content: ""; position: absolute; inset: 0 auto 0 calc(50% - 1px); width: 2px; border-radius: 2px; background: var(--line); }
+  .rail > * { position: sticky; top: 52svh; width: 1.5rem; }
+}
+/* Everything in the scene is placed from its middle, in shares of the scene, and moves with transforms only. */
+.scene > * { position: absolute; left: 50%; top: 50%; transition: translate 900ms cubic-bezier(0.3, 1.05, 0.4, 1), scale 900ms cubic-bezier(0.3, 1.05, 0.4, 1), rotate 1000ms cubic-bezier(0.3, 1, 0.4, 1), opacity 420ms; }
+.scene-note { --dot: #d6a03c; width: min(19rem, 74cqw); margin: -5rem 0 0 calc(min(19rem, 74cqw) / -2); padding: 2rem 1.5rem 1.5rem; border-radius: 3px; rotate: -2deg; color: #1a2320; background: repeating-linear-gradient(transparent 0 calc(2rem - 1px), rgb(58 92 214 / 0.1) calc(2rem - 1px) 2rem), #fdf7e6; font-family: var(--font-hand), var(--font-sans); font-size: 1.25rem; line-height: 2rem; box-shadow: 0 30px 40px -26px #000; }
+.scene-ball { --d: min(34cqw, 46cqh); width: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); }
+.scene-other { --d: min(15cqw, 20cqh); width: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2); translate: calc(var(--x) * 1cqw) calc(50cqh - 26px - var(--d) / 2 + 1.5cqh); }
+.scene-words { width: max-content; max-width: 84cqw; padding: 0.6rem 1rem; border-radius: 1rem; font-size: 0.9375rem; }
+.scene-topic { --x: 0; display: flex; align-items: center; gap: 0.5rem; margin-left: -2.75rem; background: #edf1ef; color: #111614; font-weight: 600; opacity: 0; translate: 0 calc(50cqh - 26px - 27cqh); }
+.scene-question { translate: -50% calc(-50cqh + 1.5rem); background: rgb(255 255 255 / 0.12); opacity: 0; }
+.scene-answer { translate: -50% 1cqh; background: #fbfcf8; color: #1a2320; opacity: 0; max-width: min(24rem, 84cqw); width: 100%; padding: 1rem 1.25rem; line-height: 1.55; font-weight: 500; box-shadow: 0 24px 40px -24px #000; }
+.story[data-at="0"] .scene-ball { translate: 0 -5rem; scale: 0.14; rotate: -160deg; z-index: 2; }
+.story[data-at="1"] .scene-note { opacity: 0; scale: 0.12; rotate: 14deg; }
+.story[data-at="1"] .scene-ball { scale: 1.15; }
+.story:is([data-at="2"], [data-at="3"]) .scene-note { opacity: 0; scale: 0.12; rotate: 14deg; }
+.story[data-at="2"] .scene-ball { translate: 0 calc(50cqh - 26px - var(--d) * 0.22 + 1.5cqh); scale: 0.44; rotate: 220deg; }
+.story[data-at="2"] .scene-topic { opacity: 1; transition-delay: 300ms; }
+.story[data-at="3"] .scene-ball { translate: 0 -19cqh; scale: 0.72; rotate: 360deg; }
+.story[data-at="3"] .scene-other { opacity: 0.35; }
+.story[data-at="3"] :is(.scene-question, .scene-answer) { opacity: 1; } .story[data-at="3"] .scene-answer { transition-delay: 260ms; }
+.scene-light { inset: 0; left: 0; top: 0; background: radial-gradient(closest-side, rgb(255 200 110 / 0.34), transparent); scale: 0.3; opacity: 0; translate: 0 -19cqh; }
+.story[data-at="3"] .scene-light { opacity: 1; scale: 1; } .story[data-at="1"] .scene-light { opacity: 0.6; scale: 0.9; translate: 0 0; }
+@media (max-width: 63.99rem) {
+  .scene { padding-top: 4.5rem; }
+  .scene-question { translate: -50% calc(-50cqh + 4.75rem); } .scene-note { margin-top: -3rem; font-size: 1.125rem; }
+  .scene-ball { --d: min(34cqw, 40cqh); } .story[data-at="0"] .scene-ball { translate: 0 -3rem; }
+  .story[data-at="1"] .scene-ball { translate: 0 1.5rem; } .story[data-at="3"] .scene-ball { translate: 0 -8cqh; scale: 0.5; }
+  .scene-answer { translate: -50% 4cqh; font-size: 0.875rem; line-height: 1.45; padding: 0.75rem 1rem; }
+}
+
+/* Panels that stand for something, not a grid of equal cards. */
+.slab { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.5rem; background: var(--raised); }
+@media (min-width: 48rem) { .slab { padding: 2rem; } }
+.slab-dark { border-color: transparent; color: #edf1ef; background: radial-gradient(110% 130% at 85% 0%, #28473d, var(--stage) 62%); }
+.slab > .glass { position: absolute; }
+
+/* Questions open and close at their own height. */
+.fold { interpolate-size: allow-keywords; }
+.fold::details-content { height: 0; overflow: clip; transition: height 320ms cubic-bezier(0.2, 0.9, 0.3, 1), content-visibility 320ms allow-discrete; }
+.fold[open]::details-content { height: auto; }
+.fold summary { transition: color 160ms; } .fold-mark { flex: none; width: 1.75rem; transition: rotate 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.fold[open] .fold-mark { rotate: 180deg; } .fold summary:hover .fold-mark { rotate: 40deg; } .fold[open] summary:hover .fold-mark { rotate: 220deg; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    /* How far down the page you are. */
+    .site-bar::after { content: ""; position: absolute; left: 1.75rem; right: 1.75rem; bottom: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #4fae82, #ffc968); transform-origin: 0 50%; animation: fill-line linear both; animation-timeline: scroll(root); }
+    @keyframes fill-line { from { scale: 0 1; } }
+    /* The opening words sink behind the marbles as you leave. */
+    .leaving-slowly { animation: leave-slowly linear both; animation-timeline: scroll(root); animation-range: 0 90svh; }
+    @keyframes leave-slowly { to { translate: 0 16svh; } }
+    .rail > * { animation: roll-down linear both; animation-timeline: --story; }
+    .story { view-timeline: --story; }
+    @keyframes roll-down { to { rotate: 1080deg; } }
+    .reading-box { view-timeline: --reading; }
+    .reading { animation: read-word linear both; animation-timeline: --reading; animation-range: cover calc(22% + var(--at) * 24%) cover calc(27% + var(--at) * 24%); }
+    @keyframes read-word { from { color: var(--quiet); } to { color: var(--text); } }
+    /* A picture comes forward to its full size. */
+    .comes-forward { transform-origin: 50% 0; animation: come-forward linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
+    @keyframes come-forward { from { scale: 0.86; translate: 0 3rem; } }
+    .settles { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% cover 28%; }
+    @keyframes settle { from { translate: 0 calc(var(--drop, 1) * 3.5rem); } }
+    /* A marble rolls in as far as you scroll. */
+    .rolls { animation: roll-in linear both; animation-timeline: view(); animation-range: entry 0% cover 55%; }
+    @keyframes roll-in { from { translate: var(--from, 60%) 0; rotate: var(--turn, 200deg); } }
+    .week-scroll { view-timeline: --week; }
+    .week-scroll .bead { animation: fall-in linear both; animation-timeline: --week; animation-range: entry calc(20% + var(--day) * 6%) entry calc(70% + var(--day) * 6%); }
+    @keyframes fall-in { from { translate: 0 -7rem; opacity: 0; } }
+  }
+}
+
+.page-ball { position: absolute; right: max(1.25rem, calc(50vw - 36rem)); bottom: 15px; width: clamp(5.5rem, 17vw, 14rem); animation: roll-home 1100ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+@keyframes roll-home { from { translate: 130% 0; rotate: 240deg; } }
+.contents-list a { position: relative; display: block; padding: 0.4rem 0 0.4rem 1.5rem; color: var(--quiet); transition: color 160ms; }
+.contents-list a::before { content: ""; position: absolute; left: 0; top: calc(50% - 0.3rem); width: 0.6rem; height: 0.6rem; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff 0 15%, transparent 40%), #2b7f59; scale: 0; transition: scale 260ms cubic-bezier(0.2, 0.9, 0.3, 1.6); }
+.contents-list a:hover { color: var(--text); } .contents-list a[aria-current] { color: var(--text); font-weight: 600; } .contents-list a[aria-current]::before { scale: 1; }
+.rolls-once { animation: roll-home 900ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+.widget-shot { width: min(20.625rem, 100%); } .widget-shot img { border-radius: 14px; box-shadow: 0 50px 70px -40px #000; rotate: 2deg; transition: rotate 500ms cubic-bezier(0.2, 0.9, 0.3, 1); animation: lift-in 800ms 120ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards; } .widget-shot:hover img { rotate: 0deg; }
+@keyframes lift-in { from { translate: 0 4rem; rotate: 8deg; } }
+/* The line of the tour that is playing now. */
+.film-line { position: relative; display: flex; width: 100%; gap: 0.75rem; padding: 0.625rem 0.5rem; border-radius: var(--radius-control); text-align: left; transition: background-color 160ms, padding 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.film-line:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+.film-line[aria-current] { padding-left: 1.125rem; background: color-mix(in srgb, #2b7f59 14%, transparent); }
+.film-line[aria-current]::before { content: ""; position: absolute; left: 0.375rem; top: 0.75rem; bottom: 0.75rem; width: 3px; border-radius: 3px; background: #2b9a6a; }

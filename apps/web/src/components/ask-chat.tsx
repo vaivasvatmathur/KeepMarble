@@ -1,13 +1,17 @@
 "use client";
 import { suggestQuery } from "@keepmarble/ai/query";
 import { findPassages } from "@keepmarble/core";
+import { glass } from "@keepmarble/ui";
+import { useLiveQuery } from "dexie-react-hooks";
 import { Globe } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 import { emptyPart, readPart, type NoteSource, type Outcome, type Part, type WebSource } from "@/lib/ask-stream";
 import { nameOf } from "@/lib/marble-of";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { capture } from "@/local/notes";
+import { notesWithTopics } from "@/local/topics";
+import { TopicDot } from "./brand";
 import { Loader, Spin } from "./loader";
 import { useStore } from "./store";
 
@@ -77,12 +81,32 @@ export function AskChat() {
         </div>
       </form>
       <p role="status" className="sr-only">{said}</p>
+      {turns.length === 0 && <Starters onAsk={(q) => void ask(q)} />}
       {turns.toReversed().map((turn, i) => (
         <Answer key={turn.key} turn={turn} latest={i === 0} onAsk={(q) => void ask(q)} onWeb={(q) => searchWeb(turn, q)} onKeep={() => void keep(turn)} />
       ))}
       {turns.length > 0 && <button className="btn self-start" disabled={busy} onClick={() => { setTurns([]); setChatId(null); }}>Start a new thread</button>}
       <Earlier reload={reload} hidden={chatId} onOpen={(id, loaded) => { setChatId(id); setTurns(loaded); }} />
     </div>
+  );
+}
+
+/** A first question for each of the fullest topics. Private notes do not count, because Ask never reads them. */
+function Starters({ onAsk }: { onAsk: (question: string) => void }) {
+  const { db } = useStore();
+  const topics = useLiveQuery(async () => {
+    const counts = new Map<string, { colour: keyof typeof glass; count: number }>();
+    for (const n of await notesWithTopics(db)) if (n.marks?.topic && !n.deleted_at && !n.is_private) counts.set(n.marks.topic.name, { colour: n.marks.topic.colour, count: (counts.get(n.marks.topic.name)?.count ?? 0) + 1 });
+    return [...counts].sort(([, a], [, b]) => b.count - a.count).slice(0, 4);
+  }, [db]);
+  if (!topics?.length) return null;
+  return (
+    <section aria-labelledby="starters">
+      <h2 id="starters" className="mb-3 text-2xl">Not sure where to start?</h2>
+      <ul className="flex flex-wrap gap-2">
+        {topics.map(([name, { colour }]) => <li key={name}><button className="chip border-line! bg-raised" style={{ "--tile": glass[colour] } as CSSProperties} onClick={() => onAsk(`What have I kept about ${name}?`)}><TopicDot colour={colour} />What have I kept about {name}?</button></li>)}
+      </ul>
+    </section>
   );
 }
 

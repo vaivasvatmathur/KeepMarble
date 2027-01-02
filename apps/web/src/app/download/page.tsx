@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Footer } from "@/components/footer";
+import { Parts } from "@/components/site/parts";
+import { RisingWords } from "@/components/site/words";
 import { SiteHeader } from "@/components/site-header";
 import { env } from "@/env";
+import widgetDark from "../../../public/shots/widget-dark.png";
+import widgetLight from "../../../public/shots/widget-light.png";
 
 export const metadata: Metadata = { title: "Desktop app", description: "Your pins and reminders on your desktop, even offline." };
 const parts = [
@@ -19,19 +23,25 @@ export default function Page() {
   return (
     <>
       <SiteHeader at="/download" />
-      <div id="top" className="mx-auto flex max-w-3xl flex-col gap-12 px-5 pt-28 pb-8 md:pb-10">
-        <main>
-          <h1 className="text-5xl md:text-6xl">Keepmarble on your desktop</h1>
-          <div className="mt-6 flex flex-col items-start gap-4">
-            {release
-              ? <><p className="text-quiet">For Windows and macOS. Free, like everything here.</p><a href={release} className="btn btn-primary">Go to the installers and checksums</a></>
-              : <><p className="text-quiet">The installers are not published yet. Until then, Keepmarble works in your browser, and you can install it from there.</p><Link href="/app" className="btn btn-primary">Open Keepmarble</Link></>}
+      <main>
+        <div id="top" className="stage">
+          <div className="site-wide grid grid-cols-1 items-center gap-x-16 gap-y-14 pt-32 pb-20 md:pt-44 md:pb-28 lg:grid-cols-[7fr_5fr]">
+            <div>
+              <h1 className="text-[clamp(2.75rem,6.4vw,5.5rem)] leading-[0.98] tracking-[-0.02em]"><RisingWords lines={["Keepmarble on your desktop"]} /></h1>
+              <div className="mt-7 flex max-w-lg flex-col items-start gap-6 text-lg text-stage-quiet">
+                {release
+                  ? <><p>For Windows and macOS. Free, like everything here.</p><a href={release} className="btn on-stage-primary min-h-12 rounded-full px-7">Go to the installers and checksums</a></>
+                  : <><p>The installers are not published yet. Until then, Keepmarble works in your browser, and you can install it from there.</p><Link href="/app" className="btn on-stage-primary min-h-12 rounded-full px-7">Open Keepmarble</Link></>}
+              </div>
+            </div>
+            <figure className="widget-shot justify-self-center">
+              <picture><source media="(prefers-color-scheme: light)" srcSet={widgetLight.src} /><img src={widgetDark.src} width={330} height={400} alt="The widget: pinned notes with their marbles, a reminder to answer, and a box for a new thought." className="h-auto w-full" /></picture>
+              <figcaption className="mt-5 text-center text-sm text-stage-quiet">The widget, with sample notes</figcaption>
+            </figure>
           </div>
-          <dl className="mt-12 divide-y divide-line border-t border-line">
-            {parts.map(([name, text]) => <div key={name} className="grid gap-x-8 gap-y-1 py-6 md:grid-cols-[1fr_2fr]"><dt className="text-lg font-semibold">{name}</dt><dd className="text-quiet">{text}</dd></div>)}
-          </dl>
-        </main>
-      </div>
+        </div>
+        <div className="site-wide py-16 md:py-28"><Parts parts={parts} /></div>
+      </main>
       <Footer />
     </>
   );

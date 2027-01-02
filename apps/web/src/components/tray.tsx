@@ -26,6 +26,7 @@ import { dropNote, tiltOf, usePinMoves } from "./pins";
 import { useRelated } from "./related";
 import { ReminderDialog } from "./reminder-dialog";
 import { ShareTopic } from "./share";
+import { GlassMarble } from "./site/glass-marble";
 import { glowOf, Tile } from "./site-logo";
 import { useStore } from "./store";
 import { Toast, useToast } from "./toast";
@@ -93,22 +94,22 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
   const actionsFor = (n: LocalNote): Action[] => {
     const name = nameOf(n);
     if (inBin) return [
-      { tone: "good", label: `Restore ${name}`, icon: RotateCcw, run: () => { void restore(db, n.id); setSaid(`Restored ${name}`); } },
-      { tone: "bin", label: `Delete ${name} for good`, icon: Trash2, run: () => setDeleting(n) },
+      { tone: "good", tip: "Restore", label: `Restore ${name}`, icon: RotateCcw, run: () => { void restore(db, n.id); setSaid(`Restored ${name}`); } },
+      { tone: "bin", tip: "Delete for good", label: `Delete ${name} for good`, icon: Trash2, run: () => setDeleting(n) },
     ];
     return [
-      { tone: "pin", label: `${n.is_pinned ? "Unpin" : "Pin"} ${name}`, icon: n.is_pinned ? PinOff : Pin, tour: "pin", run: () => pin(n) },
-      { tone: "time", label: `${n.marks?.dueAt ? "Change the reminder for" : "Set a reminder for"} ${name}`, icon: AlarmClock, tour: "remind", run: () => setReminding(n) },
-      { tone: "private", label: `Make ${name} ${n.is_private ? "not private" : "private"}`, icon: n.is_private ? LockOpen : Lock, run: () => void editNote(db, n.id, { is_private: !n.is_private }) },
-      { tone: "bin", label: `Move ${name} to the bin`, icon: Trash2, run: () => bin(n) },
+      { tone: "pin", tip: n.is_pinned ? "Unpin" : "Pin", label: `${n.is_pinned ? "Unpin" : "Pin"} ${name}`, icon: n.is_pinned ? PinOff : Pin, tour: "pin", run: () => pin(n) },
+      { tone: "time", tip: "Remind me", label: `${n.marks?.dueAt ? "Change the reminder for" : "Set a reminder for"} ${name}`, icon: AlarmClock, tour: "remind", run: () => setReminding(n) },
+      { tone: "private", tip: n.is_private ? "Not private" : "Private", label: `Make ${name} ${n.is_private ? "not private" : "private"}`, icon: n.is_private ? LockOpen : Lock, run: () => void editNote(db, n.id, { is_private: !n.is_private }) },
+      { tone: "bin", tip: "Bin", label: `Move ${name} to the bin`, icon: Trash2, run: () => bin(n) },
     ];
   };
 
   return (
     <div className="@container mx-auto flex w-full max-w-7xl flex-col gap-5">
-      {inBin ? <h1 className="text-4xl">Bin</h1> : base === "/demo" ? <h1 className="text-4xl">Tray</h1> : (
+      {inBin ? <h1 className="screen-title">Bin</h1> : base === "/demo" ? <h1 className="text-5xl">Tray</h1> : (
         <header>
-          <h1 className="text-4xl">{greeting(now, me)}</h1>
+          <h1 className="screen-title">{greeting(now, me)}</h1>
           {all && <p className="mt-1 text-quiet">{weekLine(all.filter((n) => !n.deleted_at).length, all.filter((n) => !n.deleted_at && Date.parse(n.created_at) >= weekBounds(now)[0]!).length)}</p>}
         </header>
       )}
@@ -130,8 +131,10 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
           <Search size={16} aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-quiet" />
           <input type="search" aria-label="Search notes" placeholder="Search notes" value={query} onChange={(e) => { setQuery(e.target.value); setBagId(null); }} className="field pl-9!" />
         </div>
-        <button className="icon-btn" aria-pressed={view === "list"} aria-label="Show as a list" onClick={() => setView("list")}><List size={18} strokeWidth={1.75} aria-hidden /></button>
-        <button className="icon-btn" aria-pressed={view === "grid"} aria-label="Show as a grid" onClick={() => setView("grid")}><LayoutGrid size={18} strokeWidth={1.75} aria-hidden /></button>
+        <div className="switch" style={{ "--at": view === "list" ? 0 : 1 } as CSSProperties}>
+        <button className="icon-btn" data-tip="List" aria-pressed={view === "list"} aria-label="Show as a list" onClick={() => setView("list")}><List size={18} strokeWidth={1.75} aria-hidden /></button>
+        <button className="icon-btn" data-tip="Board" aria-pressed={view === "grid"} aria-label="Show as a grid" onClick={() => setView("grid")}><LayoutGrid size={18} strokeWidth={1.75} aria-hidden /></button>
+        </div>
         <button className="btn" onClick={() => { setInBin(!inBin); setBagId(null); setTopic(null); }}>{inBin ? "Back to the tray" : "Open the bin"}</button>
       </div>
       {all && <FilterBar notes={matching} every={all} chosen={filter} onChoose={choose} />}
@@ -160,9 +163,9 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
       {!all && <BlankNotes />}
       {all && notes.length === 0 && looking && <div className="flex justify-center py-10"><Loader>Looking for notes that mean the same…</Loader></div>}
       {all && notes.length === 0 && similar.length === 0 && !looking && (
-        <p className="py-10 text-center text-quiet">
+        <div className="empty"><span><GlassMarble look={inBin ? "leaving" : "leaf"} sizes="88px" /></span><p className="max-w-sm">
           {query ? "No notes match. Try fewer words." : filter !== "all" ? `Nothing under ${filterOf(filter)?.name} yet.` : inBin ? "The bin is empty." : "Your tray is empty, for now. Write one line above: a plan, a link, something someone said."}
-        </p>
+        </p></div>
       )}
       {notes.length > 0 && <ul ref={wall} aria-label={inBin ? "Notes in the bin" : "Notes"} className={view === "grid" ? board : "panel divide-y divide-line"}>
         {notes.map((n, i) => <NoteItem key={n.id} at={i} note={n} href={`${base}/note?id=${n.id}`} grid={view === "grid"} now={now} onFocus={setFocused} actions={actionsFor(n)} />)}
@@ -191,7 +194,7 @@ export function Tray({ marbles }: { marbles?: Ref<MarbleTrayHandle> }) {
   );
 }
 
-interface Action { tone: "good" | "pin" | "time" | "private" | "bin"; label: string; icon: LucideIcon; tour?: string; run: () => void }
+interface Action { tone: "good" | "pin" | "time" | "private" | "bin"; tip: string; label: string; icon: LucideIcon; tour?: string; run: () => void }
 interface ItemProps { at: number; note: LocalNote; href: string; grid: boolean; now: number; onFocus: (id: string | null) => void; actions: Action[] }
 const board = "board grid grid-cols-1 gap-x-4 gap-y-7 @xl:grid-cols-2 @4xl:grid-cols-3 @6xl:grid-cols-4";
 const day = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
@@ -203,8 +206,8 @@ function NoteItem({ at, note: n, href, grid, now, onFocus, actions }: ItemProps)
   const title = <Link href={href} data-tour="open" className={`font-semibold wrap-anywhere hover:underline ${grid ? "" : "md:truncate"}`}>{nameOf(n)}</Link>;
   const buttons = (
     <div className="flex flex-wrap">
-      {actions.map(({ tone, label, icon: Icon, tour, run }) => (
-        <button key={label} className="icon-btn" data-tone={tone} data-tour={tour} aria-label={label} title={label} onClick={run}><Icon size={16} strokeWidth={1.75} aria-hidden /></button>
+      {actions.map(({ tone, tip, label, icon: Icon, tour, run }) => (
+        <button key={label} className="icon-btn" data-tone={tone} data-tour={tour} data-tip={tip} aria-label={label} onClick={run}><Icon size={16} strokeWidth={1.75} aria-hidden /></button>
       ))}
     </div>
   );

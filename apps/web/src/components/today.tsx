@@ -1,6 +1,7 @@
 "use client";
 import { worthAnotherLook } from "@keepmarble/core";
 import { useLiveQuery } from "dexie-react-hooks";
+import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { dayNumber, greeting, promptFor, weekBounds, weekLine } from "@/lib/kind-words";
@@ -47,18 +48,18 @@ export function Today() {
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8">
       <header>
         <p className="text-quiet">{date.format(now)}</p>
-        <h1 className="mt-1 text-4xl">{greeting(now, name)}</h1>
+        <h1 className="screen-title mt-1">{greeting(now, name)}</h1>
       </header>
       <section aria-labelledby="prompt" className="flex flex-col gap-3">
-        <h2 id="prompt" className="text-2xl">{prompt}</h2>
+        <h2 id="prompt" className="text-2xl md:text-3xl">{prompt}</h2>
         <Capture heading={prompt} onSaved={toast.show} />
       </section>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[3fr_2fr]">
-        <section aria-labelledby="week" className="panel flex flex-col gap-5 p-5 md:p-6">
+        <section aria-labelledby="week" className="slab gap-6">
           <div><h2 id="week" className="text-2xl">Your week</h2>{all && <p className="mt-0.5 text-quiet">{weekLine(total, week)}</p>}</div>
           <Week days={days} />
         </section>
-        <section aria-labelledby="look" className="panel flex flex-col gap-4 p-5 md:p-6">
+        <section aria-labelledby="look" className="slab gap-4">
           <h2 id="look" className="text-2xl">Worth another look</h2>
           {old ? (
             <>
@@ -79,10 +80,10 @@ export function Today() {
       {recent.length > 0 && (
         <section aria-labelledby="recent">
           <h2 id="recent" className="mb-3 text-2xl">Pick up where you left off</h2>
-          <ul className="panel divide-y divide-line">
+          <ul className="panel divide-y divide-line overflow-hidden">
             {recent.map((n) => (
-              <li key={n.id}><Link href={href(n)} className="flex min-h-12 items-center gap-3 px-4 py-2 hover:bg-surface">
-                <TopicDot colour={n.marks?.topic?.colour} /><span className="min-w-0 truncate font-medium">{nameOf(n)}</span>
+              <li key={n.id}><Link href={href(n)} className="go">
+                <TopicDot colour={n.marks?.topic?.colour} /><span className="min-w-0 truncate font-medium">{nameOf(n)}</span><ArrowRight size={17} aria-hidden />
               </Link></li>
             ))}
           </ul>

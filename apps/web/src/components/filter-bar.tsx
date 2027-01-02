@@ -30,7 +30,7 @@ export function FilterBar({ notes, every, chosen, onChoose }: { notes: readonly 
             <li key={f.id}>
               <button className="filter" aria-pressed={chosen === f.id} data-empty={count === 0 || undefined} style={{ "--tile": glowOf(f.colour) } as CSSProperties}
                 onClick={() => onChoose(chosen === f.id ? "all" : f.id)}>
-                <Tile colour={f.colour} site={f.site} icon={f.icon} /><span className="max-w-40 truncate">{f.name}</span> <span className="filter-count">{count}</span>
+                <Tile colour={f.colour} site={f.site} icon={f.icon} /><span className="max-w-40 truncate">{f.name}</span> <Count value={count} />
               </button>
             </li>
           );
@@ -40,6 +40,12 @@ export function FilterBar({ notes, every, chosen, onChoose }: { notes: readonly 
       {editing && <EditBar bar={bar.slice(1)} every={every} onClose={() => setEditing(false)} />}
     </div>
   );
+}
+
+/** It answers when it changes, not when it first appears. */
+function Count({ value }: { value: number }) {
+  const [first] = useState(value);
+  return <span key={value} className={`filter-count ${value === first ? "" : "pops"}`}>{value}</span>;
 }
 
 function EditBar({ bar, every, onClose }: { bar: Filter[]; every: readonly LocalNote[]; onClose: () => void }) {

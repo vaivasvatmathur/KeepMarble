@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Footer } from "@/components/footer";
+import { PageTop } from "@/components/site/page-top";
+import { Parts } from "@/components/site/parts";
 import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = { title: "Privacy", description: "What Keepmarble stores, who sees it, and how to remove it." };
@@ -19,16 +21,12 @@ const parts = [
 export default function Page() {
   return (
     <>
-    <SiteHeader at="/privacy" />
-    <div id="top" className="mx-auto flex max-w-3xl flex-col gap-12 px-5 pt-28 pb-8 md:pb-10">
+      <SiteHeader at="/privacy" />
       <main>
-        <h1 className="text-5xl md:text-6xl">Privacy, in plain words</h1>
-        <dl className="mt-12 divide-y divide-line border-t border-line">
-          {parts.map(([name, text]) => <div key={name} className="grid gap-x-8 gap-y-1 py-6 md:grid-cols-[1fr_2fr]"><dt className="text-lg font-semibold">{name}</dt><dd className="text-quiet">{text}</dd></div>)}
-        </dl>
+        <PageTop title="Privacy, in plain words" look="private">What we store, who can see it, and how to take it away.</PageTop>
+        <div className="site-wide py-16 md:py-28"><Parts parts={parts} /></div>
       </main>
-    </div>
-    <Footer />
+      <Footer />
     </>
   );
 }

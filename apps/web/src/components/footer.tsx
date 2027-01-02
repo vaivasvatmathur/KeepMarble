@@ -10,7 +10,7 @@ const columns = [
 export function Footer() {
   return (
     <footer className="border-t border-line">
-      <div className="mx-auto max-w-6xl px-5 pt-16 pb-6 md:px-8 md:pt-24">
+      <div className="site-wide pt-16 pb-6 md:pt-24">
         <div className="grid grid-cols-1 gap-12 md:grid-cols-[3fr_4fr]">
           <div>
             <p className="display text-4xl md:text-5xl">Small notes.<br />A clearer head.</p>
@@ -28,7 +28,6 @@ export function Footer() {
         <Wordmark className="mt-14 md:mt-20" />
         <div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line pt-5 text-sm text-quiet">
           <p>© {new Date().getFullYear()} Keepmarble</p>
-          <p>Free, with no ads and no trackers</p>
           <a href="#top" className="py-2 hover:underline">Back to top ↑</a>
         </div>
       </div>

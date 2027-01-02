@@ -11,6 +11,7 @@ export function TourVideo({ play = false }: { play?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const [failed, setFailed] = useState(false);
   const [waiting, setWaiting] = useState(false);
+  const [now, setNow] = useState(-1);
   const jump = (at: number) => {
     const v = video.current;
     if (!v) return;
@@ -22,7 +23,7 @@ export function TourVideo({ play = false }: { play?: boolean }) {
       <div>
         {failed ? <p role="alert" className="panel p-6">The video did not load. It needs a connection. The steps are all written here.</p> : (
           <div className="relative">
-          <video ref={video} src="/tour/tour.mp4" poster="/tour/poster.jpg" controls muted playsInline autoPlay={play} preload="metadata" onError={() => setFailed(true)} onWaiting={() => setWaiting(true)} onPlaying={() => setWaiting(false)} onCanPlay={() => setWaiting(false)}
+          <video ref={video} src="/tour/tour.mp4" poster="/tour/poster.jpg" controls muted playsInline autoPlay={play} preload="metadata" onError={() => setFailed(true)} onTimeUpdate={(e) => { const t = e.currentTarget.currentTime; setNow(t > 0 ? chapters.findLastIndex((c) => c.at <= t + 0.05) : -1); }} onWaiting={() => setWaiting(true)} onPlaying={() => setWaiting(false)} onCanPlay={() => setWaiting(false)}
             aria-label="Tour of Keepmarble" className="aspect-[16/10] w-full rounded-panel border border-line bg-[#0e1916]" />
           {waiting && <div className="pointer-events-none absolute inset-0 grid place-items-center"><div className="rounded-panel bg-raised px-5 py-3"><Loader>Loading the video…</Loader></div></div>}
           </div>
@@ -30,9 +31,9 @@ export function TourVideo({ play = false }: { play?: boolean }) {
         <p className="mt-2 text-sm text-quiet">No sound. The words are in the picture and in the list.</p>
       </div>
       <ol className="divide-y divide-line self-start border-y border-line">
-        {chapters.map((c) => (
+        {chapters.map((c, i) => (
           <li key={c.at}>
-            <button type="button" className="flex w-full gap-3 py-2.5 text-left hover:underline" onClick={() => jump(c.at)}>
+            <button type="button" aria-current={i === now ? "step" : undefined} className="film-line" onClick={() => jump(c.at)}>
               <span className="w-9 flex-none text-sm leading-6 text-quiet tabular-nums">{clock(c.at)}</span>
               <span><span className="block font-semibold">{c.title}</span><span className="block text-sm text-quiet">{c.where}</span></span>
             </button>

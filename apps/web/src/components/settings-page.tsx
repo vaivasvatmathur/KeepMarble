@@ -32,7 +32,7 @@ export function SettingsPage() {
   const [asking, setAsking] = useState(false);
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-6">
-      <h1 className="text-4xl">Settings</h1>
+      <h1 className="screen-title">Settings</h1>
       <div className="panel divide-y divide-line">
         <NameSetting />
         <fieldset className="p-5">

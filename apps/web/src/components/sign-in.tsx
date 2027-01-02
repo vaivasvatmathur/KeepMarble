@@ -66,7 +66,7 @@ function SignInCode({ email }: { email: string }) {
       <p role="status">Check your email. Open the link in this browser to sign in.</p>
       <form onSubmit={submit} className="flex flex-col gap-3">
         <label htmlFor="code">Or type the code from the email</label>
-        <input id="code" name="code" required inputMode="numeric" autoComplete="one-time-code" maxLength={12} className="field" />
+        <input id="code" name="code" required inputMode="numeric" autoComplete="one-time-code" maxLength={12} className="field text-center text-2xl! tracking-[0.35em] tabular-nums" />
         <button className="btn" disabled={state === "checking"}>{state === "checking" && <Spin />}{state === "checking" ? "Checking…" : "Sign in with the code"}</button>
         {state === "wrong" && <p role="alert" className="text-alert">That code did not work. It may be old. Check the newest email.</p>}
       </form>
