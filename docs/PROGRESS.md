@@ -1,6 +1,6 @@
 # Progress
 
-**Current phase:** 4 is done on the local stack (decision 0010). Still open from before: no real AI model has been tried, because there is no key yet; Google sign-in waits for a client ID; the tour has five of its six steps. **Next:** Phase 5, Desktop. Hosting waits for the owner.
+**Current phase:** 5, Desktop, is built and its journey passes on GitHub's Windows machine (decision 0014). Open: the test by hand (`DESKTOP-TEST.md`) and installers for the public website, which needs hosting. Phase 4 is done on the local stack (decision 0010). Still open from before: no real AI model has been tried, because there is no key yet; Google sign-in waits for a client ID; the tour has five of its six steps. **Next:** hosting, when the owner says so, or Phase 6.
 
 ## Results (2026-12-31, on the development PC)
 
@@ -23,6 +23,10 @@
 | 4: killing the sender midway loses nothing, no visible duplicate | Passed: killed after 50 of 60 had arrived and none was recorded. All 60 were sent; the 50 repeats carried the same tag. A browser test shows that one tag is one notification |
 | 4: at least 95% of 200 test pushes within 90 s | Passed: 200 of 200. Half within 30.7 s, 95% within 56.6 s, slowest 60.1 s, on the real one-minute schedule |
 | 4: deletion proof | Passed: every table in the database is searched for the deleted words, and none has them. Search, Ask and the queue are also checked. The export reads the same notes. The widget and the brief do not exist yet; their phases must add their own check |
+| 5: Windows test written | Written. **Not done by hand yet.** The same steps pass with the real program on GitHub's Windows machine: pair, close the main window, restart with no internet, pins, reminder within 3 s, note sent once after reconnecting, nothing left after disconnecting |
+| 5: under 1% CPU and 150 MB at rest | 0.05% CPU over 30 s. Memory: 47 MB private to its 7 processes, 265 MB if pages they share are counted in each. Measured once, on GitHub's Windows machine, in a build that differs from the installer only by its debugging port |
+
+**Phase 5, more (2027-01-02):** both GitHub workflows pass for `7e3a345`. The installers build: 3.0 MB for Windows, 3.3 MB for macOS, as packed by GitHub. They point at localhost until the public addresses are set, so they are not for people yet. Nobody has opened an installer. the server is played by the test there; the real one is checked by 476 database checks and three browser tests. 68 browser tests, 280 unit tests and 10 Rust tests pass. Not checked by anything yet: how a notification looks, the tray, sleep, autostart, shortcuts, several monitors, macOS beyond building. The position is saved once, not for each monitor. Faults on the way: the sign-in link could never sign in the app's own window, so the email now has a code too; a page check depended on luck with the tour's scroll; WebView2 on GitHub ignored the variable that opens the debugging port, so a build option does it, which installers never have.
 
 **Phase 4, more:** 267 unit tests, 445 database checks, 10 evals and 47 browser tests pass. Load test with 200 people and 40,000 notes, no errors: 927 requests a second at 20 at once, 1,204 at 60, 526 at 150. In one of four full browser runs the test program itself crashed (Windows code 0xC0000409) with no failed check; it did not happen again.
 
