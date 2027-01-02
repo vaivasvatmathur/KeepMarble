@@ -226,5 +226,6 @@
   .editor .tiptap a { text-decoration: underline; }
 }
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+  /* Exactly 0s: with any length at all, the first frame shows where an animation starts. */
+  *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
 }

@@ -64,7 +64,21 @@ test("with less motion, or without scroll timelines, every word and picture stan
     const following = await page.evaluate(() => document.getAnimations().filter((a) => !(a.timeline instanceof DocumentTimeline)).length);
     expect(following, path).toBe(0);
   }
+  // From the first frame on, the words of the headline never stand anywhere else.
+  await page.addInitScript(() => {
+    const seen = { frames: 0, moved: 0 };
+    Object.assign(window, { seen });
+    const look = () => {
+      const words = [...document.querySelectorAll(".rising > span")];
+      if (words.length) seen.frames++;
+      if (words.some((el) => getComputedStyle(el).translate !== "none")) seen.moved++;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
   await page.goto("/");
+  await expect.poll(() => page.evaluate("seen.frames")).toBeGreaterThan(5);
+  expect(await page.evaluate("seen.moved"), "frames with a word out of place").toBe(0);
   expect(await page.evaluate(`[...${every(".comes-forward, .rolls, .settles, .rising > span")}].every((el) => ["none", "0px", "0deg"].includes(getComputedStyle(el).translate) && getComputedStyle(el).scale === "none")`)).toBe(true);
 });
 
