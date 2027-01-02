@@ -41,6 +41,7 @@ Read `docs/PROGRESS.md` first: it holds the current state. `docs/BRIEF.md` is th
 | `pnpm typecheck`, `pnpm lint`, `pnpm test` | Checks |
 | `pnpm db:test` | pgTAP |
 | `pnpm eval` | Ask: 120 notes, 40 questions. With `GROQ_API_KEY` set it uses the real model. `$env:TUNE=1; pnpm eval tune` prints distances |
+| `pnpm --filter @keepmarble/desktop e2e` | The widget's screens in a browser. `cargo test` in `apps/desktop/logic` tests its rules. The real program is tried by GitHub (`desktop.yml`), because this PC blocks unsigned programs |
 | `pnpm load` | Load test, local stack only. Removes the people it makes |
 | `pnpm --filter @keepmarble/web build`, then `pnpm e2e` | Browser tests, on the production build. In `apps/web`: `$env:SOFT=1; pnpm e2e` leaves the graphics card out (`imitated` pretends to have one: heavy, add `--workers=1`), `$env:SPEED=1; pnpm e2e speed` measures the frame rate, `$env:LOOK=1; pnpm e2e look` takes pictures, `$env:RECORD=1; pnpm e2e film` films the tour again |
 
@@ -66,4 +67,6 @@ Read `docs/PROGRESS.md` first: it holds the current state. `docs/BRIEF.md` is th
 - The browser tests start two servers: port 3000 with a scripted model, port 3001 with no AI keys.
 - Anything the marbles show must also be in `wordsFor()`.
 - The 2D marbles are painted once and copied at whole pixels. Turning or scaling a copy is about four times slower without a graphics card.
+- The desktop app: a new command must be listed in `build.rs`, in `capabilities/widget.json` and in `main.rs`. Never give the `main` window a capability. What the widget receives is decided in `desktop_sync` in SQL.
+- A change to `supabase/templates` or `config.jsonc` works only after `pnpm db:stop` and `pnpm db:start`.
 - A new public table needs a seeded row in `supabase/tests/access.test.sql`; the test fails without one.

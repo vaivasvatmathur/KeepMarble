@@ -47,8 +47,10 @@ Phases run in order. A phase is done only when every gate box is ticked, with re
 - [x] **Gate:** deletion proof passes
 
 ## Phase 5: Desktop
-- [ ] Widget, tray, pairing, local reminders, shortcuts, installers, download page
-- [ ] **Gate:** Windows 11 manual test written and passed
+- [x] Widget, tray, pairing, local reminders, shortcuts, installer workflow, download page
+- [ ] Installers built for the public website (needs hosting)
+- [x] **Gate:** Windows 11 manual test written (`DESKTOP-TEST.md`)
+- [ ] **Gate:** passed by hand on a Windows 11 PC
 
 ## Phase 6: Brief
 - [ ] Feeds, ranking, brief, controls, resurfacing, weekly review

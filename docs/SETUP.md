@@ -97,6 +97,21 @@ pnpm push:keys <project-ref> mailto:you@example.com
 
 Without this, reminders still show inside the app.
 
+## Desktop installers
+GitHub builds them; your PC needs no extra tools. This needs the website at a public https address first.
+
+1. On GitHub: **Settings**, **Secrets and variables**, **Actions**, **Variables**. Add `KEEPMARBLE_SITE` (the website), `KEEPMARBLE_API` (the Supabase URL) and `KEEPMARBLE_API_KEY` (the publishable key). All three are public values. Never put the secret key there.
+2. Publish a version. GitHub tests it, builds for Windows and macOS, and makes a release with checksums:
+
+```powershell
+git tag desktop-v0.1.0; git push origin desktop-v0.1.0
+```
+
+3. Set `NEXT_PUBLIC_DESKTOP_RELEASE` on the website to the address of that release. The download page then links to it.
+4. Do the test in `DESKTOP-TEST.md`.
+
+On a hosted Supabase project, also copy `supabase/templates/sign_in.html` into **Authentication**, **Email**, for both the magic link and the confirmation email. Without the code in it, nobody can sign in inside the app's own window.
+
 ## Before many people use it
 1. **Uptime:** point a free uptime service at `https://<your-site>/api/health`. It answers 200, or 503 when the database is down.
 2. **Email:** add your own mail service in Supabase (**Authentication**, **SMTP**). The built-in one sends only a few emails an hour, so sign-ups would stop.
