@@ -1,8 +1,9 @@
 import { defineConfig } from "@playwright/test";
 
 const ci = Boolean(process.env.CI);
-// SOFT=1 leaves the graphics card out, so a PC sees what GitHub sees.
-const card = process.env.SOFT ? ["--disable-gpu"] : ["--enable-gpu", "--use-angle=d3d11", "--ignore-gpu-blocklist"];
+// SOFT=1 leaves the graphics card out. SOFT=imitated lets the processor pretend to be one: very heavy, so one test at a time.
+const soft = process.env.SOFT;
+const card = soft && soft !== "imitated" ? ["--disable-gpu"] : soft ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : ["--enable-gpu", "--use-angle=d3d11", "--ignore-gpu-blocklist"];
 export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,

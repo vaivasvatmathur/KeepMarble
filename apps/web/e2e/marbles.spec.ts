@@ -71,6 +71,15 @@ test("sources roll to the answer's side, even from under the pile", async ({ pag
   expect((await at(page, "sample-swap"))!.x).toBeGreaterThan(box.x + box.width * 0.75);
 });
 
+test("a device without a real graphics card gets the light marbles", async ({ page }) => {
+  await open(page);
+  const card = await page.evaluate(() => {
+    const gl = document.createElement("canvas").getContext("webgl2"), info = gl?.getExtension("WEBGL_debug_renderer_info");
+    return gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+  });
+  await expect(canvas(page)).toHaveAttribute("data-ready", !card || /swiftshader|llvmpipe/i.test(card) ? "canvas" : "webgl");
+});
+
 test("a new note falls in, then the tray rests and stops drawing", async ({ page }) => {
   await open(page);
   await save(page, "Falling note");
