@@ -3,6 +3,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { AlertSettings } from "./alert-settings";
 import { Confirm } from "./confirm";
+import { DesktopSettings } from "./desktop-settings";
 import { NameSetting } from "./name-setting";
 import { useStore } from "./store";
 import { TopicSettings } from "./topic-settings";
@@ -45,6 +46,7 @@ export function SettingsPage() {
           </div>
         </fieldset>
         <AlertSettings />
+        <DesktopSettings />
         <TopicSettings />
         <Usage />
         <Row title="Tour" text="Learn the basics by doing them."><div className="flex flex-wrap gap-2"><WatchTour /><button className="btn" onClick={() => void setTourStep(db, 1)}>Start the tour</button></div></Row>

@@ -108,7 +108,7 @@ begin
 end $$;
 
 /**
- * Everything the widget may show: pins, notes with a reminder by tomorrow, or one topic. Never the whole
+ * Everything the widget may show: pins, notes with a reminder in the next 30 days, or one topic. Never the whole
  * collection. Private notes come marked, and the widget keeps them covered until they are pressed.
  */
 create function public.desktop_sync(p_token text, p_topic uuid default null) returns jsonb

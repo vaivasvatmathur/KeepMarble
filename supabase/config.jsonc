@@ -282,6 +282,11 @@
       //   "sender_name": "Admin"
       // },
 
+      // The link, and a code for the desktop app. A new person gets "confirmation" on a hosted project.
+      "template": {
+        "magic_link": { "subject": "Sign in to Keepmarble", "content_path": "./supabase/templates/sign_in.html" },
+        "confirmation": { "subject": "Sign in to Keepmarble", "content_path": "./supabase/templates/sign_in.html" }
+      },
       // Uncomment to customize email template
       // "template": {
       //   "invite": {

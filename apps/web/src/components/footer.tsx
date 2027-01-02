@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Wordmark } from "./wordmark";
 
 const columns = [
-  ["Product", [["Demo", "/demo"], ["Tour video", "/tour"]]],
+  ["Product", [["Demo", "/demo"], ["Tour video", "/tour"], ["Desktop app", "/download"]]],
   ["Get started", [["Save a thought", "/app"], ["Sign in", "/sign-in"]]],
   ["Your data", [["Privacy", "/privacy"]]],
 ] as const;
