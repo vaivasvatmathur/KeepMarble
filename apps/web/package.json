@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc",
     "test": "vitest run",
     "e2e": "playwright test",
-    "logos": "node scripts/logos.mjs"
+    "logos": "node scripts/logos.mjs",
+    "glass": "node scripts/glass.mjs"
   },
   "dependencies": {
     "@keepmarble/ai": "workspace:*",

@@ -52,6 +52,16 @@ for (const theme of ["light", "dark"] as const) {
     await axe(page);
   });
 }
+// The pictures on the website's download page. Run with SHOTS=1 after changing the widget.
+for (const theme of ["light", "dark"] as const) {
+  test(`picture for the website, ${theme}`, async ({ browser }) => {
+    test.skip(!process.env.SHOTS, "only on request");
+    const page = await browser.newPage({ deviceScaleFactor: 2 });
+    await open(page, view({}, { theme }), { width: 330, height: 400 });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `../web/public/shots/widget-${theme}.png`, omitBackground: true });
+  });
+}
 test("a private note stays covered until it is pressed, and note text never becomes code", async ({ page }) => {
   await open(page, view());
   await expect(page.getByText("My secret plan")).toHaveCount(0);
