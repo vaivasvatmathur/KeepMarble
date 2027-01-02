@@ -89,7 +89,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
   });
 
-  test(`signed-in pages pass axe and fit, ${colorScheme}`, async ({ page }) => {
+  test(`the tray, Ask and the command box pass axe and fit, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await signIn(page, newEmail());
     await save(page, `Averylongwordwithoutanyspaces${"x".repeat(80)}`);
@@ -112,6 +112,13 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.keyboard.press("Control+k");
     await expect(page.getByRole("dialog")).toBeVisible();
     await check(page, "palette");
+  });
+  // Two tests, so a slow machine has time for every check.
+  test(`settings and a note pass axe and fit, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    await signIn(page, newEmail());
+    await save(page, "Short\nbody");
+    await synced(page);
     await page.goto("/app/settings");
     await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
     await check(page, "settings");
