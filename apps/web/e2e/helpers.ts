@@ -73,8 +73,8 @@ export const keyboard = (page: Page) => async (name: string, role: "textbox" | "
 };
 
 export async function check(page: Page, label: string) {
-  // Colours are measured once notes have arrived, not while they fade in.
-  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
+  // Colours are measured once notes have arrived, not while they fade in. What follows the scrollbar has no end to wait for.
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))));
   const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
   expect(violations.map((v) => `${label}: ${v.id} ${v.nodes[0]?.html} ${v.nodes[0]?.failureSummary}`)).toEqual([]);
 }

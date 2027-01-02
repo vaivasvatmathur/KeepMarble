@@ -64,7 +64,7 @@ test("film the tour", async ({ browser }) => {
   say("Pin it first", "The pin under a note");
   await press(page.locator("[data-tour=pin]").first());
   await rest(1800);
-  say("Ask your notes", "Ask, in the bar on the left");
+  say("Ask your notes", "Ask, in the bar at the top");
   await press(link("Ask"));
   await rest(900);
   await press(page.locator("#question"));
@@ -102,7 +102,7 @@ test("film the tour", async ({ browser }) => {
   await rest(1300);
   await press(button("Undo"));
   await rest(1600);
-  say("See this again", "Settings, in the bar on the left");
+  say("See this again", "Settings, in the bar at the top");
   await press(link("Settings"));
   await rest(600);
   await point(button("Watch the video").last());

@@ -79,9 +79,9 @@ test("a saved link to a private address is kept but not visited", async ({ page 
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
-  test(`public pages pass axe and fit, ${colorScheme}`, async ({ page }) => {
+  for (const paths of [["/", "/sign-in", "/privacy"], ["/download", "/demo", "/demo/note?id=sample-bread"]]) test(`public pages pass axe and fit, ${colorScheme}, from ${paths[0]}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    for (const path of ["/", "/sign-in", "/privacy", "/download", "/demo", "/demo/note?id=sample-bread"]) {
+    for (const path of paths) {
       await page.goto(path);
       if (!["/sign-in", "/privacy", "/download"].includes(path)) await expect(page.locator("canvas, .tiptap").first()).toBeVisible();
       await check(page, path);

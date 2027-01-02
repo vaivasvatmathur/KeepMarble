@@ -26,6 +26,8 @@ test("a reminder in plain words comes due, is snoozed, and is done", async ({ pa
 
   const waiting = page.getByRole("region", { name: "Waiting for you" });
   await expect(waiting).toContainText("Call the plumber", { timeout: 75_000 });
+  // Checked from the top, where nothing is under the menu: the tour scrolled a little after the first note.
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
   await check(page, "waiting");
   await fits(page, "waiting");
   await waiting.getByRole("button", { name: "Remind me again: 10 minutes" }).click();
