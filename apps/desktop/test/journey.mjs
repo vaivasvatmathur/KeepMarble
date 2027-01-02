@@ -47,13 +47,21 @@ const online = () => Promise.all([3000, 54321].map((port) => new Promise((ok) =>
 const offline = async () => { await Promise.all(servers.map((s) => new Promise((ok) => { s.close(ok); s.closeAllConnections(); }))); servers = []; };
 
 // ---- the program
-let app, browser;
+let app, browser, said = "";
 async function start() {
-  app = spawn(exe, [], { stdio: "inherit", env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" } });
+  app = spawn(exe, [], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" } });
+  for (const stream of [app.stdout, app.stderr]) stream.on("data", (d) => { said += d; process.stdout.write(d); });
   browser = await until("the widget can be reached", () => chromium.connectOverCDP("http://127.0.0.1:9222"), 40_000);
   return until("the widget's page", () => page("tauri.localhost"));
 }
 const page = (host) => browser.contexts().flatMap((c) => c.pages()).find((p) => p.url().includes(host));
+/** What can be known from outside when the widget cannot be reached. */
+function state() {
+  const ask = (command) => { try { return execFileSync("powershell", ["-NoProfile", "-Command", command], { encoding: "utf8" }).trim(); } catch (e) { return String(e.message).slice(0, 200); } };
+  return [`program: ${app?.exitCode === null ? "running" : `ended with ${app?.exitCode}`}`, `it said: ${said.slice(-700) || "nothing"}`,
+    `windows: ${app?.exitCode === null ? JSON.stringify(windows()) : "-"}`,
+    `webview: ${ask("Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | Where-Object { $_.CommandLine -notmatch '--type=' } | ForEach-Object { $_.CommandLine }").slice(0, 1400) || "no process"}`].join("\n");
+}
 async function kill() {
   await browser?.close().catch(() => undefined);
   try { execFileSync("taskkill", ["/F", "/T", "/PID", String(app.pid)], { stdio: "ignore" }); } catch { /* it had ended */ }
@@ -136,7 +144,9 @@ try {
   step("after it is disconnected on the web, no notes and no key are left");
 } catch (error) {
   failed = true;
-  console.log(process.env.CI ? `::error title=Desktop journey::${error.message}` : error);
+  // GitHub shows only annotations to people who are not signed in, and wants line breaks written as %0A.
+  const report = `${error.message}\n${state()}`;
+  console.log(process.env.CI ? `::error title=Desktop journey::${report.replaceAll("%", "%25").replaceAll("\r", "").replaceAll("\n", "%0A")}` : report);
   for (const p of browser?.contexts().flatMap((c) => c.pages()) ?? []) console.log(p.url(), (await p.locator("body").innerText().catch(() => "")).slice(0, 600));
 } finally {
   await kill();
