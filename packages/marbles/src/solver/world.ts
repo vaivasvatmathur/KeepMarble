@@ -3,7 +3,8 @@
  * Units are CSS pixels and seconds; y grows downwards.
  */
 export const STEP = 1 / 120;
-export const MAX_STEPS_PER_FRAME = 4;
+/** A tenth of a second. Above 10 frames a second, marbles keep real time and never move in slow motion. */
+export const MAX_STEPS_PER_FRAME = 12;
 
 const ITERATIONS = 12;
 const BOUNCE = 0.35;

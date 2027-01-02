@@ -130,10 +130,23 @@ void main() {
   colour = vec4(clamp(c, 0.0, 1.0), 1.0) * edge * alpha;
 }`;
 
+/** Names of drivers that only imitate a graphics card, on the processor: Chrome's, Linux's, Windows' and Apple's. */
+export const imitated = (name: string): boolean => /swiftshader|llvmpipe|softpipe|basic render|software/i.test(name);
+
+/** Asks on a spare canvas: once a canvas has held WebGL, it can never be drawn on in 2D. */
+function hasCard(): boolean {
+  const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+  if (!gl) return false;
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  const name = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+  gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return !imitated(name);
+}
+
 export function webglPainter(canvas: HTMLCanvasElement): Painter | null {
   // Asks first: once OGL fails, it has already logged an error. A PC that would draw this on
-  // its processor gets the lighter 2D painter instead.
-  if (!canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true, alpha: true, premultipliedAlpha: true, depth: false, antialias: false })) return null;
+  // its processor gets the lighter 2D painter instead. Browsers do not always admit that, so the name counts too.
+  if (!hasCard() || !canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true, alpha: true, premultipliedAlpha: true, depth: false, antialias: false })) return null;
   const renderer = new Renderer({ canvas, alpha: true, premultipliedAlpha: true, depth: false, antialias: false });
   const gl = renderer.gl;
   gl.clearColor(0, 0, 0, 0);
