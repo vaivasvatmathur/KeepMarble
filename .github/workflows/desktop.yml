@@ -1,0 +1,85 @@
+name: Desktop
+# Every change is built and tried on real Windows and macOS machines. A tag such as desktop-v0.1.0 also publishes the installers.
+on:
+  push:
+    branches: [main]
+    tags: ["desktop-v*"]
+    paths: ["apps/desktop/**", "packages/core/**", "packages/ui/**", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: "desktop-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  logic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+        working-directory: apps/desktop/logic
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @keepmarble/desktop exec playwright install --with-deps chromium
+      - run: pnpm --filter @keepmarble/desktop e2e
+  journey:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @keepmarble/desktop ui
+      - run: cargo build --release --locked --features tauri/custom-protocol
+        working-directory: apps/desktop/src-tauri
+      - run: node test/journey.mjs src-tauri/target/release/keepmarble-desktop.exe
+        working-directory: apps/desktop
+  installers:
+    needs: [logic, screens, journey]
+    strategy: { matrix: { os: [windows-latest, macos-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    # Set these under Settings, Secrets and variables, Actions, Variables. All three are public values, the same as in the website.
+    env:
+      KEEPMARBLE_SITE: ${{ vars.KEEPMARBLE_SITE || 'http://localhost:3000' }}
+      KEEPMARBLE_API: ${{ vars.KEEPMARBLE_API || 'http://127.0.0.1:54321' }}
+      KEEPMARBLE_API_KEY: ${{ vars.KEEPMARBLE_API_KEY }}
+    steps:
+      - name: A published app needs a real address
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: '[[ "$KEEPMARBLE_SITE" == https://* && "$KEEPMARBLE_API" == https://* && -n "$KEEPMARBLE_API_KEY" ]]'
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @keepmarble/desktop app:build -- --locked
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.os }}
+          if-no-files-found: error
+          path: |
+            apps/desktop/src-tauri/target/release/bundle/nsis/*.exe
+            apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg
+  publish:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: installers
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: files, merge-multiple: true }
+      - run: |
+          cd files && find . -type f \( -name '*.exe' -o -name '*.dmg' \) -exec mv -n {} . \;
+          sha256sum *.exe *.dmg > SHA256SUMS.txt && cat SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Keepmarble for desktop, ${GITHUB_REF_NAME#desktop-v}" \
+            --notes "Not signed with a paid certificate, so Windows and macOS will warn you. Compare the file with SHA256SUMS.txt before you open it." *.exe *.dmg SHA256SUMS.txt
+        env: { GH_TOKEN: "${{ github.token }}" }

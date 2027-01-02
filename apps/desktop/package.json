@@ -1,0 +1,30 @@
+{
+  "name": "@keepmarble/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "ui": "node build.mjs",
+    "typecheck": "tsc",
+    "test": "vitest run ui",
+    "e2e": "node build.mjs && playwright test",
+    "app": "tauri dev",
+    "app:build": "tauri build"
+  },
+  "dependencies": {
+    "@keepmarble/core": "workspace:*",
+    "@keepmarble/ui": "workspace:*",
+    "@tauri-apps/api": "^2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@fontsource-variable/figtree": "^6.0.1",
+    "@fontsource/gloock": "6.0.1",
+    "@keepmarble/config": "workspace:*",
+    "@playwright/test": "1.66.1",
+    "@tauri-apps/cli": "^2",
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "vitest": "5.1.2"
+  }
+}

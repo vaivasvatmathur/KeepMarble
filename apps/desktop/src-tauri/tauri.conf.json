@@ -1,0 +1,19 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Keepmarble",
+  "version": "0.1.0",
+  "identifier": "app.keepmarble.desktop",
+  "build": { "frontendDist": "../dist", "beforeBuildCommand": "pnpm ui" },
+  "app": {
+    "security": { "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ipc: http://ipc.localhost" },
+    "windows": []
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "dmg"],
+    "icon": ["icons/icon.png", "icons/icon.ico", "icons/icon.icns"],
+    "category": "Productivity",
+    "shortDescription": "Your pinned notes and reminders on the desktop",
+    "windows": { "nsis": { "installMode": "currentUser" }, "webviewInstallMode": { "type": "downloadBootstrapper" } }
+  }
+}

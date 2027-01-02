@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "widget",
+  "description": "Only the widget, which is made of files inside the app. The main window shows a website and gets nothing.",
+  "local": true,
+  "windows": ["widget"],
+  "permissions": [
+    "core:event:allow-listen", "core:event:allow-unlisten", "core:window:allow-start-dragging",
+    "allow-look", "allow-connect", "allow-disconnect", "allow-keep", "allow-answer", "allow-set-options", "allow-set-autostart", "allow-open-web", "allow-sync-now"
+  ]
+}
