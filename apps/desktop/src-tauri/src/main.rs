@@ -129,6 +129,12 @@ fn open_web(app: AppHandle, note: Option<String>) -> Result<(), String> {
 #[tauri::command]
 fn sync_now(desk: State<Desk>) { desk.wake(); }
 
+/// Both windows share one browser, so both need the same options. The first ones are the library's own.
+const BROWSER: &str = if cfg!(feature = "journey") {
+    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port=9222"
+} else {
+    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection"
+};
 fn size_of(o: &Options) -> LogicalSize<f64> {
     match o.size.as_str() { "small" => LogicalSize::new(280.0, 280.0), "large" => LogicalSize::new(400.0, 560.0), _ => LogicalSize::new(330.0, 400.0) }
 }
@@ -142,7 +148,7 @@ fn open_main(app: &AppHandle, path: &str) -> tauri::Result<()> {
     }
     let handle = app.clone();
     let ours: Vec<_> = [api::SITE, api::API].iter().filter_map(|u| u.parse::<tauri::Url>().ok()).map(|u| u.origin()).collect();
-    WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url)).title("Keepmarble").inner_size(1180.0, 800.0).min_inner_size(360.0, 480.0)
+    WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url)).additional_browser_args(BROWSER).title("Keepmarble").inner_size(1180.0, 800.0).min_inner_size(360.0, 480.0)
         .on_navigation(move |to| {
             // Other sites open in the person's own browser, where they can see the address.
             let here = ours.contains(&to.origin());
@@ -276,7 +282,7 @@ fn main() {
             let size = size_of(&options);
             // Linux has no "always at the bottom", so there it is a normal small window.
             let linux = cfg!(target_os = "linux");
-            let widget = WebviewWindowBuilder::new(app, "widget", WebviewUrl::App("index.html".into())).title("Keepmarble widget")
+            let widget = WebviewWindowBuilder::new(app, "widget", WebviewUrl::App("index.html".into())).additional_browser_args(BROWSER).title("Keepmarble widget")
                 .inner_size(size.width, size.height).resizable(false).maximizable(false).focused(false).decorations(linux).skip_taskbar(!linux).always_on_bottom(!linux);
             #[cfg(not(target_os = "macos"))]
             let widget = widget.transparent(true).shadow(false);

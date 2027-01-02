@@ -37,7 +37,14 @@ jobs:
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @keepmarble/desktop ui
-      - run: cargo build --release --locked --features tauri/custom-protocol
+      # Only the libraries take long, and they change only with the lock file.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            apps/desktop/src-tauri/target
+          key: journey-${{ hashFiles('apps/desktop/src-tauri/Cargo.lock') }}
+      - run: cargo build --release --locked --features "tauri/custom-protocol,journey"
         working-directory: apps/desktop/src-tauri
       - run: node test/journey.mjs src-tauri/target/release/keepmarble-desktop.exe
         working-directory: apps/desktop
@@ -62,6 +69,9 @@ jobs:
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @keepmarble/desktop app:build -- --locked
+      - name: The installed program has no debugging port
+        shell: bash
+        run: '! grep -a -q remote-debugging-port apps/desktop/src-tauri/target/release/keepmarble-desktop*'
       - uses: actions/upload-artifact@v4
         with:
           name: installer-${{ matrix.os }}

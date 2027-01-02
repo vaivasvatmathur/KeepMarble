@@ -3,6 +3,10 @@ name = "keepmarble-desktop"
 version = "0.1.0"
 edition = "2021"
 
+[features]
+# Opens a debugging port, so the journey can press buttons. Never in an installer: any program could read the notes through it.
+journey = []
+
 [build-dependencies]
 tauri-build = "2.8"
 

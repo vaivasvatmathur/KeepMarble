@@ -1,4 +1,6 @@
 // Walks the gate of Phase 5 with the real program on Windows: node test/journey.mjs <path to keepmarble-desktop.exe>
+// Build it with --features tauri/custom-protocol,journey. That opens the debugging port used here; WebView2 ignored the usual
+// environment variable on GitHub's machine.
 // The server is played here, because GitHub's Windows machines cannot run our database. Its answers have the shape that
 // supabase/tests/desktop.test.sql and apps/web/e2e/desktop.spec.ts check against the real one.
 import { execFileSync, spawn } from "node:child_process";
@@ -21,7 +23,7 @@ async function until(what, check, ms = 20_000) {
 const step = (text) => console.log(`ok  ${text}`);
 const must = (fact, text) => { if (!fact) throw new Error(text); };
 const ps = (file, ...args) => execFileSync("powershell", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", join(import.meta.dirname, file), ...args.map(String)], { encoding: "utf8" }).trim();
-const windows = (close = "") => ps("window.ps1", "-Id", app.pid, ...(close ? ["-Close", close] : [])).split(/\r?\n/).filter(Boolean).map((l) => { const [title, style, ex] = l.split("|"); return { title, style: Number(style), ex: Number(ex) }; });
+const windows = (close = "") => ps("window.ps1", "-Id", app.pid, ...(close ? ["-Close", close] : [])).split(/\r?\n/).filter(Boolean).map((l) => { const [title, sides, top] = l.split("|"); return { title, sides: Number(sides), top: Number(top) }; });
 
 // ---- the server
 const at = (ms) => new Date(Date.now() + ms).toISOString();
@@ -49,7 +51,7 @@ const offline = async () => { await Promise.all(servers.map((s) => new Promise((
 // ---- the program
 let app, browser, said = "";
 async function start() {
-  app = spawn(exe, [], { stdio: ["ignore", "pipe", "pipe"], env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: "--remote-debugging-port=9222" } });
+  app = spawn(exe, [], { stdio: ["ignore", "pipe", "pipe"] });
   for (const stream of [app.stdout, app.stderr]) stream.on("data", (d) => { said += d; process.stdout.write(d); });
   browser = await until("the widget can be reached", () => chromium.connectOverCDP("http://127.0.0.1:9222"), 40_000);
   return until("the widget's page", () => page("tauri.localhost"));
@@ -74,9 +76,9 @@ try {
   await online();
   let w = await start();
   await until("the setup screen", () => w.getByLabel("Code").isVisible());
-  const style = windows().find((x) => x.title === "Keepmarble widget");
-  must(style, "The widget has no window.");
-  must(!(style.style & 0x00c00000 && style.style & 0x00040000), "The widget has a frame.");
+  const own = windows().find((x) => x.title === "Keepmarble widget");
+  must(own, "The widget has no window.");
+  must(own.sides === 0 && own.top === 0, `The widget has a frame: ${own.sides} px at the sides, ${own.top} px above and below.`);
   step("the widget opens without a frame and asks for a code");
 
   await w.getByLabel("Code").fill("WRONG");
