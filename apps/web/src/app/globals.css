@@ -190,7 +190,7 @@
   .tour-bead[data-state="now"] { border-color: transparent; background: radial-gradient(circle at 32% 28%, #fff 0 12%, transparent 34%), #ffc968; box-shadow: 0 0 10px 2px rgb(255 201 104 / 0.6); }
   .spot { position: fixed; z-index: 16; border-radius: 12px; border: 3px solid #e59a1c; box-shadow: 0 0 0 200vmax rgb(6 12 10 / 0); transition: box-shadow 260ms; }
   .spot[data-dim="true"] { box-shadow: 0 0 0 200vmax rgb(6 12 10 / 0.58); }
-  .spot::after { content: ""; position: absolute; inset: -13px; border-radius: 20px; border: 3px solid #e59a1c; opacity: 0.45; animation: ripple 1.1s ease-in-out infinite alternate; }
+  .spot::after { content: ""; position: absolute; inset: -13px; border-radius: 20px; border: 3px solid #e59a1c; opacity: 0.6; animation: ripple 1.1s ease-in-out 3 alternate; }
   /* Only the opacity changes, so the page is not laid out again on every frame. */
   @keyframes ripple { from { opacity: 0.1; } to { opacity: 0.85; } }
   .spot-tip { position: fixed; z-index: 18; width: max-content; max-width: 15rem; padding: 0.4rem 0.8rem; border-radius: 8px; background: #ffc968; color: #1a2320; font-size: 0.9375rem; font-weight: 600; box-shadow: 0 8px 20px -8px rgb(0 0 0 / 0.5); }
@@ -210,8 +210,10 @@
   .marble-threads { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #edf1ef; stroke-width: 1.25; opacity: 0.75; }
   .marble-threads:empty { display: none; }
   .marble-count { position: absolute; top: 0; left: 0; display: grid; place-items: center; font-size: 0.875rem; font-weight: 600; color: #fff; text-shadow: 0 0 6px #000, 0 0 2px #000; }
-  .marble-glow { position: absolute; top: 0; left: 0; border-radius: 50%; box-shadow: 0 0 0 1px #ffe2ae, 0 0 26px 5px rgb(255 196 104 / 0.65); animation: glow 2.6s ease-in-out infinite alternate; }
+  .marble-glow { position: absolute; top: 0; left: 0; border-radius: 50%; box-shadow: 0 0 0 1px #ffe2ae, 0 0 26px 5px rgb(255 196 104 / 0.65); opacity: 0.9; animation: greet 4.8s ease-in-out; }
   @keyframes glow { from { opacity: 0.35; } to { opacity: 0.95; } }
+  /* Ends within five seconds, then stays lit. An endless glow makes the browser draw the whole page 60 times a second. */
+  @keyframes greet { 0%, 66% { opacity: 0.35; } 33%, 100% { opacity: 0.9; } }
   .editor .tiptap { min-height: 40vh; outline: none; }
   .editor .tiptap > * + * { margin-top: 0.75rem; }
   .editor .tiptap ul:not([data-type="taskList"]) { list-style: disc; padding-left: 1.25rem; }

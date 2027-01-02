@@ -35,14 +35,14 @@ export function MarbleTray({ marbles, focused = null, related = none, onOpen, on
   const zones = useRef<Partial<Record<Zone, HTMLElement | null>>>({});
   const tray = useRef<Tray | null>(null);
   const calls = useRef({ onOpen, onZone });
-  const latest = useRef({ marbles });
+  const latest = useRef({ marbles, focused, related });
   const [dragging, setDragging] = useState(false);
   const [tilting, setTilting] = useState(false);
   const stillness = useStillness(), touch = useTouch();
 
   useEffect(() => {
     calls.current = { onOpen, onZone };
-    latest.current = { marbles };
+    latest.current = { marbles, focused, related };
   });
 
   useEffect(() => {
@@ -67,6 +67,8 @@ export function MarbleTray({ marbles, focused = null, related = none, onOpen, on
         },
       });
       made.setMarbles(latest.current.marbles);
+      // Someone may have moved to a note while this was loading.
+      made.focus(latest.current.focused, latest.current.related);
       tray.current = made;
       canvas.current.dataset.ready = made.kind;
       // For browser tests and the speed check, which need to know where a marble is.

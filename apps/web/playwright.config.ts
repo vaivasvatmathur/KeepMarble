@@ -10,7 +10,8 @@ export default defineConfig({
   forbidOnly: ci,
   // Retries would hide timing faults in sync.
   retries: 0,
-  workers: 4,
+  // GitHub's machine has few cores, and each browser there also does the work of a graphics card.
+  workers: ci ? 2 : 4,
   // On GitHub, a failed test shows its reason on the page of the run.
   reporter: ci ? [["list"], ["github"]] : "list",
   timeout: 30_000,

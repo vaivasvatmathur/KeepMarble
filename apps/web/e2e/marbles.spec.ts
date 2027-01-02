@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { note, save } from "./helpers";
+import { newEmail, note, save, signIn, synced } from "./helpers";
 
 interface Handle { where(id: string): { x: number; y: number; r: number } | null; resting: boolean }
 const canvas = (page: Page) => page.locator(".stage canvas");
@@ -78,6 +78,32 @@ test("a device without a real graphics card gets the light marbles", async ({ pa
     return gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
   });
   await expect(canvas(page)).toHaveAttribute("data-ready", !card || /swiftshader|llvmpipe/i.test(card) ? "canvas" : "webgl");
+});
+
+test("a note that has focus before the marbles arrive still shows its title on them", async ({ page }) => {
+  await page.addInitScript(() => { window.requestIdleCallback = (then) => window.setTimeout(() => then({ didTimeout: true, timeRemaining: () => 0 }), 2500); });
+  await page.goto("/demo");
+  await note(page, "Rye bread").getByRole("link").focus();
+  await expect(canvas(page)).not.toHaveAttribute("data-ready", /./);
+  await expect(canvas(page)).toHaveAttribute("data-ready", /./);
+  await expect(page.locator(".marble-title")).toHaveText("Rye bread");
+  await expect(page.locator(".marble-title")).toBeVisible();
+});
+
+// Endless movement is hard on some readers, and makes the browser draw the whole page again and again.
+test("nothing keeps moving by itself", async ({ page }) => {
+  const endless = () => page.evaluate(() => document.getAnimations().filter((a) => Number(a.effect?.getComputedTiming().endTime) > 5000).map((a) => (a as CSSAnimation).animationName));
+  for (const path of ["/", "/demo"]) {
+    await page.goto(path);
+    await expect(canvas(page).first()).toHaveAttribute("data-ready", /./);
+    await expect(page.locator(".marble-glow").first()).toBeAttached();
+    expect(await endless(), path).toEqual([]);
+  }
+  await signIn(page, newEmail());
+  await save(page, "Tour note");
+  await synced(page);
+  await expect(page.locator(".spot")).toBeAttached();
+  expect(await endless(), "the tour").toEqual([]);
 });
 
 test("a new note falls in, then the tray rests and stops drawing", async ({ page }) => {
