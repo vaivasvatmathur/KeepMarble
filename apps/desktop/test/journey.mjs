@@ -86,10 +86,10 @@ try {
   await until("a wrong code is refused", () => w.getByText(/That code did not work/).isVisible());
   await w.getByLabel("Code").fill("ABCD-2345");
   await w.getByRole("button", { name: "Connect", exact: true }).click();
-  await until("it waits for the website", () => w.getByText("Now say yes on the website").isVisible());
+  await until("it waits for the website", () => w.getByText("Now say yes on the website", { exact: true }).isVisible());
   must(!existsSync(copy) || !readFileSync(copy, "utf8").includes("Pinned before"), "Notes came before the person said yes.");
   world.confirmed = true;
-  await until("the pins", () => w.getByText("Pinned before the restart").isVisible());
+  await until("the pins", () => w.getByText("Pinned before the restart", { exact: true }).isVisible());
   step("it is paired, and shows pins only after the website said yes");
 
   await w.getByRole("button", { name: "Open", exact: true }).click();
@@ -103,29 +103,30 @@ try {
   must(app.exitCode === null && windows().some((x) => x.title === "Keepmarble widget"), "Closing the main window stopped the widget.");
   step("closing the main window keeps the widget");
 
-  const due = Date.now() + 75_000;
+  // Far enough ahead for a sync (up to a minute) and a restart, so the program is running when it is due.
+  const due = Date.now() + 120_000;
   const ring = { id: "22222222-2222-4222-8222-222222222222", note_id: notes[0].id, title: "Ring", fired_at: null, times: [{ occurrence: new Date(due).toISOString(), show: new Date(due).toISOString() }] };
   world.reminders = [ring];
   await until("the reminder reached the computer", () => saved().copy.reminders.length === 1, 70_000);
   await offline();
   await w.getByLabel("Save a thought or a link").fill("Written with no internet");
   await w.keyboard.press("Enter");
-  await until("the note waits", () => w.getByText("Waits to be sent").isVisible());
+  await until("the note waits", () => w.getByText("Waits to be sent", { exact: true }).isVisible());
   await kill();
   w = await start();
-  await until("pins and the waiting note after a restart", async () => await w.getByText("Pinned before the restart").isVisible() && await w.getByText("Written with no internet").isVisible());
+  await until("pins and the waiting note after a restart", async () => await w.getByText("Pinned before the restart", { exact: true }).isVisible() && await w.getByText("Written with no internet", { exact: true }).isVisible());
   await until("it says it is offline", () => w.getByText(/^Offline\./).isVisible(), 30_000);
   step("after a restart with no internet, pins and the unsent note are there");
 
-  await until("the reminder rang", () => Object.keys(saved().rung).length === 1, 90_000);
+  await until("the reminder rang", () => Object.keys(saved().rung).length === 1, 130_000);
   const late = Object.values(saved().rung)[0] - Math.floor(due / 1000);
   must(late >= 0 && late <= 3, `The reminder rang ${late} s late.`);
-  await until("the widget shows it", () => w.getByText("Reminder: now").isVisible());
+  await until("the widget shows it", () => w.getByText("Reminder: now", { exact: true }).isVisible());
   step(`the reminder rang offline, ${late} s after its time`);
 
   await online();
   await until("the note reached the server", () => world.captures.length > 0, 75_000);
-  await until("nothing waits", async () => !(await w.getByText("Waits to be sent").isVisible()));
+  await until("nothing waits", async () => !(await w.getByText("Waits to be sent", { exact: true }).isVisible()));
   must(world.captures.length === 1 && world.captures[0].p_content.title === "Written with no internet", "The note was sent wrongly.");
   must(Object.keys(saved().rung).length === 1, "The reminder rang again.");
   step("back online, the note was sent once and nothing rang twice");
@@ -139,7 +140,7 @@ try {
   w = await until("the widget again", () => page("tauri.localhost"));
 
   world.confirmed = false;
-  await until("it was disconnected", () => w.getByText("This computer was disconnected.").isVisible(), 75_000);
+  await until("it was disconnected", () => w.getByText("This computer was disconnected.", { exact: true }).isVisible(), 75_000);
   const left = readFileSync(copy, "utf8");
   must(!left.includes("Pinned before") && !left.includes("Written with") && !left.includes("Ring"), "Notes were left on the computer.");
   must(!/keepmarble/i.test(execFileSync("cmdkey", ["/list"], { encoding: "utf8" })), "The key was left in the keychain.");
