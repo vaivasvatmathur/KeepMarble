@@ -81,9 +81,9 @@ test("a saved link to a private address is kept but not visited", async ({ page 
 for (const colorScheme of ["light", "dark"] as const) {
   test(`public pages pass axe and fit, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
-    for (const path of ["/", "/sign-in", "/privacy", "/demo", "/demo/note?id=sample-bread"]) {
+    for (const path of ["/", "/sign-in", "/privacy", "/download", "/demo", "/demo/note?id=sample-bread"]) {
       await page.goto(path);
-      if (!["/sign-in", "/privacy"].includes(path)) await expect(page.locator("canvas, .tiptap").first()).toBeVisible();
+      if (!["/sign-in", "/privacy", "/download"].includes(path)) await expect(page.locator("canvas, .tiptap").first()).toBeVisible();
       await check(page, path);
       await fits(page, path);
     }
@@ -93,10 +93,11 @@ for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     await signIn(page, newEmail());
     await save(page, `Averylongwordwithoutanyspaces${"x".repeat(80)}`);
+    // After the first note the tour scrolls once to its pin. Writing the next note scrolls back, so this is the moment to look.
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
     await save(page, "Short\nbody");
     await synced(page);
-    // The tour scrolls once to the pin it shows next. Checked from the top, where nothing is under the menu.
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+    // Checked from the top, where nothing is under the menu.
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await check(page, "tray");
     await fits(page, "tray");
